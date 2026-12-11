@@ -43,7 +43,7 @@ function firstWeekday(t) { const d = new Date(t); return new Date(d.getFullYear(
 function daysInMonth(t) { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); }
 function popcount(mask) { let n = 0; for (let i = 1; i <= 31; i++) if (mask & (1 << i)) n++; return n; }
 
-module.exports = function welfare({ send, save, grant, onChange = () => {}, itemDefs = require('./inventory.cjs').itemDefinitions,
+module.exports = function welfare({ send, save, grant, onChange = () => {}, onHint = () => {}, itemDefs = require('./inventory.cjs').itemDefinitions,
   roles = () => [], now = Date.now, config = JSON.parse(fs.readFileSync(configFile)), codes = JSON.parse(fs.readFileSync(codesFile)).codes }) {
   const defs = new Map(itemDefs.map(d => [d.id, d]));
   const signTiers = config.sign?.tiers || [], signDaily = config.sign?.daily || [];
@@ -195,7 +195,16 @@ module.exports = function welfare({ send, save, grant, onChange = () => {}, item
     if (loginTiers.some(x => loginState(w, x) === 1)) flags |= HINT.login;
     return flags;
   }
-  function sendHint(ws) { send(ws, S.Hint, w => w.u8(hintFlags(ws))); }
+  function sendHint(ws) { send(ws, S.Hint, w => w.u8(hintFlags(ws))); onHint(ws); }
+  // Login-day and online-time rewards with their state, for the "Nhận quà" panel (gift-events.cjs).
+  function overview(ws) {
+    const w = init(ws.role); refreshOnline(w, now());
+    return {
+      loginTotal: w.online.loginTotal, seconds: w.online.seconds,
+      logins: loginTiers.map(x => ({ day: x.day, rewards: x.rewards, state: loginState(w, x) })),
+      online: onlineTiers.map(x => ({ minutes: x.minutes, rewards: x.rewards, granted: !!w.online.tiers[x.minutes] })),
+    };
+  }
 
   function grantAll(ws, rewards) {
     const r = ws.role, staged = JSON.parse(JSON.stringify(r));
@@ -241,7 +250,7 @@ module.exports = function welfare({ send, save, grant, onChange = () => {}, item
     return true;
   }
 
-  return { init, handle, login, tick, accrue, sendSign, sendOnline, sendHint, definitions: { config, codes: codeMap }, C, S };
+  return { init, handle, login, tick, accrue, sendSign, sendOnline, sendHint, overview, loginClaim, writeReward: reward, definitions: { config, codes: codeMap }, C, S };
 };
 module.exports.packets = { sizes: { 530: 0, 531: 0, 532: 4, 533: 0, 534: 4, 535: 0, 536: 0, 537: 0, 538: 1, 539: 0, 542: 4, 543: 0 } };
 module.exports.C = { SignInfo: 530, SignCheck: 531, SignClaim: 532, OnlineInfo: 533, LoginClaim: 534, BoxClaim: 535, ActiveInfo: 536, ActiveCheck: 537, ChestClaim: 538, BenefitInfo: 539, CodeCheck: 540, CodeRedeem: 541, PendingTake: 542, Affiche: 543 };

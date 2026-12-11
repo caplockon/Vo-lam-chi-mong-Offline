@@ -1,6 +1,6 @@
 // The S1190 feature list (gameplay/unlocks.cjs), the Trưởng Lão quest gates that came back (508 Ám khí,
-// 509 Cung, 510 Đan điền) and the serve-time client patch layer (client-patches.cjs), which is now
-// empty so the client shows its original text. See docs/FEATURE-UNLOCKS.md.
+// 509 Cung, 510 Đan điền) and the serve-time client patch layer (client-patches.cjs), which
+// leaves the client's original quest texts alone. See docs/FEATURE-UNLOCKS.md.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -30,14 +30,16 @@ function setup(level) {
   return { sent, weapon, unlocks, ws, last: (id) => sent.filter((p) => p.id === id).at(-1) };
 }
 
-test('login reports every quest-gated feature open in S1190', () => {
+test('login reports the quest-gated features and the working event-bar buttons open in S1190', () => {
   const env = setup(1);
   env.unlocks.login(env.ws);
   const map = readFeatures(env.last(1190).b);
   assert.deepEqual([...map.keys()].sort(), [...Unlocks.OPEN].sort());
   for (const id of [2002, 2064, 2070, 2077, 2090, 2092]) assert.equal(map.get(id)?.open, 1, 'feature ' + id);
+  // Event-bar buttons whose panels this server answers: Nhận quà, Bảng Xếp Hạng, Tiền Trang, Điểm danh.
+  for (const id of [1, 2099, 2221, 3005]) assert.equal(map.get(id)?.open, 1, 'event-bar button ' + id);
   // Operator switches with no server system behind them stay closed (absent from the list).
-  for (const id of [1, 105, 107, 2099, 2221, 3004, 3005]) assert.equal(map.has(id), false, 'feature ' + id);
+  for (const id of [105, 107, 3004]) assert.equal(map.has(id), false, 'feature ' + id);
 });
 
 test('levels alone grant nothing: ám khí and the first bow are quest rewards (508 / 509)', () => {
@@ -81,10 +83,22 @@ const READABLE_SITES = [
 ];
 const readable = (file) => fsSync.readFileSync(path.join(__dirname, '../../client-readable', file), 'utf8');
 
-test('the patch list is empty, so every client file is served as mirrored', () => {
-  assert.deepEqual(PATCHES, []);
-  const patcher = createPatcher({ enabled: true, warn: () => assert.fail('no warning expected') });
-  assert.deepEqual(patcher.files, []);
+const MAIN = 'v/7c1bebf98598/src/main.js';
+
+test('the only patch links the Tiền Trang button to the storage, in both forms of main.js', () => {
+  const patcher = createPatcher({ enabled: true, warn: (m) => assert.fail(m) });
+  assert.deepEqual(patcher.files, [MAIN]);
+  for (const [variant, text] of [['readable', readable(MAIN)], ['original', mirror(MAIN)]]) {
+    const patch = PATCHES.find((p) => p.variant === variant);
+    const { text: out, applied } = patcher.apply(MAIN, text, variant);
+    assert.deepEqual(applied, [patch.id]);
+    assert.equal(out, text.replace(patch.find, () => patch.replace), 'nothing else changes');
+    assert.match(patch.replace, /depot:open/);
+  }
+});
+
+test('the quest texts are served as mirrored', () => {
+  const patcher = createPatcher({ enabled: true, patches: PATCHES.filter((p) => p.file !== MAIN), warn: () => assert.fail('no warning expected') });
   for (const [file, site] of ORIGINAL_SITES) {
     const text = mirror(file);
     assert.equal(count(text, site), 1, site);
@@ -147,7 +161,7 @@ function frame(id, body) { const b = Buffer.alloc(6 + body.length); b.writeUInt1
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(fn) { for (let i = 0; i < 300; i++) { const v = fn(); if (v) return v; await delay(10); } throw Error('timed out'); }
 
-test('a real server reports the features at login and serves the mirrored client unchanged', { timeout: 60000 }, async () => {
+test('a real server reports the features at login and serves the mirrored quest texts unchanged', { timeout: 60000 }, async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'mct-unlocks-'));
   const kids = [], sockets = [];
   const serve = async (port, extra) => {
@@ -186,9 +200,10 @@ test('a real server reports the features at login and serves the mirrored client
     for (const file of new Set(READABLE_SITES.map(([f]) => f))) {
       const onRes = await get(41711, file), offRes = await get(41712, file);
       const on = await onRes.text(), off = await offRes.text();
-      assert.equal(on, off, file + ' is not patched');
-      assert.equal(on, readable(file), file + ' is served as generated');
       for (const [f, site] of READABLE_SITES) if (f === file) assert.equal(count(on, site), 1, site);
+      assert.equal(off, readable(file), file + ' is served as generated');
+      if (file === MAIN) { assert.equal(count(on, 'al2.emit("depot:open")'), 1, 'the Tiền Trang link'); continue; }
+      assert.equal(on, off, file + ' is not patched');
       assert.match(onRes.headers.get('etag'), /^"vlcm-r-[0-9a-f]{20}"$/);
       assert.equal(onRes.headers.get('etag'), offRes.headers.get('etag'), 'same bytes, same ETag');
     }

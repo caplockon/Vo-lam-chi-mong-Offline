@@ -73,6 +73,30 @@ The remaining welfare tabs (`Box`, `Active`/`ActiveCheck`/`ChestClaim`, `Benefit
 `Affiche`) are decoded but out of this task's scope: their requests are answered with a well-formed
 empty/closed response so the panel shows an empty tab instead of hanging.
 
+## Nhận quà panel (`gift-events.cjs`)
+
+The event-bar button "Nhận quà" (S 1190 feature 1) opens the client's gift-event window
+(`chunk-HGOYDMSI`, `gift` plugin in `main.js`). It has an event tab and the only desktop
+**Giftcode** entry box. No original event table was captured, so the panel adds no rewards: it shows
+the login-day and online-time rewards above, and claims go through `welfare.loginClaim`.
+
+| id | packet | body |
+|---|---|---|
+| C 1240 | List | `i32 tab` |
+| C 1241 | Info | `i32 eventId` (9100000 = the Giftcode tab) |
+| C 1242 | Claim | `i32 eventId`, `i32 choice` (the view, or the item id for view 9), `i32 order` (here: the login day) |
+| S 1260 | List | `i32 tab`, `str desc`, `u16 n × { i32 id, str name, u8 isNew }`, optional `u16 n × { i32 eventId, i32 npcId }` |
+| S 1261 | Info | `i32 eventId`, `u16 n × { i32 eventId, u8 view, str text, … }`, then optional trailing sections |
+| S 1265 | Dots | `u16 n × i32 eventId` (claimable), `u8 fresh` |
+
+`reward` is `i32 id, i32 count, str name, i32 icon, u8 bind`. Views used here: 3 = `u8 n × reward,
+i32 order, str button`; 62 = `u8 n × reward`; 64 (code entry) = `i32 id, str desc, str howTo, str
+timeText, u32 start, u32 end, u32 now, u8 claimed, str hourText, u8 n × reward`. Trailing sections, in
+order: `u8 hasSpan { u32 start, end, now }`, `u16 n × { u16 entry, u8 award, i32 hours }`, `u16 n ×
+{ u16 entry, i32 npcFunc, u8 state, i32 cur, i32 need }` (the claim button: 0 disabled, 1 enabled, 2
+"Đã nhận"); the client reads three more that are not sent. Views 9, 10, 51, 60, 61 and C 1243-1246
+(quote, buy, skill pill, NPC claim) are not implemented. The Giftcode tab never lists the codes.
+
 ## Local rules
 
 - `server/data/welfare.json` (marked `source` local): check-in `daily` + `tiers`, online `tiers` +

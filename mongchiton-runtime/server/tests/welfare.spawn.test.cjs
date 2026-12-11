@@ -52,6 +52,16 @@ test('welfare packets drive điểm danh and giftcode over the wire', { timeout:
     body = bodyOf(sign);
     assert.ok((body.readUInt32BE(5) & (1 << today)) !== 0, 'today is signed after check-in');
 
+    // Nhận quà panel: the dot arrives at login, the day-1 login gift is claimed through it.
+    const G = require('../src/gameplay/gift-events.cjs');
+    assert.equal(bodyOf(lastId(msgs, G.S.Dots)).readUInt16BE(0), 1, 'a login gift is waiting');
+    msgs.length = 0;
+    ws.send(frame(G.C.List, new Writer().i32(1).bytes()));
+    await until(() => lastId(msgs, G.S.List));
+    ws.send(frame(G.C.Claim, new Writer().i32(G.EVENT.login).i32(G.VIEW.claim).i32(1).bytes()));
+    await until(() => lastId(msgs, G.S.Info));
+    assert.equal(bodyOf(lastId(msgs, G.S.Dots)).readUInt16BE(0), 0, 'claimed: no dot left');
+
     // Giftcode: redeem a real sample code → Code then CodeDone.
     msgs.length = 0;
     const redeem = new Writer().str('MONGCHITON').i32(0).bytes();

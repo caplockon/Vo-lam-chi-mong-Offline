@@ -305,7 +305,11 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const voice = require("./voice.cjs")({send,clients,save});
   // Phúc lợi (điểm danh / quà online / giftcode), read out of the client; see docs/PROTOCOL-WELFARE.md.
   const welfare = require("./welfare.cjs")({send,save,roles,grant:(r,id,n)=>inventory.grant(r,id,n),
-    onChange:ws=>{sheet(ws);self(ws);inventory.snapshot(ws);inventory.wallet(ws);}});
+    onChange:ws=>{sheet(ws);self(ws);inventory.snapshot(ws);inventory.wallet(ws);},onHint:ws=>giftEvents.dots(ws)});
+  // Nhận quà: the event-bar panel over the same welfare rewards and giftcodes.
+  const giftEvents = require("./gift-events.cjs")({send,welfare});
+  // Kho đồ: item and tiền đồng storage (Thủ Khố, and the "Tiền Trang Chi Mộng" button). docs/PROTOCOL-KHO.md.
+  const depot = require("./depot.cjs")({send,save,inventory,onChange:refreshAll});
   // Thành tựu (achievement half of the unified "Thành tựu và danh hiệu" panel). Owns the shared
   // Catalog(570->580)/Info(571->581) packets plus Claim/Search/Compare; see docs/PROTOCOL-THANH-TUU.md.
   const achievements = require("./achievements.cjs")({send,roles,clients,save,
@@ -677,7 +681,9 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if (biguan.handle(ws, id, b)) return true;
     if (voice.handle(ws, id, b)) return true;
     if (welfare.handle(ws, id, b)) return true;
+    if (giftEvents.handle(ws, id, b)) return true;
     if (achievements.handle(ws, id, b)) return true;
+    if (depot.handle(ws, id, b)) return true;      // before inventory: destroy/split of a storage slot
     if (inventory.handle(ws, id, b)) return true;
     if (auto.handle(ws, id, b)) return true;
     if (id === 370) {

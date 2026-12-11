@@ -9,8 +9,16 @@ const SHOP_TYPES = Object.freeze({
 // The NPC's shopType, or 0 when it is not a merchant.
 const shopType = (npc) => (npc.type === MERCHANT_NPC_TYPE && SHOP_TYPES[npc.nickname]) || 0;
 
-// The menu's function list: u8 n×{i32 id, str name, u8 kind}. Empty for an NPC with no shop.
+// The storekeepers of Tương Dương, by nickname (Lý Thủ Tài, 1080) or name (1732). Function 8 is the
+// client's own storage function (chunk-E7EFUOWM); the storage itself is depot.cjs.
+const STOREKEEPER = 'Thủ Khố';
+const DEPOT_FUNCTION = 8;
+const isStorekeeper = (npc) => npc.nickname === STOREKEEPER || npc.name === STOREKEEPER;
+
+// The menu's function list: u8 n×{i32 id, str name, u8 kind (1 shop, 0 other)}. Empty for an NPC with
+// neither a shop nor the storage.
 function writeShopRows(w, npc) {
+  if (isStorekeeper(npc)) return w.u8(1).i32(DEPOT_FUNCTION).str('Mở kho đồ').u8(0);
   if (!shopType(npc)) return w.u8(0);
   return w.u8(1).i32(1).str('Mua bán vật phẩm').u8(1);
 }

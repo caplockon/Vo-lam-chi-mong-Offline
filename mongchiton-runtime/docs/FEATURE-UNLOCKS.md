@@ -46,7 +46,7 @@ Bang hội were written without quest gates (their `PROTOCOL-*.md` files say so)
 
 | id | what it shows | state |
 |---|---|---|
-| 1..100 | "Nhận quà" gift-event button (`XIANSHI_MAX`), guide `nhan-qua` | closed: no gift-event system |
+| 1..100 | "Nhận quà" gift-event button (`XIANSHI_MAX`), guide `nhan-qua` | 1 **open** (no countdown): `gift-events.cjs`, see `PROTOCOL-WELFARE.md`; the rest unused |
 | 105 (`0x69`), 107 (`0x6b`) | mount upgrade "Thần" buttons | closed: operator/VIP switch, not a quest |
 | 2002 | Thích Khách guide step | **open** |
 | 2064 | Chiến hồn guide step | **open** |
@@ -54,10 +54,10 @@ Bang hội were written without quest gates (their `PROTOCOL-*.md` files say so)
 | 2077 | Công pháp → GL 18 Chưởng | **open** |
 | 2090 | Công pháp → Dịch Cân Kinh, guide `dan-dien` | **open** |
 | 2092 | guide `dan-dien` | **open** |
-| 2099 | event-bar "Bảng Xếp Hạng" button | closed: operator switch |
-| 2221 | "Tiền Trang Chi Mộng" button | closed: system not implemented |
+| 2099 | event-bar "Bảng Xếp Hạng" button | **open**: `ranking.cjs` |
+| 2221 | "Tiền Trang Chi Mộng" button | **open**: LOCAL link to the storage, see `PROTOCOL-KHO.md` |
 | 3004 | "Đoạn Chiến Thương" button | closed: system not implemented |
-| 3005 | "Điểm danh" button | closed: system not implemented |
+| 3005 | "Điểm danh" button | **open**: `welfare.cjs`, see `PROTOCOL-WELFARE.md` |
 
 The closed ones are activity switches, not quest locks; opening them would show buttons for panels
 nobody answers. Add an id to `FEATURE` in `unlocks.cjs` when its system exists.
@@ -74,11 +74,12 @@ warning is logged (`[client-patches] <file>: <id> (khớp N lần, cần đúng 
 disables the layer. Every text response carries `Cache-Control: no-cache` and an `ETag` of the
 bytes served, patched or not (304 on `If-None-Match`; docs/CLIENT-CHUNKS.md).
 
-**The patch list is empty since 2026-12-11.** The five patches that rewrote the quest copy into
+**One patch is active:** `qianzhuang-depot` (one entry per form of `main.js`) links the "Tiền Trang Chi
+Mộng" button to the storage window (`PROTOCOL-KHO.md`). The five earlier patches that rewrote the quest copy into
 level copy (`anqi-tip`, `bow-tip`, `anqi-view-none`, `dantian-tip`, `dantian-guide`) were removed
-together with the level grants, so the client shows its original text again and every served file
-is byte-identical with the layer on or off (`tests/feature-unlocks.test.cjs` checks this). The
-machinery stays for a future fix that cannot be made on the server.
+together with the level grants, so the client shows its original quest text again and every file but
+`main.js` is byte-identical with the layer on or off (`tests/feature-unlocks.test.cjs` checks this). Add a
+patch only for a fix that cannot be made on the server.
 
 ## Level gates
 

@@ -12,15 +12,23 @@
 // Give such a patch `variant: 'readable'` or `'original'`; a patch without one applies to both. The
 // key is always the mirror path. docs/CLIENT-CHUNKS.md.
 //
-// The list is empty: the five patches that rewrote the quest-gate copy (Ám khí, Cung tên, the Ám khí
+// Today the list holds one link: the event-bar button "Tiền Trang Chi Mộng" has no panel in this build
+// (nothing handles its `hud:button`), so it opens the storage window instead. A LOCAL choice by the
+// user, not original behaviour. docs/PROTOCOL-KHO.md.
+//
+// Earlier, the five patches that rewrote the quest-gate copy (Ám khí, Cung tên, the Ám khí
 // inspect text, the Đan điền tab tooltip and its guide step) were removed when those systems went back
-// to the original Trưởng Lão quests (508, 509, 510), so the client shows its own text again. The
-// machinery stays for any future patch. See docs/FEATURE-UNLOCKS.md.
+// to the original Trưởng Lão quests (508, 509, 510), so the client shows its own text again. See docs/FEATURE-UNLOCKS.md.
 const crypto = require('crypto');
 
 const BUILD = 'v/7c1bebf98598/src/';
 // Each entry: { id, file: BUILD + '<chunk>.js', find: "<exact text>", replace: "<text>", variant? }.
-const PATCHES = Object.freeze([]);
+const PATCHES = Object.freeze([
+  { id: 'qianzhuang-depot', file: BUILD + 'main.js', variant: 'readable',
+    find: 'onClick: () => ain("qianzhuang"),', replace: 'onClick: () => al2.emit("depot:open"),' },
+  { id: 'qianzhuang-depot-original', file: BUILD + 'main.js', variant: 'original',
+    find: "'onClick':()=>ain(b(0x144b))", replace: "'onClick':()=>al2['emit']('depot:open')" },
+]);
 
 function count(text, find) {
   let n = 0;

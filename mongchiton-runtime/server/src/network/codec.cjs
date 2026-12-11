@@ -72,6 +72,8 @@ const yuanpanSizes = require('../gameplay/yuanpan.cjs').packets.sizes;
 const biguanSizes = require('../gameplay/biguan.cjs').packets.sizes;
 const voiceSizes = require('../gameplay/voice.cjs').packets.sizes;
 const welfareSizes = require('../gameplay/welfare.cjs').packets.sizes;
+const depotSizes = require('../gameplay/depot.cjs').packets.sizes;
+const giftEventSizes = require('../gameplay/gift-events.cjs').packets.sizes;
 const achievementSizes = require('../gameplay/achievements.cjs').SIZES;
 function validate(id, b) {
   const rankSizes = {570:4,571:0,572:4,576:0,577:5,578:1,500:4,502:0,503:4,504:5,505:4,506:1,507:0};
@@ -110,6 +112,8 @@ function validate(id, b) {
     ...biguanSizes,                                  // Bế Quan C 740 (system 4) / 744
     ...voiceSizes,                                   // Thoại C 2322 play (4) / 2323 mute (5); 2320/2321 variable, self-checked
     ...welfareSizes,                                 // Phúc lợi C 530-543 (CodeCheck 540/CodeRedeem 541 vary)
+    ...depotSizes,                                   // Kho đồ C 1480-1487
+    ...giftEventSizes,                               // Nhận quà C 1240 List / 1241 Info (4), 1242 Claim (12)
     ...achievementSizes,                             // Thành tựu C 573 Claim (4) / 575 Compare (4); 574 Search varies
   };
   if (systemSizes[id] !== undefined && b.length !== systemSizes[id]) throw Error("packet length");
