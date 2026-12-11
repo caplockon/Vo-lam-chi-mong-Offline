@@ -30,7 +30,7 @@ install -m 0644 "$here/mysql/mongchiton.cnf" /etc/mysql/mysql.conf.d/zz-mongchit
 systemctl restart mysql
 sed "s/@PASSWORD@/$mysql_pw/g" "$here/mysql/create-database.sql" | mysql
 set -a; . "$env_file"; set +a
-(cd "$app" && node server/scripts/migrate.cjs)
+(cd "$app" && node server/scripts/database/migrate.cjs)
 
 # --- Redis ---
 install -m 0644 "$here/redis/mongchiton.conf" /etc/redis/mongchiton.conf
@@ -50,7 +50,7 @@ if [ "$characters" = 0 ] && [ -f "$state" ]; then
   mkdir -p "$app/server/storage/backups"
   backup="$app/server/storage/backups/before-mysql-import-$(date +%s).json"
   cp -p "$state" "$backup"
-  (cd "$app" && IMPORT_STATE_FILE="$state" node server/scripts/import-state.cjs --apply)
+  (cd "$app" && IMPORT_STATE_FILE="$state" node server/scripts/database/import-state.cjs --apply)
   echo "JSON state imported into MySQL (backup: $backup)"
 fi
 systemctl restart mongchiton

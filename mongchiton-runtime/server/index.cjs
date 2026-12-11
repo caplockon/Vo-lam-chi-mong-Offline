@@ -1,2 +1,2 @@
 // Stable entry point for npm, systemd and staging scripts.
-require("./src/app.cjs");
+require('./src/app.cjs');

@@ -3,7 +3,7 @@
 The game's publisher supplied authoritative data files. When the directory `resolved-data/publisher/`
 is present they are loaded at startup and take **priority over the project's own local/authored data**.
 When the directory is absent (a fresh clone) the server runs exactly as before — the layer is optional
-and fully guarded. The loader is `server/src/data/publisher.cjs`.
+and fully guarded. The loader is `server/src/catalog/publisher.cjs`.
 
 ## Files
 
@@ -24,7 +24,7 @@ re-entrant `load(dir)` used by the tests to exercise the absent/malformed paths.
 
 ## Catalog precedence
 
-The catalog is rebuilt in `server/src/gameplay/inventory.cjs` (`layerCatalog`). Merge order, highest wins:
+The catalog is rebuilt in `server/src/gameplay/items/inventory.cjs` (`layerCatalog`). Merge order, highest wins:
 
 0. **captured definitions** (`resolved-data/captured/item-defs.json`, the operator's read-only S240
    capture of the original server; see `docs/ITEM-STATS-CAPTURE.md`). Empty until a capture is imported.
@@ -102,16 +102,16 @@ A scene missing a category's dedicated merchant (e.g. 20002 has weapons but no T
 items to a present merchant (orphan-category fallback), so the **union across a scene's merchants equals
 the full publisher list**.
 
-An item that belongs to one NPC is listed by NPC id in `NPC_SHOPS` (`server/src/gameplay/merchants.cjs`)
+An item that belongs to one NPC is listed by NPC id in `NPC_SHOPS` (`server/src/gameplay/items/merchants.cjs`)
 and no other merchant in the scene sells it. Giả Ý Bính (1090), the innkeeper of Tương Dương, is the only
 entry: the scene data gives him NPC type 2, not 3, but quest 5400 has the player buy the Đùi Gà Thơm Phức
 (20005) from him.
 
 **LOCAL extension: level 80/100/120 base gear.** The publisher lists sell the base gear (positions 1-12)
 of levels 1-60 only, so the 84 pieces of levels 80, 100 and 120 could not be obtained at all.
-`server/data/local-shop-items.json` (LOCAL, not original data) appends them to Tương Dương (20002), the
+`server/data/items/local-shop-items.json` (LOCAL, not original data) appends them to Tương Dương (20002), the
 scene that already sells the level-60 tier, at each definition's own publisher `buyPrice` (15000 / 30000
-/ 60000). `server/src/data/shops.cjs` merges these rows after the publisher's own and only when the
+/ 60000). `server/src/catalog/shops.cjs` merges these rows after the publisher's own and only when the
 publisher layer is present; `resolved-data/publisher/shop-items.json` itself is unchanged. Buying charges the definition's own `buyPrice`; currency logic is unchanged.
 Buy/sell price validation and the legacy pet shop (scenes without a publisher list) are untouched.
 
@@ -133,7 +133,7 @@ no catalog entry is created for them.
 
 ## Icons
 
-`server/scripts/fetch-assets.cjs --catalog-icons` downloads every catalog item's small
+`server/scripts/assets/fetch-assets.cjs --catalog-icons` downloads every catalog item's small
 `res/data/ico_jpg/icon_<icon>.jpg` and big `res/data/ico_big/ico<iconBig>.png`, politely (≤ 6
 concurrent, resumable via `.part`), recording real 404s in `resolved-data/cdn-absent.json`. The
 publisher layer added ~4427 missing icons; the run downloaded **4415 files (26.1 MB)** and recorded
@@ -144,9 +144,9 @@ fetched as avatars.
 ## Quest table
 
 The publisher's full **507-quest table** was later supplied and is now the **base quest catalog**
-(`server/data/tasks.json`), overriding the original: `4010` (Tỉnh Mộng) stays first and is marked
+(`server/data/quests/tasks.json`), overriding the original: `4010` (Tỉnh Mộng) stays first and is marked
 `source:'publisher'`, and the earlier authored story chain + dailies are kept beneath it, still
-`source:'local'`. `scripts/volamcm-import-tasks.cjs` (`convert`/`unresolved`) is the resolver used to
+`source:'local'`. `scripts/volamcm/volamcm-import-tasks.cjs` (`convert`/`unresolved`) is the resolver used to
 classify them; `{link#…npc:-1}` is a coordinate-only map link, not an NPC reference.
 
 Of the 507, **438 resolve to a field spawn** and run end to end as ordinary open-world quests. The other

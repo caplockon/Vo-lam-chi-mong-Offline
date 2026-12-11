@@ -1,5 +1,5 @@
 {
- "about": "CDN paths the running server did not find in the mirror (server/src/assets/miss-log.cjs). kind \"miss\" = answered 404, \"fetched\" = fetched on demand. Download with fetch-assets.cjs --from-misses.",
+ "about": "CDN paths the running server did not find in the mirror (server/src/client-files/cdn-miss-log.cjs). kind \"miss\" = answered 404, \"fetched\" = fetched on demand. Download with fetch-assets.cjs --from-misses.",
  "paths": {
   "res/data/avatar/effect/eid1.tse": {
    "kind": "miss",
@@ -171,9 +171,15 @@
   },
   "res/data/ico_big/ico3138.png": {
    "kind": "miss",
-   "count": 3,
+   "count": 4,
    "first": "2026-12-11T13:16:10.178Z",
-   "last": "2026-12-11T14:46:59.740Z"
+   "last": "2026-12-11T18:59:17.043Z"
+  },
+  "res/data/ico_big/ico3312.png": {
+   "kind": "miss",
+   "count": 1,
+   "first": "2026-12-11T18:59:59.298Z",
+   "last": "2026-12-11T18:59:59.298Z"
   },
   "res/data/ico_big/ico3357.png": {
    "kind": "miss",
@@ -187,11 +193,17 @@
    "first": "2026-12-11T14:06:47.702Z",
    "last": "2026-12-11T17:02:36.140Z"
   },
+  "res/data/ico_big/ico4000.png": {
+   "kind": "miss",
+   "count": 1,
+   "first": "2026-12-11T18:59:54.513Z",
+   "last": "2026-12-11T18:59:54.513Z"
+  },
   "res/data/ico_big/ico4003.png": {
    "kind": "miss",
-   "count": 15,
+   "count": 16,
    "first": "2026-12-11T12:57:24.405Z",
-   "last": "2026-12-11T17:51:44.384Z"
+   "last": "2026-12-11T18:59:49.629Z"
   },
   "rese/1/38/0654c96dd78a34e9fc5c2ce82a7050.vres": {
    "kind": "fetched",
@@ -234,6 +246,18 @@
    "count": 1,
    "first": "2026-12-11T16:38:12.022Z",
    "last": "2026-12-11T16:38:12.022Z"
+  },
+  "v/7c1bebf98598/src/auto-main/5-part.js": {
+   "kind": "miss",
+   "count": 1,
+   "first": "2026-12-11T18:58:49.394Z",
+   "last": "2026-12-11T18:58:49.394Z"
+  },
+  "v/7c1bebf98598/src/portal-main/5-part.js": {
+   "kind": "miss",
+   "count": 10,
+   "first": "2026-12-11T18:49:46.580Z",
+   "last": "2026-12-11T18:58:46.633Z"
   }
  }
 }

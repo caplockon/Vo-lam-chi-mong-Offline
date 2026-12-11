@@ -1,0 +1,22 @@
+{
+  "_about": "LOCAL recovery amounts for the potions whose real drugType/drugValue are 0 in every source we have. Used only for an item with no drug type at all, so a captured value always wins (catalog/potions.cjs). Sourced: drugType, from the client's own id ranges (main.js: 30100-30199 HP, 30200-30299 MP, 30300-30399 stamina); the order of the tiers, from their level, price and cooldown; the level 1 amounts they grow from (250 HP, 100 MP, 50 stamina). 30402 Sữa Ngựa restores HP per the description of skill book 55001. LOCAL guesses: every amount below, sized to the base HP/MP/stamina of a character of the potion's level (gameplay.cjs stats). 30402 gives the same 300 as the local horse milk 900025.",
+  "potions": {
+    "30102": { "drugType": 16, "drugValue": 500 },
+    "30103": { "drugType": 16, "drugValue": 1000 },
+    "30104": { "drugType": 16, "drugValue": 1800 },
+    "30105": { "drugType": 16, "drugValue": 2500 },
+    "30106": { "drugType": 16, "drugValue": 3500 },
+    "30107": { "drugType": 16, "drugValue": 500 },
+    "30202": { "drugType": 17, "drugValue": 200 },
+    "30203": { "drugType": 17, "drugValue": 300 },
+    "30204": { "drugType": 17, "drugValue": 450 },
+    "30205": { "drugType": 17, "drugValue": 600 },
+    "30206": { "drugType": 17, "drugValue": 800 },
+    "30302": { "drugType": 18, "drugValue": 75 },
+    "30303": { "drugType": 18, "drugValue": 100 },
+    "30304": { "drugType": 18, "drugValue": 130 },
+    "30305": { "drugType": 18, "drugValue": 160 },
+    "30306": { "drugType": 18, "drugValue": 200 },
+    "30402": { "drugType": 16, "drugValue": 300 }
+  }
+}

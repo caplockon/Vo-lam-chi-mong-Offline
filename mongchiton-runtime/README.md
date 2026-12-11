@@ -32,7 +32,7 @@ npm ci
 npm start                                   # http://127.0.0.1:3100/choi/
 ```
 
-Bản client trong `client/` đã có đủ tài nguyên để chơi offline. `OFFLINE=1` tắt hẳn việc tải file thiếu từ CDN gốc (file thiếu trả 404 và log `MISS`). `node server/scripts/fetch-assets.cjs --verify` liệt kê những gì còn thiếu so với danh sách client có thể yêu cầu.
+Bản client trong `client/` đã có đủ tài nguyên để chơi offline. `OFFLINE=1` tắt hẳn việc tải file thiếu từ CDN gốc (file thiếu trả 404 và log `MISS`). `node server/scripts/assets/fetch-assets.cjs --verify` liệt kê những gì còn thiếu so với danh sách client có thể yêu cầu.
 
 Người chơi đăng ký ở `/dang-ky/` rồi đăng nhập bằng mật khẩu qua portal ở `/` (xem [Tài khoản và đăng nhập](#accounts-and-login)). Để thử nghiệm trên máy, `OPEN_LOGIN=1` trả lại kiểu đăng nhập chỉ cần tên trong dev lobby của game.
 
@@ -56,7 +56,7 @@ Internet ──:80──▶ nginx ──▶ 127.0.0.1:3100 game server (systemd:
 
 - **Cổng vào công khai:** nginx ở cổng 80 phục vụ portal đăng nhập ở `/`, trang đăng ký ở `/dang-ky/` và game ở `/choi/`. MySQL, Redis và game server chỉ bind vào loopback, nên từ bên ngoài chỉ cần với tới được SSH (22) và nginx (80).
 - **`/healthz`** bị nginx giới hạn chỉ cho localhost. Kiểm tra bằng `curl http://127.0.0.1/healthz`.
-- **Nhân vật nằm trong MySQL** (`mongchiton.characters`, mỗi role một tài liệu JSON). `server/storage/state.json` không còn được ghi nữa; file đó chỉ giữ lại như bản chụp trước khi chuyển sang MySQL, sửa nó không có tác dụng gì. Sao lưu bằng `MYSQL_URL=... BACKUP_STATE_FILE=/path/new.json node server/scripts/backup-state.cjs`.
+- **Nhân vật nằm trong MySQL** (`mongchiton.characters`, mỗi role một tài liệu JSON). `server/storage/state.json` không còn được ghi nữa; file đó chỉ giữ lại như bản chụp trước khi chuyển sang MySQL, sửa nó không có tác dụng gì. Sao lưu bằng `MYSQL_URL=... BACKUP_STATE_FILE=/path/new.json node server/scripts/database/backup-state.cjs`.
 - **Khoá bí mật không nằm trong git.** Mật khẩu MySQL và Redis sinh tự động nằm ở `/etc/mongchiton.env` (quyền 0600, do service đọc) và `/etc/redis/mongchiton-secret.conf` (`requirepass`). `deploy/mongchiton.env.example` là file mẫu.
 
 ### Dựng hệ thống (`deploy/`)
@@ -98,13 +98,13 @@ Client đi kèm đã có sẵn trọn bộ luồng portal của nhà phát hành
 
   ```bash
   set -a; . /etc/mongchiton.env; set +a
-  read -rs PW && printf %s "$PW" | node server/scripts/set-password.cjs <account>   # --allow-weak bỏ qua luật 6 ký tự
+  read -rs PW && printf %s "$PW" | node server/scripts/accounts/set-password.cjs <account>   # --allow-weak bỏ qua luật 6 ký tự
   ```
 
 - **Giới hạn tần suất** (trong bộ nhớ, theo từng process): 10 lần đăng nhập sai cho mỗi cặp tài khoản+IP và 60 lần cho mỗi IP trong 15 phút, sau đó trả HTTP 429 kèm `Retry-After`. Đăng ký bị giới hạn 5 lần mỗi IP mỗi giờ. IP của client lấy từ `X-Real-IP` của nginx, và chỉ được tin khi request đến từ loopback.
 - **Token nằm ở đâu:** session portal, đăng nhập được ghi nhớ và ticket được lưu trong Redis dưới tiền tố `mct:portal:`, `mct:remember:` và `mct:ticket:` (key là SHA-256 của token), hoặc lưu trong bộ nhớ khi không cấu hình Redis.
 - **URL tuyệt đối:** client chỉ đi theo URL tuyệt đối của portal và của game, nên `vlcm.client.json` (`portal`) và các mục server trong portal (`page`, `http`) được dựng từ header `Host` và `X-Forwarded-Proto` của request.
-- **Nút đăng ký:** nút "Đăng ký" có sẵn trong portal trỏ về trang của nhà phát hành. Server thay đúng chuỗi đó trong bảng chuỗi đã bị làm rối (`server/src/auth/client-strings.cjs`) thành `/dang-ky/` ngay khi phục vụ file JS. Các file trong `client/` không bị sửa.
+- **Nút đăng ký:** nút "Đăng ký" có sẵn trong portal trỏ về trang của nhà phát hành. Server thay đúng chuỗi đó trong bảng chuỗi đã bị làm rối (`server/src/client-files/client-strings.cjs`) thành `/dang-ky/` ngay khi phục vụ file JS. Các file trong `client/` không bị sửa.
 
 ## Script
 
@@ -120,7 +120,7 @@ Mọi script đều nằm trong `server/scripts/`. `migrate`, `import-state` và
 | `client-data.cjs [table.json]` | Giải mã các bảng dữ liệu `.vres` của client ra `resolved-data/client-data/` |
 | `fetch-assets.cjs [--dry-run\|--verify\|--only=<loại>]` | Liệt kê mọi tài nguyên bản client này có thể yêu cầu (bản đồ, avatar, nhạc, art, icon, UI, bảng dữ liệu) và tải phần còn thiếu từ CDN gốc về `client/`. Tối đa 6 kết nối, tải tiếp được. File CDN không có ghi ở `resolved-data/cdn-absent.json` |
 | `decode-chunk.cjs <chunk.js> [n]` | Giải mã bảng chuỗi của một chunk client đã bị làm rối, in ra JSON chỉ số → chuỗi (xem [`docs/CLIENT-CHUNKS.md`](docs/CLIENT-CHUNKS.md)) |
-| `deobfuscate-client.cjs [--check]` (`npm run client:readable`) | Regenerates the readable client `client-readable/v/7c1bebf98598/src/**` from the mirror (strings inlined, formatted, deterministic); `--check` fails on drift ([`docs/CLIENT-CHUNKS.md`](docs/CLIENT-CHUNKS.md)) |
+| `deobfuscate-client.cjs [--check]` (`npm run client:readable`) | Regenerates the readable client `client-readable/v/7c1bebf98598/src/**` from the mirror (strings inlined, statements written out, bindings named, files grouped in folders by concept and large modules cut into parts; deterministic); `--check` fails on drift ([`docs/CLIENT-CHUNKS.md`](docs/CLIENT-CHUNKS.md)) |
 | `verify-readable-client.cjs` (`npm run client:verify`) | Proves every readable file equivalent to the obfuscated original: its own string decoder, AST equality, same imports/exports, no decoder left, manifest hashes |
 | `import-item-defs.cjs ids\|bundle\|import\|report` | Item stats capture (D3): prints the ids to ask for, bundles the browser helper `capture-item-defs.browser.js` for the operator to paste into their own logged-in tab of the original game, validates and imports the downloaded S240/S1442 capture into `resolved-data/captured/item-defs.json`, and reports coverage ([`docs/ITEM-STATS-CAPTURE.md`](docs/ITEM-STATS-CAPTURE.md)). The paste bundle and the downloaded capture are gitignored |
 
@@ -165,19 +165,19 @@ Các thay đổi chạy ngay trong game server, trên chính nhân vật đang s
 
 ## Nhân vật VIP (admin)
 
-`server/scripts/make-vip.cjs <account-or-name>` cấp cho một nhân vật gói VIP của admin: cấp 200, toàn bộ kỹ năng của phái ở cấp 200, cả hai tầng kinh mạch và đủ Khí Hải, bộ trang bị VIP local (`server/data/vip-gear.json`, 14 ô mặc trên người cộng 4 ô trang bị thú cưỡi), năm thú cưỡi hàng đầu ở bậc 100 kèm trang bị thú VIP, danh hiệu độc quyền "Võ Lâm Chí Tôn" (`titles.cjs` id 3, cờ `role.vipTitle`), tiền và vật phẩm tiêu hao. Chỉ số VIP là cân bằng tự làm, không phải dữ liệu gốc. Khi server đang chạy, hãy dùng nút "Gói VIP" trên trang admin thay cho script. Script sửa trực tiếp vào bộ lưu trữ, mà server thì ghi lại mọi nhân vật ở mỗi lần checkpoint, nên phải tắt server trước:
+`server/scripts/accounts/make-vip.cjs <account-or-name>` cấp cho một nhân vật gói VIP của admin: cấp 200, toàn bộ kỹ năng của phái ở cấp 200, cả hai tầng kinh mạch và đủ Khí Hải, bộ trang bị VIP local (`server/data/items/vip-gear.json`, 14 ô mặc trên người cộng 4 ô trang bị thú cưỡi), năm thú cưỡi hàng đầu ở bậc 100 kèm trang bị thú VIP, danh hiệu độc quyền "Võ Lâm Chí Tôn" (`titles.cjs` id 3, cờ `role.vipTitle`), tiền và vật phẩm tiêu hao. Chỉ số VIP là cân bằng tự làm, không phải dữ liệu gốc. Khi server đang chạy, hãy dùng nút "Gói VIP" trên trang admin thay cho script. Script sửa trực tiếp vào bộ lưu trữ, mà server thì ghi lại mọi nhân vật ở mỗi lần checkpoint, nên phải tắt server trước:
 
 ```bash
-systemctl stop mongchiton && (set -a; . /etc/mongchiton.env; node server/scripts/make-vip.cjs <account>); systemctl start mongchiton
+systemctl stop mongchiton && (set -a; . /etc/mongchiton.env; node server/scripts/accounts/make-vip.cjs <account>); systemctl start mongchiton
 ```
 
 ## File dữ liệu client
 
-Client tải 27 bảng dữ liệu (`data/*.json`) từ CDN dưới dạng file `.vres` đã mã hoá. `server/scripts/client-data.cjs` giải mã chúng ra `resolved-data/client-data/`, dùng khoá trong `server/config/resources.json` và chính cơ chế `resenc` của client (ChaCha, tên file dẫn ra từ SHA-256; chi tiết ở phần đầu script). File nào thiếu trong bản sao thì được tải từ CDN gốc rồi lưu lại.
+Client tải 27 bảng dữ liệu (`data/*.json`) từ CDN dưới dạng file `.vres` đã mã hoá. `server/scripts/assets/client-data.cjs` giải mã chúng ra `resolved-data/client-data/`, dùng khoá trong `server/config/resources.json` và chính cơ chế `resenc` của client (ChaCha, tên file dẫn ra từ SHA-256; chi tiết ở phần đầu script). File nào thiếu trong bản sao thì được tải từ CDN gốc rồi lưu lại.
 
 ```bash
-node server/scripts/client-data.cjs              # tất cả các bảng đã biết
-node server/scripts/client-data.cjs kungfu.json  # một bảng
+node server/scripts/assets/client-data.cjs              # tất cả các bảng đã biết
+node server/scripts/assets/client-data.cjs kungfu.json  # một bảng
 ```
 
 Các bảng này chỉ chứa dữ liệu phía client: bảng của các hệ thống (võ công, ám khí, cung, hộ phù, kết hôn, bộ sưu tập), danh sách cửa hàng kèm mô tả vật phẩm, tooltip kỹ năng và thú cưỡi, phần hướng dẫn cho người mới, và các chuỗi hiển thị trên giao diện. Chúng **không có định nghĩa nhiệm vụ và không có danh mục vật phẩm đầy đủ**; trong game gốc, server gửi cả hai thứ đó qua socket. `world.json`, `mobs.json`, `audio.json` và `target.json` giống y bản đã có trong `resolved-data/`.
@@ -207,14 +207,14 @@ Nếu dùng nginx, hãy proxy cả HTTP và đường dẫn WebSocket `/ws` về
 ```bash
 curl http://127.0.0.1:3100/healthz     # 200 khi khoẻ; 503 khi đang rút kết nối hoặc sau một lần lưu thất bại
 npm test                               # 574 test trong 92 file (node:test); các test có spawn server tự đặt OPEN_LOGIN=1
-node --test server/tests/jump.test.cjs # chạy một file test
+node --test server/tests/movement/jump.test.cjs # chạy một file test
 ```
 
-Các test tích hợp MySQL và Redis (`server/tests/*.integration.cjs`) không nằm trong `npm test`. Chỉ chạy chúng trên database dùng xong bỏ, tuyệt đối không chạy trên DB `mongchiton` hay Redis db 1:
+Các test tích hợp MySQL và Redis (`server/tests/persistence/*.integration.cjs`) không nằm trong `npm test`. Chỉ chạy chúng trên database dùng xong bỏ, tuyệt đối không chạy trên DB `mongchiton` hay Redis db 1:
 
 ```bash
 MYSQL_TEST_URL=mysql://USER:PASS@127.0.0.1:3306/scratch_db REDIS_TEST_URL=redis://:PASS@127.0.0.1:6379/15 \
-  node --test server/tests/mysql.integration.cjs server/tests/redis.integration.cjs
+  node --test server/tests/persistence/mysql.integration.cjs server/tests/persistence/redis.integration.cjs
 ```
 
 ## MySQL (cài thủ công ở nơi khác)
@@ -224,7 +224,7 @@ MYSQL_TEST_URL=mysql://USER:PASS@127.0.0.1:3306/scratch_db REDIS_TEST_URL=redis:
 ```bash
 MYSQL_URL=mysql://USER:PASS@127.0.0.1:3306/mct npm run db:migrate
 MYSQL_URL=... IMPORT_STATE_FILE=server/storage/state.json npm run db:import            # chạy thử
-MYSQL_URL=... IMPORT_STATE_FILE=server/storage/state.json node server/scripts/import-state.cjs --apply
+MYSQL_URL=... IMPORT_STATE_FILE=server/storage/state.json node server/scripts/database/import-state.cjs --apply
 ```
 
 Tắt game server và sao lưu file state trước khi nạp.
@@ -241,27 +241,27 @@ Tắt game server và sao lưu file state trước khi nạp.
 
 **2026-12-11: readable original client**
 - **The client JS is served readable** (decision D5): `client-readable/v/7c1bebf98598/src/` holds all 316 files of the mirror's `src/` (`main.js`, `auto-main.js`, every chunk, `features/`, `res/tse.worker.js`). Each string-table call is replaced by the string the client's own decoder returns, the decoder and table are deleted, `o["x"]` is written as `o.x`, hex numbers as decimal, and prettier formats the file. There are no hand edits and no renames. 189,967 strings are inlined and 608 decoder functions removed. `CLIENT_READABLE=0` serves the obfuscated mirror again.
-- **Reproducible and verified:** `server/scripts/deobfuscate-client.cjs` (`npm run client:readable`, `:check`) uses acorn 8.19.0 and prettier 3.10.2, pinned in `devDependencies`. `server/scripts/verify-readable-client.cjs` (`npm run client:verify`) shares no code with it. It decodes every table entry with its own base64 reader instead of `vm`, and requires AST equality with the original (316/316), identical imports/exports/dynamic imports, no decoder left, and `manifest.json` hashes that match. `readable-client.test.cjs` runs it, with negative cases.
+- **Reproducible and verified:** `server/scripts/client/deobfuscate-client.cjs` (`npm run client:readable`, `:check`) uses acorn 8.19.0 and prettier 3.10.2, pinned in `devDependencies`. `server/scripts/client/verify-readable-client.cjs` (`npm run client:verify`) shares no code with it. It decodes every table entry with its own base64 reader instead of `vm`, and requires AST equality with the original (316/316), identical imports/exports/dynamic imports, no decoder left, and `manifest.json` hashes that match. `readable-client.test.cjs` runs it, with negative cases.
 - **Serving:** patch and mobtalk keys stay the mirror path. The register-link swap matches both forms: the plain literal in readable JS, the encoded entry in obfuscated JS. Every text response now gets `Cache-Control: no-cache` and a strong ETag of the served bytes (`vlcm-r-` / `vlcm-o-`), with 304 on `If-None-Match` (weak tags too), so browsers never mix the two forms. Before this, JS had no validators and was downloaded in full on every load. Text types now declare `charset=utf-8`. A test serves every file and compares it byte for byte with the disk.
-- `client-patches.cjs` matches patches against the form being served, and a patch may set `variant`. The list stays empty (D1). `.gitattributes` keeps `client-readable/` LF and marks it generated. Docs: `docs/CLIENT-CHUNKS.md`.
+- `client-files/client-patches.cjs` matches patches against the form being served, and a patch may set `variant`. The list stays empty (D1). `.gitattributes` keeps `client-readable/` LF and marks it generated. Docs: `docs/CLIENT-CHUNKS.md`.
 
 **2026-12-11: equipment — real base stats, level 80-120 gear, set effects, capture tooling**
 - **Publisher merge no longer zeroes real data**: a 0 / empty stat, icon, model, desc or `optMax` in `goods.json` never overwrites a value the project holds. This restores 51 definitions (bows, Động Tiêu, wedding jades, Danh vọng) and the 15 bow/flute icons.
-- **Item stats capture** (decision D3, `docs/ITEM-STATS-CAPTURE.md`, with a Vietnamese how-to): `server/scripts/capture-item-defs.browser.js` is pasted by the operator into their own logged-in tab of the original game. It sends only the client's read-only C1663 DefAsk, at most 2 requests a second through the game's own socket, and downloads the S240/S1442 answers. `server/scripts/import-item-defs.cjs` (`bundle`/`import`/`report`) validates the frames strictly and writes `resolved-data/captured/item-defs.json`. Catalog precedence is now captured > publisher > project. Nothing in the repository contacts the original server.
+- **Item stats capture** (decision D3, `docs/ITEM-STATS-CAPTURE.md`, with a Vietnamese how-to): `server/scripts/items/capture-item-defs.browser.js` is pasted by the operator into their own logged-in tab of the original game. It sends only the client's read-only C1663 DefAsk, at most 2 requests a second through the game's own socket, and downloads the S240/S1442 answers. `server/scripts/items/import-item-defs.cjs` (`bundle`/`import`/`report`) validates the frames strictly and writes `resolved-data/captured/item-defs.json`. Catalog precedence is now captured > publisher > project. Nothing in the repository contacts the original server.
 - **Cường hóa uses base stats**: each positive base stat gains `trunc(base × stars × 0.291)`, the client tooltip's formula. Gear with no base stats yet keeps the LOCAL curves by slot. Worn base crit/dodge/mp/sp now count in `stats()`.
 - **C261 equip follows the client's `Ut()`**: positions 1-19 only, the level check (notice-table 508 text), and sect/gender (refused silently). Bows and Động Tiêu keep the original kind 2 / position 19, and a C261 on one goes to `weapon.use()`; they are never worn.
-- **Level 80/100/120 gear obtainable (LOCAL)**: `server/data/local-shop-items.json` adds the 84 base pieces to the Tương Dương shops at their publisher prices.
+- **Level 80/100/120 gear obtainable (LOCAL)**: `server/data/items/local-shop-items.json` adds the 84 base pieces to the Tương Dương shops at their publisher prices.
 - **Trang bị tổ hợp (S1214)**: the five combination effects (same level, purple, full stars, full inlay, full innate) are counted over worn positions 1-12 and applied at 12 with the client's own parameters. The counting rules are inferred and documented in `docs/PROTOCOL-REN-TRANG-BI.md`.
 - **Admin gear sets**: tier sets cấp 1-120, picked per character sect with the client rule. Danh vọng is now exactly the prestige shop's character pieces. The jade set picks the strongest jades. Worn pieces get their preset forge state.
 
 **2026-12-11: Ám khí rebuilt; ám khí, bow and Đan điền come from their quests again**
 - **Quest gates as in the original** (decision D1): ám khí comes from quest 508 "Sát thủ bóng tối" (level 14) and the first bow from quest 509 "Thần Tiễn Xạ Nhật" (level 60), both at Trưởng Lão in Tương Dương. Đan điền training opens after quest 510 "Đào Thực Tinh Túy" (level 65; the quest id is inferred from the client texts). `tasks.cjs` calls `onComplete` on hand-in; a quest already completed is rewarded once at login. The level grants are gone. Characters who already own an ám khí or bow, or already trained Đan điền, keep it.
-- **Client text patches removed**: `client-patches.cjs` keeps its machinery with an empty list, so the client shows its own quest texts again and served files are byte-identical with `CLIENT_PATCHES` on or off.
+- **Client text patches removed**: `client-files/client-patches.cjs` keeps its machinery with an empty list, so the client shows its own quest texts again and served files are byte-identical with `CLIENT_PATCHES` on or off.
 - **Admin**: the "Binh khí và Đan Điền" card (`weapon` action) grants, edits or removes ám khí (bậc, thuần thục, may mắn, use, attr, giải phong) and bow, and opens or locks Đan điền.
 - **S109 field order fixed** to the client's reader: `u32 attacker, u32 target, i32 skill, i32 dmg, u8 flags, i32 hp` (`combat/attack-packet.cjs` is the one writer). Before this, the server wrote these fields in a different order from the one the client reads.
 - **Ám khí progression**: S781 `level`/`levelMax` are the row and the grade's last row, so the "Nâng cấp" button lights at the bottleneck; training carries over between rows; the next grade is the first row of grade + 1. Upgrade luck is count-based (INFERRED: no success before `upMinCnt` failures, guaranteed after `upMaxCnt`, 5 luck per failure). Op 5 (attr +1000), op 6 (giải phong, grade 7 + Đá Mở Khóa) and op 7 (view with real attack) work; op 100 is refused silently. Notices come from the Võ Lâm Chi Mệnh notice table, the level refusal from the client.
 - **Ám khí fires in combat**: every landed attack may throw it (`tribLv/10000`, `coolMs`, `attackDis`, `attackTargets`); damage is the client's `round(atk × coef / 10000)`, pure in PvP; S792 + S109 with the ám khí skill id; status effects 5001-5006 with LOCAL durations, slows and bleed. Kills feed achievements 5135 / 5137 (childKind 61 / 62).
-- **Materials (LOCAL drops)**: Đá Ám Khí from level 14, Bia Ám Khí from 30, Bia Thần Kỳ and Đá Mở Khóa Ám Khí from bosses (`server/data/drop-rules.json`).
+- **Materials (LOCAL drops)**: Đá Ám Khí from level 14, Bia Ám Khí from 30, Bia Thần Kỳ and Đá Mở Khóa Ám Khí from bosses (`server/data/items/drop-rules.json`).
 - Docs: `PROTOCOL-BINH-KHI.md`, `FEATURE-UNLOCKS.md`, `PROTOCOL-DAN-DIEN.md`, `PROTOCOL-THANH-TUU.md`.
 
 **2026-12-11: review fixes for this wave**
@@ -275,7 +275,7 @@ Tắt game server và sao lưu file state trước khi nạp.
 - **No walking into walls** (`movement/walk-guard.cjs createTerrainGuard`, on by default): every step must pass the client's own `canStep`. A scripted route into a wall is cut at the last good tile (S107 to it, observers see the cut route); a solid start/Stop tile other than the current one is refused. The client's own routes never trip it, so normal walking still gets no S107. `WALK_TERRAIN=0` = bounds only.
 
 **2026-12-11: Giáng Long Thập Bát Chưởng texts and MP cost**
-- **Original texts only** (`gameplay/gl18.cjs`): every server notice of the tab is now the original wording. The level gate is the client's own `Bi[]` text with no trailing period. `a.skip`/`a.already` come from chunk-TT4VHDC7. The rest (max thức, not enough copper, not enough Bí Kíp, the two tổ hợp refusals) come from the Võ Lâm Chi Mệnh notice table, because the Mộng Chí Tôn client defines no text for them. A success now sends notice-table 1920 `Lĩnh ngộ [<thức>] Thành công!`. A closed mix slot, which the page never sends, gets no invented text, only S772. Sources are listed per string in `docs/PROTOCOL-DOC-CO.md`.
+- **Original texts only** (`gameplay/martial-arts/giang-long.cjs`): every server notice of the tab is now the original wording. The level gate is the client's own `Bi[]` text with no trailing period. `a.skip`/`a.already` come from chunk-TT4VHDC7. The rest (max thức, not enough copper, not enough Bí Kíp, the two tổ hợp refusals) come from the Võ Lâm Chi Mệnh notice table, because the Mộng Chí Tôn client defines no text for them. A success now sends notice-table 1920 `Lĩnh ngộ [<thức>] Thành công!`. A closed mix slot, which the page never sends, gets no invented text, only S772. Sources are listed per string in `docs/PROTOCOL-DOC-CO.md`.
 - **Item shortage** (`kungfu-common.cjs take()`, shared with Dịch Cân Kinh, whose text was invented too) is notice-table 68 `Số lượng [<item>] của bạn không đủ`.
 - **MP cost of chưởng 88001-88003** follows the client's tooltip formula `round(10 + depValue × level / 10)` (chunk-YK442HTZ `ut`) in both S211 and the charge: 16..21, 106..146 and 1054 instead of a flat 10.
 
@@ -290,29 +290,29 @@ Tắt game server và sao lưu file state trước khi nạp.
 - Tests: the two prestige tests no longer depend on the wall-clock week.
 
 **2026-12-04 (đợt 2): mở khoá, Công pháp, rèn trang bị, chơi một mình, bản mới, nội dung**
-- **Mở khoá theo nhiệm vụ** (`gameplay/unlocks.cjs`, `src/client-patches.cjs`): server gửi danh sách chức năng S1190 với mọi chức năng từng khoá sau nhiệm vụ đã mở; Ám khí cấp ở cấp 14, cung ở cấp 60. Lớp sửa client lúc phục vụ file (đổi chữ "hoàn thành nhiệm vụ" thành yêu cầu cấp), tắt bằng `CLIENT_PATCHES=0`.
-- **Công pháp:** thêm Dịch Cân Kinh (`dck.cjs`) và Giáng Long Thập Bát Chưởng (`gl18.cjs`, có ghép chiêu); sửa Độc Cô đếm nhầm ô trang bị.
-- **Rèn trang bị** (`equip-upgrade.cjs`, `data/equip-upgrade.json`, luật local): cường hóa +15, khảm ngọc 5 ô, tẩy luyện (2–5 dòng), thiên sinh, thăng cấp; chỉ số cộng vào chiến đấu. `inventory.writeInstanceTail` ghi phần đuôi vật phẩm; giao dịch/thư/quầy dùng chung nên đồ đã nâng cấp hiện đúng ở đó.
-- **Hộ Phù, Yến tiệc, Bùa May Mắn** (`amulet.cjs`, `feast.cjs`, `luckycard.cjs`). Bùa May Mắn đập 5 dòng cùng loại thành 6, là vật phẩm local 900031.
-- **PK nâng cao** (`pvp.cjs`, `duel.cjs`, `data/pk-rules.json`): báo thù, ám sát, tỷ võ 1v1, bùa bang mở PK, map khoá chế độ PK. Sửa: độc trừ máu theo thời gian trên người chơi; đấu trường bỏ bảo vệ dưới cấp 30.
-- **Chơi một mình** (`solo.cjs`, `data/solo-rules.json`): Liên Đấu lấp bot, kết hôn/sư đồ/kết bạn với nhân vật offline hoặc nhân vật thay thế.
+- **Mở khoá theo nhiệm vụ** (`gameplay/character/unlocks.cjs`, `src/client-files/client-patches.cjs`): server gửi danh sách chức năng S1190 với mọi chức năng từng khoá sau nhiệm vụ đã mở; Ám khí cấp ở cấp 14, cung ở cấp 60. Lớp sửa client lúc phục vụ file (đổi chữ "hoàn thành nhiệm vụ" thành yêu cầu cấp), tắt bằng `CLIENT_PATCHES=0`.
+- **Công pháp:** thêm Dịch Cân Kinh (`dich-can-kinh.cjs`) và Giáng Long Thập Bát Chưởng (`giang-long.cjs`, có ghép chiêu); sửa Độc Cô đếm nhầm ô trang bị.
+- **Rèn trang bị** (`equip-upgrade.cjs`, `data/equipment/equip-upgrade.json`, luật local): cường hóa +15, khảm ngọc 5 ô, tẩy luyện (2–5 dòng), thiên sinh, thăng cấp; chỉ số cộng vào chiến đấu. `inventory.writeInstanceTail` ghi phần đuôi vật phẩm; giao dịch/thư/quầy dùng chung nên đồ đã nâng cấp hiện đúng ở đó.
+- **Hộ Phù, Yến tiệc, Bùa May Mắn** (`amulet.cjs`, `feast.cjs`, `lucky-card.cjs`). Bùa May Mắn đập 5 dòng cùng loại thành 6, là vật phẩm local 900031.
+- **PK nâng cao** (`pvp.cjs`, `duel.cjs`, `data/combat/pk-rules.json`): báo thù, ám sát, tỷ võ 1v1, bùa bang mở PK, map khoá chế độ PK. Sửa: độc trừ máu theo thời gian trên người chơi; đấu trường bỏ bảo vệ dưới cấp 30.
+- **Chơi một mình** (`solo-play.cjs`, `data/social/solo-rules.json`): Liên Đấu lấp bot, kết hôn/sư đồ/kết bạn với nhân vật offline hoặc nhân vật thay thế.
 - **Phó bản:** thêm Doanh Trại, Mê Cung, Tàng Kinh Các (16 phó bản). Tầng thiếu dữ liệu mượn quái thật từ tầng trước với mức tăng độ khó local (`borrowRamp`).
-- **Nhiệm vụ:** 28 nhiệm vụ chính và 6 hằng ngày tự viết (`source: "local"`, `scripts/build-story-tasks.cjs`); sửa giao thức nhiệm vụ theo client.
-- **Vật phẩm và hình:** danh mục gộp `data/item-assets.json` (`src/data/items.cjs`); bảng rơi đồ theo mốc cấp và loại quái (`data/drop-tables.json`); cung/tiêu hiện lên lưng; Bang Chủ Lệnh (1209) bán ở tiệm tạp hóa.
-- **Tài nguyên:** rà toàn bộ hoạt ảnh (`scripts/asset-sources.cjs`), mirror ~1,2 GB, `--verify` 0 file thiếu; nhật ký file thiếu khi chạy (`CDN_MISS_LOG`, `fetch-assets --from-misses`).
+- **Nhiệm vụ:** 28 nhiệm vụ chính và 6 hằng ngày tự viết (`source: "local"`, `scripts/quests/build-story-tasks.cjs`); sửa giao thức nhiệm vụ theo client.
+- **Vật phẩm và hình:** danh mục gộp `data/items/item-assets.json` (`src/catalog/items.cjs`); bảng rơi đồ theo mốc cấp và loại quái (`data/items/drop-tables.json`); cung/tiêu hiện lên lưng; Bang Chủ Lệnh (1209) bán ở tiệm tạp hóa.
+- **Tài nguyên:** rà toàn bộ hoạt ảnh (`scripts/assets/asset-sources.cjs`), mirror ~1,2 GB, `--verify` 0 file thiếu; nhật ký file thiếu khi chạy (`CDN_MISS_LOG`, `fetch-assets --from-misses`).
 - **Bản mới `29ee050459b0`:** khảo sát giao thức (lõi giống hệt, 23/23 module chỉ thêm); 15 bản đồ mới dạng lớp tuỳ chọn (`SCENE_LAYER_DIR`); port Hiệu ứng bay, Đổi phái, Hồn Hoàn, Lục Long, Thiên Phú, Bàn Quay, Vạn Bảo. Chưa port: m-forge.
-- **Lời thoại quái** (`src/mobtalk.cjs`, `gameplay/mob-speech.cjs`): server gửi S825 MonsterSay; bảng thoại gộp mã hoá lại đúng kiểu client; lời trong `data/mobtalk-extra.json`, tỉ lệ `shareA`. Tắt bằng `MOBTALK_EXTRA=0`.
+- **Lời thoại quái** (`src/client-files/monster-talk.cjs`, `gameplay/monsters/monster-speech.cjs`): server gửi S825 MonsterSay; bảng thoại gộp mã hoá lại đúng kiểu client; lời trong `data/monsters/mobtalk-extra.json`, tỉ lệ `shareA`. Tắt bằng `MOBTALK_EXTRA=0`.
 - Sửa: tạo nhân vật giữ đúng giới tính; gói đánh thường 6 byte; chat bản đồ và danh hiệu không lọt giữa các bản sao phó bản.
 - Đã kiểm chứng: `npm test` 574 test, 573 đạt và 1 bỏ qua trên Windows.
 
 **2026-12-04: chơi offline, PK, rơi đồ, giao dịch/thư/bày bán, phó bản**
-- **Offline:** thêm `server/scripts/fetch-assets.cjs`, script tính đúng tên file mã hoá `rese/` của client (khớp 1.845/1.855 file đã có). Đã tải thêm 25.695 file (~494 MB): bản đồ, art, avatar, nhạc, icon, UI. Mirror giờ ~680 MB và `--verify` báo 0 file thiếu. 65 `pathName` của 144 scene đều có `.vmap` trùng khớp với bản trong client. `OFFLINE=1` (và `run.bat -Offline` / `run.sh --offline`) tắt việc tải từ CDN gốc. Bản live hiện là build `29ee050459b0` (thêm 15 scene và khoảng 23 module); client trong repo vẫn giữ `7c1bebf98598` vì giao thức server dựa vào build này.
-- **PK** (`gameplay/pvp.cjs`): C800/S810 chế độ PK, S811/S812, danh sách kẻ thù C802–C804/S805/S816–S818. Chỉ chế độ của người tấn công được tính; bản đồ có `permitPvp === false` cấm PK; dưới cấp 30 được bảo vệ; không PK khi đang treo máy. Sát thương = sát thương kỹ năng − 20% phòng thủ (luật local).
+- **Offline:** thêm `server/scripts/assets/fetch-assets.cjs`, script tính đúng tên file mã hoá `rese/` của client (khớp 1.845/1.855 file đã có). Đã tải thêm 25.695 file (~494 MB): bản đồ, art, avatar, nhạc, icon, UI. Mirror giờ ~680 MB và `--verify` báo 0 file thiếu. 65 `pathName` của 144 scene đều có `.vmap` trùng khớp với bản trong client. `OFFLINE=1` (và `run.bat -Offline` / `run.sh --offline`) tắt việc tải từ CDN gốc. Bản live hiện là build `29ee050459b0` (thêm 15 scene và khoảng 23 module); client trong repo vẫn giữ `7c1bebf98598` vì giao thức server dựa vào build này.
+- **PK** (`combat/pvp.cjs`): C800/S810 chế độ PK, S811/S812, danh sách kẻ thù C802–C804/S805/S816–S818. Chỉ chế độ của người tấn công được tính; bản đồ có `permitPvp === false` cấm PK; dưới cấp 30 được bảo vệ; không PK khi đang treo máy. Sát thương = sát thương kỹ năng − 20% phòng thủ (luật local).
 - **Va chạm khi đi** (`movement/walk-guard.cjs`): gói 3/10061 được kiểm tra từng bước theo `canStep` của client trên VMAP; bước sai bị từ chối và gửi S107 để kéo người chơi về ô đúng.
-- **Rơi đồ** (`gameplay/drops.cjs`, `data/drop-rules.json`, luật local): đồ trên đất qua S250/S251/S252, nhặt C270, nhận S244. Chỉ dùng id vật phẩm có trong dữ liệu client. Bảo vệ 30 giây cho người hạ quái và tổ đội, biến mất sau 120 giây, tự nhặt theo cấu hình treo máy.
-- **Giao dịch, thư, bày bán** (`gameplay/trade.cjs`, `mail.cjs`, `stall.cjs`): giao dịch C870/S871–S877 hoán đổi nguyên khối, không nhân bản đồ được; hộp thư C2400–C2409/S2420–S2424 (client chỉ có hộp nhận, không có soạn thư); quầy bày bán và chợ C2120–C2125/S2140–S2143. Chưa giao dịch được thú cưỡi.
-- **Phó bản** (`gameplay/instances.cjs`, `data/instances.json`, luật local): mỗi người hoặc tổ đội có bản sao riêng của scene. `world.cjs` giờ nhóm entity theo `entity.place ?? entity.scene`; scene ID trên giao thức không đổi. Có Thiên Quan 13 tầng và 12 phó bản boss, vào qua NPC 1656 ở Tương Dương (C650–C658/S670–S679). Bảng boss thế giới C950/S970 (`gameplay/activity.cjs`). Đồ rơi, PK, giao dịch, chat bản đồ và danh hiệu đều giữ trong đúng bản sao.
-- **Nhiệm vụ** (`gameplay/tasks.cjs`): theo giao thức client (C300–C307, S320–S326), đủ 8 loại mục tiêu, nhiệm vụ nối tiếp (`premise`), giới hạn cấp, phần thưởng, nhiệm vụ hằng ngày. Sửa mã kết quả hoàn thành/huỷ, trạng thái "nói chuyện" và cách hiểu `endLevel`. Không tìm thấy dữ liệu nhiệm vụ gốc nào ngoài `4010`: client không chứa định nghĩa nhiệm vụ, server gốc gửi chúng qua S321.
+- **Rơi đồ** (`gameplay/items/drops.cjs`, `data/items/drop-rules.json`, luật local): đồ trên đất qua S250/S251/S252, nhặt C270, nhận S244. Chỉ dùng id vật phẩm có trong dữ liệu client. Bảo vệ 30 giây cho người hạ quái và tổ đội, biến mất sau 120 giây, tự nhặt theo cấu hình treo máy.
+- **Giao dịch, thư, bày bán** (`gameplay/economy/trade.cjs`, `mail.cjs`, `stall.cjs`): giao dịch C870/S871–S877 hoán đổi nguyên khối, không nhân bản đồ được; hộp thư C2400–C2409/S2420–S2424 (client chỉ có hộp nhận, không có soạn thư); quầy bày bán và chợ C2120–C2125/S2140–S2143. Chưa giao dịch được thú cưỡi.
+- **Phó bản** (`gameplay/activities/instances.cjs`, `data/activities/instances.json`, luật local): mỗi người hoặc tổ đội có bản sao riêng của scene. `world.cjs` giờ nhóm entity theo `entity.place ?? entity.scene`; scene ID trên giao thức không đổi. Có Thiên Quan 13 tầng và 12 phó bản boss, vào qua NPC 1656 ở Tương Dương (C650–C658/S670–S679). Bảng boss thế giới C950/S970 (`gameplay/activities/activity.cjs`). Đồ rơi, PK, giao dịch, chat bản đồ và danh hiệu đều giữ trong đúng bản sao.
+- **Nhiệm vụ** (`gameplay/quests/tasks.cjs`): theo giao thức client (C300–C307, S320–S326), đủ 8 loại mục tiêu, nhiệm vụ nối tiếp (`premise`), giới hạn cấp, phần thưởng, nhiệm vụ hằng ngày. Sửa mã kết quả hoàn thành/huỷ, trạng thái "nói chuyện" và cách hiểu `endLevel`. Không tìm thấy dữ liệu nhiệm vụ gốc nào ngoài `4010`: client không chứa định nghĩa nhiệm vụ, server gốc gửi chúng qua S321.
 - **Liên trảm:** client không định nghĩa thưởng theo mốc, nên không có gì để thêm.
 - Sửa `codec.validate`: gói đánh thường 6 được dài 4 hoặc 6 byte (client gửi 6).
 - `server/storage/` không còn được track; `setup-stack.sh` tự tạo thư mục backups. Bỏ `playwright` và `acorn` khỏi `package.json`.
@@ -343,7 +343,7 @@ Tắt game server và sao lưu file state trước khi nạp.
 - Thêm API portal `/lapi/*` và bảng `accounts` (`server/migrations/002_accounts.sql`, đã áp dụng). Mật khẩu được hash bằng scrypt.
 - Đóng kiểu đăng nhập chỉ bằng tên: `/api/login` giờ nhận một ticket dùng một lần. `OPEN_LOGIN=1` chỉ dành cho test và phát triển.
 - `vlcm.client.json` giờ đặt `api: "/lapi"` và một `portal` tuyệt đối, chuyển client đi kèm từ màn hình "dev login" của nó sang luồng portal thật.
-- Thêm `server/scripts/set-password.cjs` cho các tài khoản cũ. Thêm `X-Forwarded-Proto` vào cấu hình nginx.
+- Thêm `server/scripts/accounts/set-password.cjs` cho các tài khoản cũ. Thêm `X-Forwarded-Proto` vào cấu hình nginx.
 - Đã kiểm chứng: `npm test` đạt 119/119 (7 test auth mới). Một lượt chạy Chromium headless qua nginx đã đi hết: đăng ký → đăng nhập portal → danh sách server → ticket → chọn kênh trong game → màn hình tạo nhân vật.
 
 **2026-11-30: MySQL, Redis và nginx**

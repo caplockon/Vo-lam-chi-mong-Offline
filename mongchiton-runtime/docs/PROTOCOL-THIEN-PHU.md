@@ -2,7 +2,7 @@
 
 Fresh packet range **58251–58328 (0xe38b–0xe3d8)**, above the core max 40301. ADD-SAFE: the mirrored build
 `7c1bebf98598` ships no Thiên Phú panel, never sends these, and ignores the S packets — dormant for it.
-Server module: `server/src/gameplay/thien-phu.cjs`. LOCAL rules: `server/data/thien-phu.json`. Capture:
+Server module: `server/src/gameplay/newer-build/thien-phu.cjs`. LOCAL rules: `server/data/newer-build/thien-phu.json`. Capture:
 `resolved-data/client-data-29ee050459b0/ported-modules.json`.
 
 ## Where it was read
@@ -43,7 +43,7 @@ handler**, so the server never emits them — after each action it re-pushes Inf
 - **Fuse**: `fuse.need` same-hệ owned talents → one talent of the next loại; replies S.Fuse(ok).
 - **login** pushes only when the role owns talents or has inlays.
 
-## Local / display-only numbers (server/data/thien-phu.json)
+## Local / display-only numbers (server/data/newer-build/thien-phu.json)
 The fortune odds and free-draw counts, the per-talent stat magnitudes (shown as the i64 totals) and the fuse
 recipe are LOCAL balance the client does not carry. The stat totals are **display-only** (not folded into
 combat stats), matching the additive flying-effects precedent.
@@ -53,6 +53,6 @@ combat stats), matching the additive flying-effects precedent.
 free đoán-mệnh draws, or clears the state (live).
 
 ## Tests
-`server/tests/thien-phu.test.cjs` — codec sizes, dormant login, the empty Info with zero i64 stats, the
+`server/tests/newer-build/thien-phu.test.cjs` — codec sizes, dormant login, the empty Info with zero i64 stats, the
 đoán-mệnh Guess+Claim flow (stats scale with owned talents), InlayView/Inlay op0+op1, Fuse, the
 non-emission of 58260/58304, and persistence.

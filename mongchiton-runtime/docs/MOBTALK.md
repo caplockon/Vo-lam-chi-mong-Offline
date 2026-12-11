@@ -2,12 +2,12 @@
 
 Monsters on every map show speech bubbles. About 30% of the bubbles are local lines (pool A); the
 other 70% are the monster's original lines from the client's tables, mixed with general cheerful
-lines (pool B). The lines live in `server/data/mobtalk-extra.json`, so they can be changed without
+lines (pool B). The lines live in `server/data/monsters/mobtalk-extra.json`, so they can be changed without
 touching code.
 
 ## How the client shows a bubble (build 7c1bebf98598)
 
-Read from the decoded string tables (`node server/scripts/decode-chunk.cjs <chunk>`):
+Read from the decoded string tables (`node server/scripts/client/decode-chunk.cjs <chunk>`):
 
 | What | Where | Evidence |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Two details shape the design:
 
 ## What the server does
 
-1. **Tables** (`server/src/mobtalk.cjs`, built once at startup).
+1. **Tables** (`server/src/client-files/monster-talk.cjs`, built once at startup).
    - It decrypts the mirrored `data/mobs.json` and `data/mobtalk.json` `.vres` files and rebuilds
      the client's `mobTalks` exactly as the client would. This is the original table.
    - It builds the merged `mobtalk.json`. Every cfgId with original lines gets an entry, and so does
@@ -39,12 +39,12 @@ Two details shape the design:
      - `resolved-data/volamcm/monster-points.json` with a valid model in `monster-models.json`
        (reference packs; these points also cover the newer build's scene layer).
 
-     Dungeon floors spawn through the same `gameplay/monsters.cjs`. The test checks the result
+     Dungeon floors spawn through the same `gameplay/monsters/monsters.cjs`. The test checks the result
      against `monsters.allSpawns()` on every scene that has terrain, base build and scene layer
      included.
    - Each array is weighted to the mix (see below).
    - The merged table is re-encrypted with the client's own resenc scheme
-     (`server/src/assets/resenc.cjs`, the inverse of `server/scripts/client-data.cjs`). It uses the
+     (`server/src/client-files/resource-encryption.cjs`, the inverse of `server/scripts/assets/client-data.cjs`). It uses the
      same key, kid, generation and ChaCha rounds as the shipped file, gzip, and a nonce derived from
      the content, so the bytes and the ETag stay the same across restarts. It is served at
      `v/7c1bebf98598/rese/1/4a/e141eb9735ebfd9e948009c3b722c4.vres`, the client's path for
@@ -55,7 +55,7 @@ Two details shape the design:
    - Both files go through the static `/cdn` handler in `app.cjs`, next to the client-patch layer,
      with `Cache-Control: no-cache`, an ETag of the served bytes, and 304 on `If-None-Match`. The
      un-versioned `/cdn/rese/...` path resolves to the same file.
-2. **Speech** (`server/src/gameplay/mob-speech.cjs`, run from a 500 ms timer in `app.cjs`). It sends
+2. **Speech** (`server/src/gameplay/monsters/monster-speech.cjs`, run from a 500 ms timer in `app.cjs`). It sends
    S825 with indices into the table the client holds. The rates are local rules, because the original
    server's rate was never captured:
    - Each player gets a speech attempt every 5–10 s.
@@ -94,7 +94,7 @@ kept, including the guards' patrol lines, which stay in their 70% share.
 
 ## Editing the lines
 
-Edit `server/data/mobtalk-extra.json` and restart the server:
+Edit `server/data/monsters/mobtalk-extra.json` and restart the server:
 
 - `poolA` holds the lines for the `shareA` share.
 - `poolB` holds the cheerful lines mixed with each monster's own lines.
@@ -115,7 +115,7 @@ server at another copy of the file.
 
 ## Tests
 
-`server/tests/mobtalk.test.cjs`:
+`server/tests/client/monster-talk.test.cjs`:
 
 - coverage of every spawnable cfgId, and that every original line is kept;
 - the pool A share over 200,000 uniform picks, for cfgIds with and without original lines;

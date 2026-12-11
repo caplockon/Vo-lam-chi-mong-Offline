@@ -2,7 +2,7 @@
 
 ## What the client ships (build 7c1bebf98598)
 
-The combat-power UI is three chunks, decoded with `server/scripts/decode-chunk.cjs`:
+The combat-power UI is three chunks, decoded with `server/scripts/client/decode-chunk.cjs`:
 
 - `m-suc-manh-RFDUU47W.js` — the "sức mạnh" profile panel. Labels (Chinese in the string table):
   `战斗力评定` (combat-power rating), `综合战力评定：` (comprehensive rating), `战力排名：`
@@ -46,10 +46,10 @@ through the ranking value, not 513.)
 
 ## Server implementation
 
-- `server/src/gameplay/combat-power.cjs` — `compute(role, stats)` returns one integer from the SAME stats
+- `server/src/combat/combat-power.cjs` — `compute(role, stats)` returns one integer from the SAME stats
   the server already computes in gameplay `stats()` (atk/def/hp/mp/pp/crit/dodge, which already fold in
   skill-stats, appearance realm, gear, mounts, công pháp and rèn trang bị) plus level.
-- `server/src/gameplay/ranking.cjs` — a new board `{id:8, name:'Lực chiến', column:'Lực chiến',
+- `server/src/gameplay/character/ranking.cjs` — a new board `{id:8, name:'Lực chiến', column:'Lực chiến',
   value:r=>power(r)}`. The client's board Catalog (510) advertises it; List 501→511 returns each player's
   power as the f64 `value`; Stats 502→512 returns the player's own rank on that board.
 - `gameplay.cjs` exposes `power(r) = combat-power.compute(r, stats(r))`; `app.cjs` injects it into ranking.

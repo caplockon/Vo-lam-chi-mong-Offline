@@ -20,7 +20,7 @@ walk-guard already uses. `app.cjs` builds the guard with
 
 ## Decoded from the client (build 7c1bebf98598)
 
-Decoded with `server/scripts/decode-chunk.cjs`; constants read from the raw chunks.
+Decoded with `server/scripts/client/decode-chunk.cjs`; constants read from the raw chunks.
 
 - **Tile size = 25 px** (`0x19`). `chunk-VQU7IAVJ.js` stepPath sets `this.px = tileX*0x19`,
   `this.py = tileY*0x19`.

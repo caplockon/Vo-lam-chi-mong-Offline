@@ -5,7 +5,7 @@ feature: the character accrues a cultivation reward (nhân vật kinh nghiệm +
 up to a 12-hour ceiling, and the player **claims** it. This build has **no enter/leave packet and no
 movement/fight lock** — claiming resets the accumulator and the next session starts immediately. The
 panel's own copy: *"Máy chủ luôn tự mở đợt bế quan kế tiếp sau khi nhận thưởng."* Implemented in
-`server/src/gameplay/biguan.cjs`.
+`server/src/gameplay/martial-arts/biguan.cjs`.
 
 ## Where it lives in the client
 
@@ -49,7 +49,7 @@ All integers are big-endian (`network/codec.cjs`).
 Inbound sizes in `validate()`: 740 → 5 (already set by the Mạch family), 744 → 1 (exported as
 `biguan.cjs` `packets.sizes`).
 
-## Server behaviour (`server/src/gameplay/biguan.cjs`)
+## Server behaviour (`server/src/gameplay/martial-arts/biguan.cjs`)
 
 - `r.biguan = { startAt }`. `sec = min(43200, floor((now - startAt)/1000))`. The field is created
   lazily on the first Open/Claim (a role that never opens the panel keeps no biguan state and the
@@ -63,7 +63,7 @@ Inbound sizes in `validate()`: 740 → 5 (already set by the Mạch family), 744
 - Refusals (status 2): nothing accrued yet (the client already greys the button), ClaimDouble with no
   token in the bag (a S112 notice "Trong túi không có Bùa Bế Quan" as well), or an unknown op.
 
-## Local rules (`server/data/biguan-rules.json`)
+## Local rules (`server/data/martial-arts/biguan-rules.json`)
 
 - `maxSeconds` 43200 — **captured** (client cap, 12h).
 - `doubleItem` 1015 (Bùa Bế Quan) and `doubleMultiplier` 2 — **captured** (panel token + "x2" copy).

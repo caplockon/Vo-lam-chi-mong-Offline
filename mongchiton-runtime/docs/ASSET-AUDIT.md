@@ -7,11 +7,11 @@ session that logged 408 misses for one Độc Cô animation while `fetch-assets.
 
 Tools:
 
-- `server/scripts/fetch-assets.cjs`: the enumerator and downloader (generic rules).
-- `server/scripts/asset-sources.cjs`: what this audit found the generic rules miss (art tick rules,
+- `server/scripts/assets/fetch-assets.cjs`: the enumerator and downloader (generic rules).
+- `server/scripts/assets/asset-sources.cjs`: what this audit found the generic rules miss (art tick rules,
   templated families, probe ranges, runtime misses).
-- `server/src/assets/miss-log.cjs`: the running server's record of misses (see "Runtime capture").
-- `server/scripts/decode-chunk.cjs`: string tables. For this audit every chunk was rewritten with its
+- `server/src/client-files/cdn-miss-log.cjs`: the running server's record of misses (see "Runtime capture").
+- `server/scripts/client/decode-chunk.cjs`: string tables. For this audit every chunk was rewritten with its
   decoder calls replaced by the decoded literals (same method, applied to the whole file), so the
   code that builds a path can be read, not only its strings.
 
@@ -64,7 +64,7 @@ combines frame and tick, `smallMap` lowercased before hashing.
 
 | Feature | Template | Class | Source |
 |---|---|---|---|
-| Skills, buffs | `effect/eid<e0/e1/e2>` | c | `server/data/skills.json`, `mountfight`/`mount-skills`, eid probe |
+| Skills, buffs | `effect/eid<e0/e1/e2>` | c | `server/data/combat/skills.json`, `mountfight`/`mount-skills`, eid probe |
 | Drops | `effect/eid<item avatar>` | c | item tables (`avatar`), eid probe |
 | Weapon aura (Binh khí) | `effect/eid<fx>`, `clothes/mid<avatar>` | b | `weapon.json` |
 | Binh khí panels | `mc/anqi/<n>`, `mc/gongjian/gongjian<n>`, `mc/dongxiao/<n>`, `ui/jianhu/(you|wu)jian<n>` | b | sweep 0..40 |
@@ -172,7 +172,7 @@ filled Độc Cô.
 
 ## Runtime capture
 
-`server/src/assets/miss-log.cjs`, wired into `app.cjs` with four lines. Every `/cdn/*` request
+`server/src/client-files/cdn-miss-log.cjs`, wired into `app.cjs` with four lines. Every `/cdn/*` request
 the mirror cannot answer is recorded: kind `miss` when it is answered 404 (`OFFLINE=1`, or the CDN
 does not have it either), kind `fetched` when the server fetched it from the CDN and cached it.
 `record()` only updates an in-memory map (one row per path, with a count and first/last time); the
@@ -180,7 +180,7 @@ file `resolved-data/cdn-runtime-misses.json` is rewritten on a timer (`CDN_MISS_
 5 s; temp file then rename) and once more, synchronously, at shutdown. `CDN_MISS_LOG=<file>` moves
 it, `CDN_MISS_LOG=0` turns it off. Tests point it at a temp file.
 
-`node server/scripts/fetch-assets.cjs --from-misses` downloads the logged paths that are still
+`node server/scripts/assets/fetch-assets.cjs --from-misses` downloads the logged paths that are still
 missing (it skips the normal enumeration); a normal run and `--verify` also include them.
 
 Browser session (local server, `OPEN_LOGIN=1`, not `OFFLINE`, a level-200 VIP character with all

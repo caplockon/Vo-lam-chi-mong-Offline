@@ -3,7 +3,7 @@
 Read out of the original client, build `7c1bebf98598`. Unlike Binh khí, this system keeps both its
 opcode tables and both its readers **inline in `main.js`** — the panel chunk
 `m-the-do-dang-CFQ7VR5C.js` only decodes to the UI's own class names and the text keys. Recover
-them with `node server/scripts/decode-chunk.cjs <chunk.js> 12000`; see `docs/CLIENT-CHUNKS.md`.
+them with `node server/scripts/client/decode-chunk.cjs <chunk.js> 12000`; see `docs/CLIENT-CHUNKS.md`.
 
 Where each piece lives:
 
@@ -41,7 +41,7 @@ TutengShuxingTihuankaPanel#...  ->  "(Bỏ qua phòng thủ 5%, phản đòn 4%,
 ```
 
 which lists them in the order its Chinese key spells out (忽视防御 / 伤害反弹 / 伤害减免 / 攻击),
-i.e. kinds 3, 2, 4, 1. `server/src/gameplay/tuteng.cjs` parses that string rather than hardcoding
+i.e. kinds 3, 2, 4, 1. `server/src/gameplay/equipment/tuteng.cjs` parses that string rather than hardcoding
 the numbers, so the values stay traceable to the capture.
 
 ## Where the attribute is stored — item instance, packet 241

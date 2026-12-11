@@ -2,7 +2,7 @@
 
 The in-game **Thành tựu / Accomplishment** panel (client string "Thành tựu và danh hiệu") is one unified
 panel covering both achievements and danh hiệu (titles). Its wire layer was decoded from the mirrored
-build `7c1bebf98598`, chunk `src/chunk-OZKQYQFC.js` (decode it with `server/scripts/decode-chunk.cjs`;
+build `7c1bebf98598`, chunk `src/chunk-OZKQYQFC.js` (decode it with `server/scripts/client/decode-chunk.cjs`;
 see docs/CLIENT-CHUNKS.md).
 
 ## Opcodes
@@ -64,7 +64,7 @@ were already registered with ranking/titles). `574` is variable and self-checked
 The catalog is server-authored. `achievements.cjs` loads
 `resolved-data/publisher/achievements.json` (the publisher's authoritative 157-row table) **when it is
 present**; that file is NOT in this tree, so until it is the module falls back to the **LOCAL**
-`server/data/achievements.json` (marked `source`, like `welfare.json` / `giftcodes.json` / the EXP and
+`server/data/character/achievements.json` (marked `source`, like `welfare.json` / `giftcodes.json` / the EXP and
 drop curves). Every row, threshold (`count`), point value (`point`) and reward there is a LOCAL rule;
 all reward item ids (`goodId`) are real publisher catalog ids. A changed catalog changes the FNV-1a
 `hash`, which invalidates the client cache.

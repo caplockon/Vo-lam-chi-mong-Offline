@@ -1,14 +1,14 @@
 # Kho đồ: item and money storage
 
 Decoded from client build `7c1bebf98598`: ids and constants in `chunk-E7EFUOWM.js`, the store `sy`, the
-window `oy` and the `depot` plugin in `main.js`. Server: `server/src/gameplay/depot.cjs`.
+window `oy` and the `depot` plugin in `main.js`. Server: `server/src/gameplay/items/depot.cjs`.
 
 ## How it opens
 
 - **Thủ Khố** in Tương Dương (NPC 1080 Lý Thủ Tài and 1732): their S 320 menu has a row with function
   `8`, the client's own storage function. `merchants.cjs` writes the row.
 - **"Tiền Trang Chi Mộng"** in the event bar (S 1190 feature 2221). LOCAL: this build has no panel
-  behind the button, so `client-patches.cjs` makes it emit the client's `depot:open`. With
+  behind the button, so `client-files/client-patches.cjs` makes it emit the client's `depot:open`. With
   `CLIENT_PATCHES=0` the click shows "Hệ thống chưa hỗ trợ tính năng này!"; the NPCs still work.
 
 ## Packets

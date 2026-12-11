@@ -3,9 +3,9 @@
 Read out of the original client, build `7c1bebf98598`. The PK plugin is `main.js a97({name:'pk'})`;
 its rule table is `chunk-RULH24N7.js` (`fu` modes, `mu` who a mode may hit, `bu` the no-PK map check,
 `ku` the guild-flag buff). Death/revive is `main.js Q4`. The Thích Khách Mật Lệnh / Báo Thù task
-system is `chunk-BL6TMPPL.js`. Server modules: `server/src/gameplay/pvp.cjs`, `death.cjs`, `duel.cjs`,
+system is `chunk-BL6TMPPL.js`. Server modules: `server/src/combat/pvp.cjs`, `death.cjs`, `duel.cjs`,
 `arena.cjs`. All integers are big-endian (`network/codec.cjs`). Decode chunks with
-`server/scripts/decode-chunk.cjs`; see `docs/CLIENT-CHUNKS.md`.
+`server/scripts/client/decode-chunk.cjs`; see `docs/CLIENT-CHUNKS.md`.
 
 ## Opcodes
 
@@ -37,7 +37,7 @@ Inbound sizes in `codec.cjs validate()`: 801→1, 1947→4, 1945→1 (800/802/80
 The client reads it only when there are bytes left (`alo.left > 0`): `alq = u8()`,
 `cisha = alq===1`, `tyvo = alq===3`; `alq===2` just closes the prompt. The revive UI (`Q4 alk`)
 changes the item icon and the "Về thành" button label for cisha (Ám sát) and tyvo (Tỷ võ), but the
-revive choice (C801) is the same. `server/src/gameplay/death.cjs` `died(ws, killer, mode)` sends it:
+revive choice (C801) is the same. `server/src/combat/death.cjs` `died(ws, killer, mode)` sends it:
 **0 field, 1 cisha, 3 tyvo**.
 
 ## PK rules (`chunk-RULH24N7.js`)
@@ -66,7 +66,7 @@ revive choice (C801) is the same. `server/src/gameplay/death.cjs` `died(ws, kill
 for any of them, so the hit lands regardless of mode/map/level, and the kill's death-notice mode
 follows (`duel`→3, `cisha`→1).
 
-## What `server/src/gameplay/pvp.cjs` implements
+## What `server/src/combat/pvp.cjs` implements
 
 - **Modes, enemy list, hate, hits** — as before; damage = skill damage − 20% of the victim's defence
   (local), at least 1; the 10 s PK window blocking recovery potions/town scrolls (local).
@@ -102,7 +102,7 @@ follows (`duel`→3, `cisha`→1).
   client's own world data corroborates this: the PvP/battleground scenes (arena 20215, Thập Tự Trận
   20222, …) carry `clearPkProtect: true` in `resolved-data/volamcm/scenes.json`.
 
-## Tỷ võ — the 1v1 consent duel (`server/src/gameplay/duel.cjs`)
+## Tỷ võ — the 1v1 consent duel (`server/src/combat/duel.cjs`)
 
 Build `7c1bebf98598` has **no 1v1 duel-invite packet**. Its only `tyvo` protocol is the cross-server
 **Đại Hội Tỷ Võ** tournament (`C.TyvoSignup/Enter/Leave/Rules`, `S.TyvoHud/Rules`, `tyvo-rules`), a
@@ -119,4 +119,4 @@ Tuyết Liên để hồi sinh tại chỗ"). So the duel is server-driven:
   duel), then is revived in place for free; both fighters are topped up when the duel resolves.
 
 Local numbers (buffs' server effects, hard-locked hubs, rewards, duel timings) live in
-`server/data/pk-rules.json`, each marked.
+`server/data/combat/pk-rules.json`, each marked.

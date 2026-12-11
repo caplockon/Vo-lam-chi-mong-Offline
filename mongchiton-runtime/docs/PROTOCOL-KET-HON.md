@@ -10,7 +10,7 @@ The readers are in `src/chunk-NDEAGGZK.js` (`I` jade row, `O` whisper row, `h` s
 team window is `no` in `src/chunk-JZXHKH7C.js`; `src/m-hon-nhan-JDTQEBOO.js` is an alternative skin
 that calls the same store with the same packet ids.
 
-Recover both with `node server/scripts/decode-chunk.cjs <chunk.js> 12000`; see
+Recover both with `node server/scripts/client/decode-chunk.cjs <chunk.js> 12000`; see
 `docs/CLIENT-CHUNKS.md`. All integers are big-endian and `str` is `u16 length` + UTF-8.
 
 Balance data is `resolved-data/client-data/wedding.json`: `divorceFee` (2,000,000),

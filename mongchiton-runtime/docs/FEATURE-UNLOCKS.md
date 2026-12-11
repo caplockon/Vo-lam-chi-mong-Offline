@@ -4,7 +4,7 @@ The original server opened several systems only after a quest. Since 2026-12-11 
 the original for the three side-quest gates of the Trưởng Lão (NPC 1724, Tương Dương): Ám khí, the
 first bow and Đan điền open when their quest is handed in, and the client shows its own text while
 they are locked. Every other gate listed here is opened by the server, because the system behind it
-has no quest in the captured catalog (`server/data/tasks.json`, 541 publisher quests). This file
+has no quest in the captured catalog (`server/data/quests/tasks.json`, 541 publisher quests). This file
 lists every gate found in client build `7c1bebf98598`, what it reads, and how it is handled.
 
 How the gates were found: every chunk was decoded with its string table inlined (the method in
@@ -17,7 +17,7 @@ ones), so no gate compares task ids: **every quest gate is driven by server data
 
 | Feature | Mechanism | Where in the client | Handled by |
 |---|---|---|---|
-| Công pháp tab (whole tab in the character window) and its three pages: Dịch Cân Kinh, Độc Cô 9 Kiếm, GL 18 Chưởng | `game.features.get(id) === true` for `0x82a` (2090), `0x816` (2070), `0x81d` (2077). The map is filled only by **S 1190**; without it the tab is hidden for everyone ("Tính năng hiện chưa mở"). | `main.js`, `kungfu` plugin: `Bi` table, `al7()` / `alf()` | `gameplay/unlocks.cjs` sends S 1190 at login with these ids open |
+| Công pháp tab (whole tab in the character window) and its three pages: Dịch Cân Kinh, Độc Cô 9 Kiếm, GL 18 Chưởng | `game.features.get(id) === true` for `0x82a` (2090), `0x816` (2070), `0x81d` (2077). The map is filled only by **S 1190**; without it the tab is hidden for everyone ("Tính năng hiện chưa mở"). | `main.js`, `kungfu` plugin: `Bi` table, `al7()` / `alf()` | `gameplay/character/unlocks.cjs` sends S 1190 at login with these ids open |
 | Đan điền guide step, Chiến hồn guide step, Thích Khách guide step | same map: `Fc = {cisha: 0x7d2, chienhon: 0x810, dck: 0x82a, dantian: 0x82c}` checked by `Gc()` in the guide (`kx` steps `dan-dien`, `chien-hon`, `thich-khach`) | `main.js`, guide | same S 1190 (2002, 2064, 2092 open). The guide text itself is the original "Đan điền: mở sau nhiệm vụ của Trưởng Lão ở Tương Dương" |
 | Ám khí (Binh khí tab) | **S 781** `have`. While it is 0 the tab's `block('anqi')` shows the original "Hoàn thành nhiệm vụ phụ tuyến cấp 14 có thể nhận được Ám khí". | `chunk-X7RXBXQZ.js`, class `Mt` (`block`, `enter`), page `nt.setActive` | **quest 508** "Sát thủ bóng tối" (level 14): `tasks.cjs` `onComplete` → `weapon.questDone` grants ám khí 1 (Kim Tiền Tiêu), switched on. A completed 508 found at login is reconciled once. |
 | Cung tiễn | **S 785** `id > 0`; original tip "Hoàn thành nhiệm vụ phụ tuyến cấp 60 có thể nhận được Cung tên" | same class, `block('bow')` | **quest 509** "Thần Tiễn Xạ Nhật" (level 60) grants bow 1 (Long Thiệt Cung) the same way. A better bow item only upgrades a bow already owned (level 60 and up); with no bow it is refused with notice-table [1739] "Bạn không có cung tiễn" and stays in the bag. |
@@ -62,7 +62,7 @@ Bang hội were written without quest gates (their `PROTOCOL-*.md` files say so)
 The closed ones are activity switches, not quest locks; opening them would show buttons for panels
 nobody answers. Add an id to `FEATURE` in `unlocks.cjs` when its system exists.
 
-## Client patches (`server/src/client-patches.cjs`)
+## Client patches (`server/src/client-files/client-patches.cjs`)
 
 The mirror under `client/` and its readable copy `client-readable/` are never edited. The static
 handler in `app.cjs` passes every text file served for the CDN through `apply()` right after the
@@ -78,7 +78,7 @@ bytes served, patched or not (304 on `If-None-Match`; docs/CLIENT-CHUNKS.md).
 Mộng" button to the storage window (`PROTOCOL-KHO.md`). The five earlier patches that rewrote the quest copy into
 level copy (`anqi-tip`, `bow-tip`, `anqi-view-none`, `dantian-tip`, `dantian-guide`) were removed
 together with the level grants, so the client shows its original quest text again and every file but
-`main.js` is byte-identical with the layer on or off (`tests/feature-unlocks.test.cjs` checks this). Add a
+`main.js` is byte-identical with the layer on or off (`tests/client/feature-unlocks.test.cjs` checks this). Add a
 patch only for a fix that cannot be made on the server.
 
 ## Level gates

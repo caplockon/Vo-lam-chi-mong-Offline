@@ -6,7 +6,7 @@ make/upgrade window, **21** the Thần Long window). Every request rides **one p
 (`0x442`)**, with a leading `u8` op. The four reply readers are in `src/chunk-JTNDPBHK.js`
 (`n`/`_`/`s`/`c`, exported `a`/`b`/`c`/`d`). Panels: `src/m-xa-loi-XHYEF4UJ.js` (Xá Lợi),
 `src/m-tay-luyen-than-long-EYVYVKUX.js` (Thần Long). All integers big-endian; `str` is `u16 len` +
-UTF-8. Server module: `server/src/gameplay/amulet.cjs`. Balance table:
+UTF-8. Server module: `server/src/gameplay/equipment/amulet.cjs`. Balance table:
 `resolved-data/client-data/amulet.json`.
 
 ## Client → server — 1090 (`0x442`), `u8 op`
@@ -45,7 +45,7 @@ The table carries **only**: `amulets` (grade 1-5, ids 113101-113501), `special` 
 113601-113801), `relics`/Xá Lợi (grade 1-10, 10001-10010), the 35 võ công `skills` a Xá Lợi may
 grant, `luckStoneMax` (9), `luckStonePercent` (3), `thanLongAppend` (15) and `thanLongLegendAppend`
 (20). It carries **no** cost, success rate, relic capacity or stat number. Those are LOCAL rules in
-`server/data/amulet-rules.json`, flagged like the EXP/respawn curves:
+`server/data/equipment/amulet-rules.json`, flagged like the EXP/respawn curves:
 
 - **Advance costs/rates** (`amuletAdvance`, `relicAdvance`): Tụ Linh Châu (9106) + copper per grade,
   a base % plus a luck bar that grows on a miss (like Binh khí). LOCAL.

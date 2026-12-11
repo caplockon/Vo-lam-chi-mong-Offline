@@ -1,0 +1,9 @@
+# Mirrored, generated or captured data: never reformat.
+client
+client-readable
+resolved-data
+server/**/*.json
+server/**/*.html
+package-lock.json
+*.md
+server/scripts/**/capture-item-defs.browser.js

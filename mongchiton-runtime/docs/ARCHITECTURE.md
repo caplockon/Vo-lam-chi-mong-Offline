@@ -16,9 +16,9 @@ Runtime gồm ba khối:
 
 ```mermaid
 flowchart LR
-  B[Trình duyệt<br/>client gốc] -- HTTP /api, /lapi --> H[HTTP server<br/>app.cjs]
+  B[Trình duyệt<br/>client gốc] -- HTTP /api, /lapi --> H[HTTP server<br/>http/router.cjs]
   B -- HTTP tĩnh /choi, /cdn, /data --> H
-  B -- WebSocket /ws<br/>gói nhị phân --> W[WS dispatcher<br/>app.cjs]
+  B -- WebSocket /ws<br/>gói nhị phân --> W[WS dispatcher<br/>network/packet-dispatch.cjs]
   H --> S[(Sessions<br/>memory / Redis)]
   W --> S
   W --> G[gameplay.cjs<br/>các subsystem]
@@ -85,8 +85,8 @@ Endpoint trả **503** khi server đang tắt (draining) hoặc lần ghi checkp
 ```bash
 MYSQL_URL=mysql://... npm run db:migrate                                          # áp dụng migrations/*.sql theo thứ tự
 MYSQL_URL=... IMPORT_STATE_FILE=state.json npm run db:import                      # chạy thử (dry run)
-MYSQL_URL=... IMPORT_STATE_FILE=state.json node server/scripts/import-state.cjs --apply
-MYSQL_URL=... BACKUP_STATE_FILE=/path/new.json node server/scripts/backup-state.cjs
+MYSQL_URL=... IMPORT_STATE_FILE=state.json node server/scripts/database/import-state.cjs --apply
+MYSQL_URL=... BACKUP_STATE_FILE=/path/new.json node server/scripts/database/backup-state.cjs
 ```
 
 - Lệnh import chỉ chạy khi database còn rỗng. Trước khi import phải dừng game server và sao lưu file state.
@@ -106,10 +106,10 @@ Nếu lần ghi cuối thất bại, tiến trình thoát với `exitCode=1`.
 ### 2.6 Kiểm thử
 
 ```bash
-npm test                                          # node --test server/tests/*.test.cjs
-node --test server/tests/jump.test.cjs            # chạy một file
-node --test --test-name-pattern="respawn" server/tests/*.test.cjs
-MYSQL_TEST_URL=... node --test server/tests/mysql.integration.cjs   # chỉ dùng DB riêng cho test
+npm test                                          # node --test server/tests/*/*.test.cjs
+node --test server/tests/movement/jump.test.cjs            # chạy một file
+node --test --test-name-pattern="respawn" server/tests/*/*.test.cjs
+MYSQL_TEST_URL=... node --test server/tests/persistence/mysql.integration.cjs   # chỉ dùng DB riêng cho test
 ```
 
 Có hai loại test:
@@ -118,7 +118,7 @@ Có hai loại test:
 
 ---
 
-## 3. Tầng HTTP (`server/src/app.cjs`)
+## 3. Tầng HTTP (`server/src/http/`)
 
 ### 3.0 Cổng đăng nhập (`/lapi/*`) và trang đăng ký
 
@@ -135,14 +135,14 @@ Mọi request phải là POST, body JSON dạng object, tối đa 64 KiB. Token 
 | `/random-name` | không | `Thiếu Hiệp<next>` |
 | `/ticket` | có | Cấp một token mới làm ticket |
 | `/role/list` | có | Nhân vật của tài khoản |
-| `/role/create` | có | Tạo nhân vật ở scene 20001 (85,92), cấp 1; phái quyết định giới tính (client không gửi `sex`): nam body 158, nữ body 151 (`src/data/gender.cjs`). Flush checkpoint ngay |
+| `/role/create` | có | Tạo nhân vật ở scene 20001 (85,92), cấp 1; phái quyết định giới tính (client không gửi `sex`): nam body 158, nữ body 151 (`src/catalog/gender.cjs`). Flush checkpoint ngay |
 | `/channel/select`, `/session/resume` | có | Trả lại token, kênh và danh sách nhân vật |
 
 ### 3.2 Phục vụ tĩnh và CDN
 
 - `/vlcm.client.json`: cấu hình client được sinh ra, trỏ `assets` về `/cdn` và `ws` về `/ws`.
 - `/data/scene/<id>.json`: lấy từ `resolved-data/scene` (đã nạp vào RAM).
-- `/cdn/<rel>`: phục vụ từ `client/cdn-mct.tepaylink.vn/h5`. Nếu không thấy, thử `v/7c1bebf98598/<rel>` (với `rese/`). Nếu vẫn không có, **tải từ CDN gốc** (timeout 15 giây) và lưu lại vào đĩa, trừ khi đặt `OFFLINE=1`: khi đó trả 404 và log `MISS`, không gọi ra ngoài. Mirror đã đủ cho build này (`server/scripts/fetch-assets.cjs --verify`).
+- `/cdn/<rel>`: phục vụ từ `client/cdn-mct.tepaylink.vn/h5`. Nếu không thấy, thử `v/7c1bebf98598/<rel>` (với `rese/`). Nếu vẫn không có, **tải từ CDN gốc** (timeout 15 giây) và lưu lại vào đĩa, trừ khi đặt `OFFLINE=1`: khi đó trả 404 và log `MISS`, không gọi ra ngoài. Mirror đã đủ cho build này (`server/scripts/assets/fetch-assets.cjs --verify`).
 - Đường dẫn còn lại phục vụ từ `client/h5.mongchiton.vn`; đường dẫn kết thúc bằng `/` thì trả `index.html`.
 - Có chặn path traversal: file nằm ngoài thư mục gốc thì trả 403.
 - Với file `.html`, `.js`, `.css`, `.json`: thay `https://cdn-mct.tepaylink.vn/h5` bằng `/cdn` và bỏ `https://h5.mongchiton.vn`, nhờ đó client gốc gọi về server local.
@@ -215,7 +215,7 @@ Sau khi qua `validate`, mỗi gói được xử lý như sau:
 1. Nếu là gói di chuyển hoặc portal (3, 10061, 10051) **khi đang bay**, gói được đưa vào hàng đợi `jump.queueGround` và bỏ qua. Lý do: S107 sẽ cắt ngang animation bay của client.
 2. Nếu là gói di chuyển khi đang bị khống chế (`effects.blocked`), server gửi S107 để kéo nhân vật về vị trí server.
 3. Lần lượt gọi `titles.handle`, `ranking`, rồi `gameplay.handle`. Handler nào trả `true` là đã nhận gói.
-4. Các gói lõi xử lý ngay trong app.cjs: 2040/2041 (báo giá và dịch chuyển, tốn 1 tpoint), 2 (ready), 4 (chat trong scene, ≤300 ký tự, gửi S108), 3 (di chuyển tới tọa độ, gửi S106), 10061 (đi theo chuỗi tối đa 120 hướng 3-bit, gửi S105 kèm tốc độ), 10051 (portal: chỉ hợp lệ khi đứng cách điểm `trans` ≤1 ô).
+4. Các gói lõi (`network/scene-ready.cjs`, `movement/walking.cjs`, `world/travel.cjs`, `gameplay/social/scene-chat.cjs`): 2040/2041 (báo giá và dịch chuyển, tốn 1 tpoint), 2 (ready), 4 (chat trong scene, ≤300 ký tự, gửi S108), 3 (di chuyển tới tọa độ, gửi S106), 10061 (đi theo chuỗi tối đa 120 hướng 3-bit, gửi S105 kèm tốc độ), 10051 (portal: chỉ hợp lệ khi đứng cách điểm `trans` ≤1 ô).
 
 Bên trong `gameplay.handle`, thứ tự là: guild, social, meditation (mọi gói di chuyển, cast hoặc nhảy đều làm dừng ngồi thiền), jump (819), chặn cast khi đang bay hoặc bị khống chế, tasks, mounts, meridian, inventory, auto. Sau đó là các gói nhân vật trong chính gameplay.cjs: 370 (bảng thuộc tính), 371/372 (cộng/trừ tiềm năng), 1200 (đổi đầu), 201 (gán phím kỹ năng), 1201 (nâng kỹ năng), 200/6 (cast/đánh).
 
@@ -223,11 +223,11 @@ Bên trong `gameplay.handle`, thứ tự là: guild, social, meditation (mọi g
 
 | Module | Gói vào (C→S) |
 |---|---|
-| app.cjs (lõi) | 1, 2, 3, 4, 2040, 2041, 10051, 10061 |
+| network/login.cjs, network/packet-dispatch.cjs (lõi) | 1, 2, 3, 4, 2040, 2041, 10051, 10061 |
 | gameplay.cjs | 6, 200, 201, 351, 370, 371, 372, 819, 1200, 1201 |
-| `auto.cjs` | 1120, 1122 |
+| `auto-play.cjs` | 1120, 1122 |
 | `guild.cjs` | 450–474, 1209, 1800–1806 |
-| `social.cjs` (tổ đội, bạn bè) | 392–394, 407, 420–433 |
+| `teams-and-friends.cjs` (tổ đội, bạn bè) | 392–394, 407, 420–433 |
 | `inventory.cjs` | 260–269, 300, 840–844, 1013, 1018, 1663, 9249 |
 | `mounts.cjs` | 351–357, 1340–1347, 1760–1765, 2080, 2520 |
 | `meridian.cjs` (kinh mạch) | 740 |
@@ -280,7 +280,7 @@ Bố cục từng trường trong gói lấy theo chunk JS của client gốc; c
 
 `gameplay.cjs` là một factory. Nó nhận `{ send, clients, save, world, collision, scenes, roles, trainingDummy, transfer }`, khởi tạo mọi subsystem, truyền callback giữa chúng rồi trả về một API (`handle`, `tick`, `init`, `self`, `sheet`, `catalog`, `dummy`, `resources`, `movementSpeed`, cùng các subsystem `effects`, `jump`, `auto`, `inventory`, `mounts`, ...).
 
-Các module tính năng đều theo một mẫu chung: factory nhận dependency, trả về `handle(ws,id,b)`, `login(ws)` và khi cần thêm `tick`. Khi thêm tính năng mới, viết module theo mẫu này rồi đăng ký trong gameplay.cjs.
+Các module tính năng đều theo một mẫu chung: factory nhận dependency, trả về `handle(ws,id,b)`, `login(ws)` và khi cần thêm `tick`. Khi thêm tính năng mới, viết module theo mẫu này trong thư mục mảng của nó, khởi tạo trong `gameplay/systems/*.cjs` và thêm vào `packetOrder` của gameplay.cjs nếu nó nhận gói.
 
 Các hàm trung tâm:
 - `init(r)`: chuẩn hóa role, bù các trường còn thiếu.
@@ -295,7 +295,7 @@ Mọi timer đều `unref()` và bị dừng khi shutdown.
 
 | Timer | Chu kỳ | Việc |
 |---|---|---|
-| tick/auto (app.cjs) | 50 ms | Gọi `gameplay.tick(ws)` và `auto.tick(ws)` cho từng client. Lỗi trong auto chỉ tắt auto của client đó |
+| tick/auto (timers.cjs) | 50 ms | Gọi `gameplay.tick(ws)` và `auto.tick(ws)` cho từng client. Lỗi trong auto chỉ tắt auto của client đó |
 | monster AI | ≥200 ms mỗi scene | Chỉ chạy khi scene có người chơi đang sống |
 | titles.sync | 2 s | Đồng bộ danh hiệu |
 | ping | 5 s | Gửi S10002 |
@@ -339,34 +339,34 @@ Thêm vào đó:
 
 | Thành phần | Nội dung |
 |---|---|
-| `data/skills.json` | Định nghĩa kỹ năng: mode, scope, range, maxTargets, party, cdOwn, ... |
+| `data/combat/skills.json` | Định nghĩa kỹ năng: mode, scope, range, maxTargets, party, cdOwn, ... |
 | `combat/timing.cjs` | Cooldown theo `skill-timing.json`, tính từ tốc độ đánh (100 + bonus + thú cưỡi, giảm khi dính 53019). `actionDelay` là nhịp chung cho các hành động |
 | `combat/targets.cjs` | Kỹ năng vùng (mode 0, scope 2, maxTargets > 1) lấy tâm ở người cast, ưu tiên mục tiêu chính rồi đến con gần nhất |
 | `combat/skill-runtime.cjs` | Hiệu ứng kỹ năng đã được duyệt trong `config/skill-effects.json` (`skill-effects.proposed.json` là bản đề xuất, chưa dùng). Gồm khống chế trực tiếp, đẩy lùi 53008, độc 53012 trừ HP theo % mỗi giây, các proc 58003/58004/58006 và chuyển sát thương 58005 |
 | `combat/effects.cjs` | Kho buff/debuff của mỗi entity. Với người chơi lưu ở `role.combat.effects` nên vẫn còn sau khi đăng nhập lại; với quái lưu ở `entity.effects`. Gói 610 (snapshot), 611 (áp dụng), 612 (gỡ), 613 (tên và mô tả). Status 1 hoặc 4 nghĩa là bị khống chế (`blocked`) |
-| `gameplay/pve-combo.cjs` | Liên trảm PVE (S 0x94c), cửa sổ nối chuỗi 10 giây. Bị xóa khi hết giờ, đổi map, tử vong hoặc đăng nhập lại. Kỷ lục lưu ở `pveBestCombo` |
-| `gameplay/progression.cjs` | Cấp tối đa 200. EXP cần để lên cấp: `100 × level^1.6`. Mỗi cấp được 5 điểm tiềm năng |
+| `combat/pve-combo.cjs` | Liên trảm PVE (S 0x94c), cửa sổ nối chuỗi 10 giây. Bị xóa khi hết giờ, đổi map, tử vong hoặc đăng nhập lại. Kỷ lục lưu ở `pveBestCombo` |
+| `gameplay/character/progression.cjs` | Cấp tối đa 200. EXP cần để lên cấp: `100 × level^1.6`. Mỗi cấp được 5 điểm tiềm năng |
 
 Các luật tính thưởng là **công thức local**, chưa phải bảng gốc: EXP quái `35 + level*15`, đồng `10 + level*5`, hồi sinh 5 giây.
 
 ### 5.6 Các subsystem khác
 
-- **`auto.cjs`**: treo máy. Cấu hình theo đúng thứ tự trường của client (tự dùng HP/MP/SP, tự nhặt đồ, kỹ năng hỗ trợ, ...). Mỗi tick chọn mục tiêu trong tập entity mà người chơi đang thấy và gọi lại `handle` để cast.
+- **`auto-play.cjs`**: treo máy. Cấu hình theo đúng thứ tự trường của client (tự dùng HP/MP/SP, tự nhặt đồ, kỹ năng hỗ trợ, ...). Mỗi tick chọn mục tiêu trong tập entity mà người chơi đang thấy và gọi lại `handle` để cast.
 - **`inventory.cjs`**: túi đồ, trang bị, cửa hàng, dùng vật phẩm. Bố cục theo ItemStore gốc. Vật phẩm có thể kích hoạt thú cưỡi, buff (`item-buffs.cjs`, dữ liệu từ `original-mall.json`), ngoại hình khi nhảy hoặc dịch chuyển.
 - **`mounts.cjs`, `mount-combat.cjs`, `mount-growth.cjs`**: thú cưỡi, chỉ số, kỹ năng, phát triển, ngựa hoang ở scene 20030. Dữ liệu ở `data/mount-*.json` và `resolved-data/original-mount-*.json`.
-- **`meridian.cjs`**: kinh mạch, dùng `data/meridian.json`.
-- **`tasks.cjs`**: nhiệm vụ, dùng `data/tasks.json` và `resolved-data/original-tasks.json`; sự kiện giết quái đi qua `tasks.event`.
+- **`meridian.cjs`**: kinh mạch, dùng `data/martial-arts/meridian.json`.
+- **`tasks.cjs`**: nhiệm vụ, dùng `data/quests/tasks.json` và `resolved-data/original-tasks.json`; sự kiện giết quái đi qua `tasks.event`.
 - **`guild.cjs`**: bang hội. Dữ liệu lưu trên role của người lập bang, thành viên tham chiếu theo role id.
-- **`social.cjs`**: tổ đội và bạn bè. **`ranking.cjs`**: bảng xếp hạng. **`titles.cjs`**: danh hiệu (phần tiêu đề của bảng "Thành tựu và danh hiệu"). **`achievements.cjs`**: thành tựu — sở hữu hai gói dùng chung Catalog(570/580)/Info(571/581) cùng Claim/Search/Compare/Done; xem docs/PROTOCOL-THANH-TUU.md.
+- **`teams-and-friends.cjs`**: tổ đội và bạn bè. **`ranking.cjs`**: bảng xếp hạng. **`titles.cjs`**: danh hiệu (phần tiêu đề của bảng "Thành tựu và danh hiệu"). **`achievements.cjs`**: thành tựu — sở hữu hai gói dùng chung Catalog(570/580)/Info(571/581) cùng Claim/Search/Compare/Done; xem docs/PROTOCOL-THANH-TUU.md.
 - **`meditation.cjs`**: ngồi thiền (C355, gửi S116 LOOK_SIT). Không được ngồi khi đang cưỡi, bay, bị khống chế hoặc đứng trên ô có cờ 8.
 - **`movement/jump.cjs`**: khinh công. Gói C819 kích hoạt bay, tiêu PP; gói đất gửi lên trong lúc bay được xếp hàng chờ.
 - **`appearance.cjs`**: dựng phần ngoại hình (S116) gồm cảnh giới, ngồi, cưỡi, nhảy.
 - **`pvp.cjs`**: chế độ PK lưu ở `role.pkMode`, kiểm tra theo bản đồ, tổ đội, bang, cấp 30 và treo máy; đòn đánh đi qua đúng đường cast của PvE; chết đi qua `death.cjs`; thù hận lưu ở `role.pkEnemies`.
-- **`drops.cjs`**: đồ rơi là entity AOI có `show`/`hide` riêng (S250/S251). Luật rơi ở `data/drop-rules.json` (local). Tự nhặt trong `auto.cjs` đi bằng gói S1135.
+- **`drops.cjs`**: đồ rơi là entity AOI có `show`/`hide` riêng (S250/S251). Luật rơi ở `data/items/drop-rules.json` (local). Tự nhặt trong `auto-play.cjs` đi bằng gói S1135.
 - **`economy.cjs`** nối `trade.cjs`, `mail.cjs` và `stall.cjs`. Thư lưu ở `role.mail`, quầy ở `role.stall`, nên chạy được cả ở chế độ JSON lẫn MySQL mà không cần migration. Gửi thư từ server: `mail.sendTo(name, {...})`.
 - **`instances.cjs`**: bản sao phó bản, hỏi ý tổ đội, đếm ngược, mở cổng tầng sau khi diệt hết quái, hết giờ hoặc trống thì xoá. Quái trong phó bản không hồi sinh. **`activity.cjs`**: bảng boss thế giới từ `world.json`.
 
-### 5.7 Va chạm (`map/collision.cjs`)
+### 5.7 Va chạm (`world/collision.cjs`)
 
 - Với mỗi scene, server nạp `resolved-data/map/<pathName>.vmap`. Header gồm `VMAP`, version 1, `u16 w`, `u16 h`, sau đó là w×h byte.
 - Bit 1 của mỗi byte là ô đặc; bit 8 là ô cấm ngồi thiền.
@@ -399,7 +399,7 @@ Quy ước khi sửa dữ liệu: thay đổi role, rồi gọi `save()`. `save(
 - Server flush ngay sau khi tạo nhân vật, khi người chơi ngắt kết nối và khi shutdown.
 - Thư mục `storage/backups/` chứa các bản sao thủ công được tạo trước những lần chỉnh dữ liệu lớn.
 
-### 6.3 MySQL (`database/mysql.cjs`, `migrations/001_state.sql`)
+### 6.3 MySQL (`persistence/mysql-store.cjs`, `migrations/001_state.sql`)
 
 - Bảng `game_state_meta(id=1, next_role_id, revision)`.
 - Bảng `characters(id, account, name, scene_id, state_json JSON, revision, updated_at)`, có index `idx_character_account`.
@@ -412,8 +412,8 @@ Quy ước khi sửa dữ liệu: thay đổi role, rồi gọi `save()`. `save(
 
 ### 6.4 Phiên
 
-- `session/sessions.cjs`: Map trong RAM, có TTL, tối đa 10.000 phiên, dọn phiên hết hạn mỗi khi `set`.
-- `cache/redis-sessions.cjs`: key là `mct:session:<sha256(token)>` với TTL tính bằng PX. Token lưu dạng băm. Client Redis đặt `disableOfflineQueue`.
+- `persistence/sessions.cjs`: Map trong RAM, có TTL, tối đa 10.000 phiên, dọn phiên hết hạn mỗi khi `set`.
+- `persistence/redis-sessions.cjs`: key là `mct:session:<sha256(token)>` với TTL tính bằng PX. Token lưu dạng băm. Client Redis đặt `disableOfflineQueue`.
 - Gameplay không đọc hay ghi Redis/DB trong đường xử lý di chuyển hoặc chiến đấu. Phiên chỉ được kiểm tra lúc đăng nhập WS; sau đó server so với `ws.sessionExpires` trong RAM.
 
 ---

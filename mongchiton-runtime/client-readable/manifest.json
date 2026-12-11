@@ -1,1587 +1,2827 @@
 {
  "build": "7c1bebf98598",
- "generator": "server/scripts/deobfuscate-client.cjs",
+ "generator": "server/scripts/client/deobfuscate-client.cjs",
  "acorn": "8.19.0",
  "prettier": "3.10.2",
  "files": {
   "auto-main.js": {
+   "path": "auto-main.js",
    "src": "6c6f1599ddc9cd0795b19bad6398db39ef50c9c2",
-   "out": "0db7ebdf78968b76999cec1d648ff4ead0bcb323",
+   "out": {
+    "auto-main/1-build-hidden.js": "742dfd03bc19f1b3c8e957f8fc4f2b91e7e80ab9",
+    "auto-main/2-build-dk-dong.js": "f2695a706027352a868ae94a57a673fd2f2a1644",
+    "auto-main/3-build-bm-o.js": "1a86f2f327f6e20a5261eef20f8ee8b3b00e514c",
+    "auto-main/4-build-sel.js": "7dd70922dbc15b3d745f7434868c5673f4693f6f",
+    "auto-main/5-part.js": "9ea54a98fb75c0ec7eb0b63d2dbc9e4cc236f29e",
+    "auto-main.js": "f8d53b83e6b403ba1d38c2898851f73d5f6d4976"
+   },
    "strings": 2902
   },
   "chunk-22EERFU2.js": {
+   "path": "core/event-bus.js",
    "src": "34818cf48846603bad00808e477f26f34760a7e3",
-   "out": "7508708a94d0c59216b6977ce560c00986378887",
+   "out": {
+    "core/event-bus.js": "27416c0363c42607b258013da3663b4031d0cd70"
+   },
    "strings": 15
   },
   "chunk-22Y75BTK.js": {
+   "path": "quests/cycle-task-tip.js",
    "src": "d6bcea9decdba4f82a38d7c6dd94bf3024df0ee7",
-   "out": "d77fe79f6661ae3194db6123bb1ba34cacc8d968",
+   "out": {
+    "quests/cycle-task-tip.js": "e4062dd67e444df670b5baf02a74a953282266cf"
+   },
    "strings": 195
   },
   "chunk-25DKH2CB.js": {
+   "path": "core/screen-orientation.js",
    "src": "c453a5fea7df6583294d481876ea860fc2fcaf79",
-   "out": "c310a812a06a3cfe400a95e1abb8fcfccf60baf7",
+   "out": {
+    "core/screen-orientation.js": "589916e40d9024b8e29eee9685359b65a467b8c1"
+   },
    "strings": 169
   },
   "chunk-2FIECZBC.js": {
+   "path": "ui-kit/scrollbar.js",
    "src": "8c6568ff2b9f26de28b97232e2505745fb21401e",
-   "out": "db24db86dc6b947ce3fdd69e7340dadd4ecd09dd",
+   "out": {
+    "ui-kit/scrollbar.js": "b760a8d161a640e192bd8e4a99cd0b5d8bb43b77"
+   },
    "strings": 210
   },
   "chunk-2G7YCRAA.js": {
+   "path": "activities/boss-list.js",
    "src": "55fb3a95b2bedd28b080f87a9908e3336855a3a7",
-   "out": "743f1197255d67383a14ef0b8facbb0cc57d2678",
+   "out": {
+    "activities/boss-list.js": "41e4a408804d4260ed48c5addd53e889fff089a6"
+   },
    "strings": 606
   },
   "chunk-2STCAOLI.js": {
+   "path": "activities/squirrel-treasure.js",
    "src": "acb787fddb60851ee9809af08c0088b2b74899f6",
-   "out": "31d22a810bc192d3fa9c9ae414faddeec23a82a5",
+   "out": {
+    "activities/squirrel-treasure.js": "f38438d1f65cd94d56e6649c0279b5a3271ab95c"
+   },
    "strings": 677
   },
   "chunk-2VQ6R7QO.js": {
+   "path": "quests/quest-dialog-text.js",
    "src": "d61f667bf2181b2b25dfe28506ac189cad8ede6f",
-   "out": "5abfc42ed7e76dd381e0941b2a61a9a0bec45462",
+   "out": {
+    "quests/quest-dialog-text.js": "4d40975e1c83299c0a90df2421ece543982b52e1"
+   },
    "strings": 140
   },
   "chunk-2X5GVYAL.js": {
+   "path": "guild/guild-mobile-kit.js",
    "src": "4ec6998b33085943f7053414db3fd6d61eba3eb5",
-   "out": "89d6b111f10b8861821e5c638a4494cfce4f594d",
+   "out": {
+    "guild/guild-mobile-kit/1-build-che.js": "498607331851b134259e1a3d97e6dc86a3d339f1",
+    "guild/guild-mobile-kit/2-contribute.js": "6f8e8cf1f083394ef99565326a677f84b258eacc",
+    "guild/guild-mobile-kit/3-token.js": "b4acec7a12daa9e7b0224ea50aa331b5310ed7ef",
+    "guild/guild-mobile-kit.js": "8bda3d387708084ad3e38c6465222c6a1dfa9289"
+   },
    "strings": 1218
   },
   "chunk-36AYNLEF.js": {
+   "path": "character/skill-panel-mobile-kit.js",
    "src": "e1ff3767d87c636ca649382f6964fae2a1a8ab1c",
-   "out": "bd988092768bd178ac74ec08eb47790db983afe7",
+   "out": {
+    "character/skill-panel-mobile-kit/1-build-pane.js": "9239c61fd3471d3f9b6d98448decb065edee5fc9",
+    "character/skill-panel-mobile-kit/2-build-pane.js": "e118861de020cb29adc9737a0c4bfa7b5bf876ca",
+    "character/skill-panel-mobile-kit/3-build-ta.js": "6e4532f45dc759c7764b588536152ecf6c10518d",
+    "character/skill-panel-mobile-kit/4-build-cs.js": "6667577b678811e6810e1aaf8856081af41a24e5",
+    "character/skill-panel-mobile-kit.js": "16e52cf5c2ed4c6aabc42f3efc5280cfbd326412"
+   },
    "strings": 1528
   },
   "chunk-3LTENEVM.js": {
+   "path": "martial-arts/progress-labels.js",
    "src": "766e1e731fd5a058897b50502d999ab0330673d8",
-   "out": "b8aa8a0ba1d7fcd3311a23ed5c9fba36ccf3f581",
+   "out": {
+    "martial-arts/progress-labels/1-build-cwhite.js": "db586dcdb85b216825e929abf6c208bb16083d1f",
+    "martial-arts/progress-labels/2-build-purple.js": "f3c704e1ed47539762f6a4bfdeb24f23632f0ce7",
+    "martial-arts/progress-labels.js": "302215deac1d7e3b4fac5ab4ef8469ea31727238"
+   },
    "strings": 330
   },
   "chunk-3OOPEHBK.js": {
+   "path": "shops/mall-packets.js",
    "src": "f1184c723fb40c3f6291edce8902d14bf52a2384",
-   "out": "6f6f6226ac1a5bc8195dc3efe904efd66c2c7783",
+   "out": {
+    "shops/mall-packets.js": "b9080bc985594a33b1bb882ad24ccea108f52f35"
+   },
    "strings": 39
   },
   "chunk-3VV4ULGO.js": {
+   "path": "activities/power-race.js",
    "src": "ef6f963101198f6d54f88869e8d545a9895ea636",
-   "out": "7afe9238ec1470b4482c5a6e10517f09ead10b18",
+   "out": {
+    "activities/power-race.js": "abd3e3badac3f2a180b4ef7259464c7c485eeb91"
+   },
    "strings": 234
   },
   "chunk-44USR2QL.js": {
+   "path": "guild/siege-window.js",
    "src": "d82c1f77f0b9e887fcdbfd679b628190322a7421",
-   "out": "52c45bb32f1de8ab5d4814f25b40cccc992ef22a",
+   "out": {
+    "guild/siege-window.js": "6fde4f8cc3ffdc2ada60d9b98c5d697ae8559055"
+   },
    "strings": 268
   },
   "chunk-465FAI4E.js": {
+   "path": "ui-kit/item-icon.js",
    "src": "4283bd9c08fe4c4c06d827b779146f310f187d4c",
-   "out": "3b16cfcc1e02969bb7b29adebb7139d5e5e59728",
+   "out": {
+    "ui-kit/item-icon.js": "e0262594baecb0905e2da26309dcb47b422f6125"
+   },
    "strings": 38
   },
   "chunk-4ADNWBYN.js": {
+   "path": "character/achievement-requests.js",
    "src": "37f566b23eee2e675e8306e4ba1b4bdf40d870a0",
-   "out": "78729094f3845a66f15583b16e282b537ca6cab6",
+   "out": {
+    "character/achievement-requests.js": "17903ff443df823a8bce1761a6f107621ed1dff3"
+   },
    "strings": 20
   },
   "chunk-4IE4G5P7.js": {
+   "path": "chat/chat-window-frame.js",
    "src": "ed03cb74453cf2f8f712aa16065a530958c37808",
-   "out": "e234c6547bd2db3e5c99d369f0537a1e883e33e4",
+   "out": {
+    "chat/chat-window-frame.js": "a4b47e1b25dc6d23343df7b3926b9606398eba19"
+   },
    "strings": 74
   },
   "chunk-4MXPQOSL.js": {
+   "path": "login/login-scene-3d.js",
    "src": "72d99027fa888b36ca30b2b5c4dc402261b38118",
-   "out": "b66b7c08ad72feff3092d68bd6d84460c8e4a814",
+   "out": {
+    "login/login-scene-3d/1-vertex-shader.js": "b28745deb3869a1caf055f905eeba366232812db",
+    "login/login-scene-3d/2-fragment-shader.js": "23bd45d3273a978bee5b89caf4091b29dd128afd",
+    "login/login-scene-3d/3-scene.js": "00e1efcf3abf7e84d55851c925a39bba7550d3e5",
+    "login/login-scene-3d/4-build-stage3d.js": "829fa2b031f8d33fcec1df9e3fce5acc9027fe5e",
+    "login/login-scene-3d/5-build-screen.js": "a47b16f11b7666773ae0d0985c697d0bb44e6930",
+    "login/login-scene-3d.js": "c4e7a8e3eeeedccf0d00139ccb881eaf5abb6336"
+   },
    "strings": 3790
   },
   "chunk-4R5XLBLK.js": {
+   "path": "ui-kit/rich-text.js",
    "src": "f365eaee9d486f4ecf2a9fb643811333754fb45c",
-   "out": "023483c7049c51dee7d3fdbda3542cc51db01606",
+   "out": {
+    "ui-kit/rich-text.js": "ebc5e956fd1d7ad39eefeef2ce00803499907725"
+   },
    "strings": 37
   },
   "chunk-53P25WNB.js": {
+   "path": "core/data-fetch.js",
    "src": "664b8834fda85bc5c1488649d2228edada369351",
-   "out": "cd195694f68c2f69eaf821acc11238dfa646e411",
+   "out": {
+    "core/data-fetch.js": "f476643815b6b9087532822ddf5ab0c8ce465a89"
+   },
    "strings": 83
   },
   "chunk-56EPH2IP.js": {
+   "path": "hud/mobile-hud-layout.js",
    "src": "d80af7958226d38f4d5aeb97470bc2283dac84a5",
-   "out": "d8ae32255271131a71611966084204c2b92c037a",
+   "out": {
+    "hud/mobile-hud-layout.js": "4ac91c009de6f2c00d0cbe5cc410bd6c169299bb"
+   },
    "strings": 322
   },
   "chunk-5CCUKVRP.js": {
+   "path": "war-mount/war-mount-window.js",
    "src": "07434509dc837773e591a6ba4eaa84297af43c67",
-   "out": "3e20324754357529b646aae5b539fa8b175b55d9",
+   "out": {
+    "war-mount/war-mount-window/1-get-text-content.js": "e4991a6ab728ce08d0f1fcf438e8b42c6aa96899",
+    "war-mount/war-mount-window/2-build-action.js": "6a05ac4e4efef0d05df69e376ea1354706e6817b",
+    "war-mount/war-mount-window.js": "48cd64caf0227a0eb4a688474be1e3ae792e739f"
+   },
    "strings": 601
   },
   "chunk-5CGN6LVN.js": {
+   "path": "social/team-formations.js",
    "src": "dce70e223a3297a9f8b327eeac9e30b40cec7735",
-   "out": "32fe9aa97ca5077e430a30aeaf0d2903dd270053",
+   "out": {
+    "social/team-formations.js": "5606752ce7a72b16681306f0bf13dee6e25a32d6"
+   },
    "strings": 43
   },
   "chunk-5KNA3AGO.js": {
+   "path": "ui-kit/dom-helpers.js",
    "src": "9c899db9547a256dda986dd7be3f65a01c8a8a29",
-   "out": "a0d6c3e372fd415c9eb2acf810f5ea61813a1c05",
+   "out": {
+    "ui-kit/dom-helpers.js": "199dca5c3135c5d4328a7fa929768173753a68c0"
+   },
    "strings": 14
   },
   "chunk-5LYL4IQS.js": {
+   "path": "rendering/swf-frame-reader.js",
    "src": "32c90b3aace9240af990529a4246e559106c81cb",
-   "out": "c19dfd32e15bae790812c66047ae689c7393a62d",
+   "out": {
+    "rendering/swf-frame-reader.js": "68008a2c8c5ef23cbec62e6df5fcee383a839d88"
+   },
    "strings": 185
   },
   "chunk-5MABBOYB.js": {
+   "path": "core/feature-registry.js",
    "src": "766bf055df515142101ad568b144dff5e27a93f4",
-   "out": "0379602c83e6d72427fb6100c3b0780f7f30a9f6",
+   "out": {
+    "core/feature-registry.js": "6baacef5952a56712b00e8f20036350f106bdef2"
+   },
    "strings": 20
   },
   "chunk-5WUPSKXB.js": {
+   "path": "ui-kit/art-button.js",
    "src": "cba3897ce27102528bf777696eabf75c1630e231",
-   "out": "47627e4b54288742f4e1ebe9322374f31b487862",
+   "out": {
+    "ui-kit/art-button.js": "a4d5aad38b615a311f26c02a5adc128279b134d3"
+   },
    "strings": 306
   },
   "chunk-66XOTRMY.js": {
+   "path": "ui-kit/hover-tip.js",
    "src": "1ecd225c11917a363e3bf8969a2822b0373764eb",
-   "out": "ef6dd3b1696fb761cc7a3a8a6e43743cb7cb3623",
+   "out": {
+    "ui-kit/hover-tip.js": "768d76ecd271f3c74c07400842f4e09640f9fd7f"
+   },
    "strings": 133
   },
   "chunk-6FNWBOG3.js": {
+   "path": "ui-kit/text-format.js",
    "src": "e6bb328e9ef8b6b3597f9db07a66ccd22a23dca4",
-   "out": "8e53d03ebcc73cfbedb60f559fc9ae9574788272",
+   "out": {
+    "ui-kit/text-format.js": "bd93db45926f6b90a122cd5c3d25ead9754880f8"
+   },
    "strings": 71
   },
   "chunk-6NZCS2TH.js": {
+   "path": "character/avatar-picker.js",
    "src": "b5076bff973b3a2d61828d5e0cf7eac8c02375e1",
-   "out": "f3bce838dd7e20d985022b2affa08a57d39fbde6",
+   "out": {
+    "character/avatar-picker.js": "05fac8c0959a5aefd8ae26b4ff9e6a9e4437d937"
+   },
    "strings": 78
   },
   "chunk-6R4OMS7L.js": {
+   "path": "ui-kit/item-tooltip-bindings.js",
    "src": "4d152a41d1ee765aa587f229db956827c5f2cc8b",
-   "out": "6371be8d5cdaecce79f48b3a72a1e2e71c390e16",
+   "out": {
+    "ui-kit/item-tooltip-bindings.js": "7ab8ba07140117c439d5d96be8380729e483453c"
+   },
    "strings": 92
   },
   "chunk-72SAHSJT.js": {
+   "path": "equipment/compose-labels.js",
    "src": "2c405a8aad6289731c72d70386c314d7c4389746",
-   "out": "584536530f87f6191690cc8aba2878c3e9e132ad",
+   "out": {
+    "equipment/compose-labels.js": "d4eea2a4fde25a72011f0a860178501da973f024"
+   },
    "strings": 80
   },
   "chunk-75BPVTPC.js": {
+   "path": "login/server-list.js",
    "src": "8d466fdd2de33d8737efe6f869e704a7cf8d4fd2",
-   "out": "79bbce7c049905e6973ce6fbe33c32e2de3050ca",
+   "out": {
+    "login/server-list.js": "966101d4931f4d12c81e47fb8fa9c119617ed792"
+   },
    "strings": 150
   },
   "chunk-767BQWYX.js": {
+   "path": "items/bag-password-labels.js",
    "src": "8baf3c93e817b90220740137c44a8ca589d1d5ed",
-   "out": "803a1a99dbfc6dc88c0fb07cbfedf9b0f6b579ad",
+   "out": {
+    "items/bag-password-labels.js": "2afe6da5d7032c12432295c5f56fbf529dc142a0"
+   },
    "strings": 37
   },
   "chunk-7CPKDRQF.js": {
+   "path": "social/player-readers.js",
    "src": "2c45a618fd17ab50711ecda831cd69556404f58c",
-   "out": "2a9fddc0e9ee578b2eacd6387dfd2c41ae8ca0d6",
+   "out": {
+    "social/player-readers.js": "6ee5b9a83b0ab0b9c918f929ab33953f54f80cfa"
+   },
    "strings": 18
   },
   "chunk-7DWQ5OMX.js": {
+   "path": "activities/achievement-chests.js",
    "src": "9350f23d6c38792e914a98dc6da23189afb5d41d",
-   "out": "508be628f119a35e279f17541eeed9a174b86d53",
+   "out": {
+    "activities/achievement-chests.js": "81b7a7a18ad523ca4831c14dddf84c80d64477ce"
+   },
    "strings": 255
   },
   "chunk-7L5GGQ6D.js": {
+   "path": "login/portal-login-panel.js",
    "src": "7b78ab18aebe3258e23b9dca9dcbeb24944f53d1",
-   "out": "d784763624781158db4e7cf1ad6ffa5781d6016f",
+   "out": {
+    "login/portal-login-panel.js": "3cbdeecd9f5d853ce5cab48d3eee5e029ceda593"
+   },
    "strings": 720
   },
   "chunk-7OQ5SQ62.js": {
+   "path": "guild/cannon-packets.js",
    "src": "516507ab188a998263dae16b62aca8b08b13b307",
-   "out": "30dc7579cad4986f1323ea1023444cbc0cd2fdbd",
+   "out": {
+    "guild/cannon-packets.js": "bffa34a5308a27d563bd40d3d7c231d14ec27132"
+   },
    "strings": 63
   },
   "chunk-7PIQG7SR.js": {
+   "path": "arena/match-viewer-labels.js",
    "src": "69dff50285fae8990ac5a54c7c88be2896b41bd6",
-   "out": "9575212114ff221e97b1919712959d575b521a6b",
+   "out": {
+    "arena/match-viewer-labels.js": "93947b25b73146e5bdc34e0b0f87f1252db17939"
+   },
    "strings": 66
   },
   "chunk-7POM45SP.js": {
+   "path": "ui-kit/ui-scale.js",
    "src": "2219296eadfd540d3e65b4cf77fdb7202c3db0c1",
-   "out": "17132e31fba1f82bf1e60676e1eb2263b0772b79",
+   "out": {
+    "ui-kit/ui-scale.js": "34e7c7dbaeada0bb0c68e2d0270b928284cf570f"
+   },
    "strings": 715
   },
   "chunk-7TBP35M4.js": {
+   "path": "quests/quest-tracker-art.js",
    "src": "c4a97d304e76efcb52a9e5f755e79173284e19a8",
-   "out": "1b04b4b3182f446183377686b85c3b14f393fe88",
+   "out": {
+    "quests/quest-tracker-art.js": "c3eb1b863da8560bd83e361210796cc0db0dd87b"
+   },
    "strings": 123
   },
   "chunk-AF7YNM7Y.js": {
+   "path": "login/channel-status.js",
    "src": "0c97e7390c870c21239a016438dbbe6f597f6ff0",
-   "out": "af3af2e3e5f0c7324bc05fa07ce01c310847d277",
+   "out": {
+    "login/channel-status.js": "892f275c160c05384f1550aa59e5bcd872d859f4"
+   },
    "strings": 83
   },
   "chunk-AL6JLDPN.js": {
+   "path": "items/choice-box.js",
    "src": "6c403ca7cf2aa69056a7c64b9070715ce2b44ff8",
-   "out": "c7379a56350838a21663df622efa5b602896734a",
+   "out": {
+    "items/choice-box.js": "0fcbd171098295c8388139f2ffc7836433792409"
+   },
    "strings": 230
   },
   "chunk-AU4XV7PM.js": {
+   "path": "shops/prestige-labels.js",
    "src": "d7838b83910cdfdc5db09ff5e151608ffe8fa4b4",
-   "out": "1ba3d6e07d26eadf779f6c4f4ddf10ab9006c4a0",
+   "out": {
+    "shops/prestige-labels.js": "3cb0bb3dd5ee72a09f5107ae12670cb6a9d9daf0"
+   },
    "strings": 25
   },
   "chunk-AW75MBJ3.js": {
+   "path": "character/avatar-head-url.js",
    "src": "0d5e62b23e4dcf6b271edecf1b307d68cfd85daa",
-   "out": "856c8aa92372c4b3112cb337ec1bb831b4532802",
+   "out": {
+    "character/avatar-head-url.js": "f6a5ff95ad6f6cfe7eab5bed3d2390cc5e19457d"
+   },
    "strings": 3
   },
   "chunk-BIDSEZE7.js": {
+   "path": "shops/stall-store.js",
    "src": "fc0c61e302f5c1866a9bd1f219f1352b39afe7b6",
-   "out": "6e8a32e458db18d39b3f87120ff5389721a74a4a",
+   "out": {
+    "shops/stall-store.js": "2d2188dfd08ad37ad60d158900f36a9d44934f94"
+   },
    "strings": 123
   },
   "chunk-BKKQ4JUS.js": {
+   "path": "shops/prestige-shop.js",
    "src": "25f1b451155cf83d88ed3d1800f64291b4aacafb",
-   "out": "93f12182321f7c4575ececca6a775ca3ec4346ae",
+   "out": {
+    "shops/prestige-shop.js": "cfa8a5375a8effc89e9de90b8ea0b864268f2309"
+   },
    "strings": 329
   },
   "chunk-BKTFZTJR.js": {
+   "path": "settings/settings-store.js",
    "src": "f38a6229ca2b468cd468e01e79a5477ccc6e986e",
-   "out": "d7a10d9fd70299edfe3a39a9b04d84efd0e5eec7",
+   "out": {
+    "settings/settings-store.js": "b099892ea8c6921d2276a12dc1f916ec76bb208e"
+   },
    "strings": 124
   },
   "chunk-BL6TMPPL.js": {
+   "path": "quests/assassin-quest.js",
    "src": "6d06b9a5601e3c175031498e0e7f83e285d06c37",
-   "out": "cf0b5c363190754edbb5a946f1dd3b88af29b3e7",
+   "out": {
+    "quests/assassin-quest/1-get-text-content.js": "0ff6c155e851fadb5bb1ad832de99b9e99bb7170",
+    "quests/assassin-quest/2-build-touch.js": "7a2af299e7058687322d126e0837e7c975ebddf5",
+    "quests/assassin-quest/3-panel-view.js": "f95f95b72364a9a9c50f3a939ae0e8312319c67d",
+    "quests/assassin-quest.js": "9af014eb13757c307e1b2a3d85ba94162f066f3c"
+   },
    "strings": 1339
   },
   "chunk-CFPO2GHV.js": {
+   "path": "quests/daily-quest-labels.js",
    "src": "622a70b763e7d859f420b84f481c9ff326a42cb9",
-   "out": "29d20a428812c6eef26530fda2fafed982c31170",
+   "out": {
+    "quests/daily-quest-labels.js": "02482105bc76247eabc20f76d04bba7b26976d2e"
+   },
    "strings": 64
   },
   "chunk-CFUF5SHC.js": {
+   "path": "quests/quest-list-mobile-kit.js",
    "src": "a2598f6dc5f8edbdafa35c0c7f7fdc761d8f508c",
-   "out": "88b0f53d018e60fb532ff736e32be43358c98418",
+   "out": {
+    "quests/quest-list-mobile-kit/1-get-cuon.js": "60d367ee8b374036d5940ab7f9d599fd3507fc1d",
+    "quests/quest-list-mobile-kit/2-build-npc.js": "0142d985773ffe2f791266d1165754bdfe4f962a",
+    "quests/quest-list-mobile-kit.js": "b45260e5c75b0bd9345bd314b19708f53f45d08a"
+   },
    "strings": 734
   },
   "chunk-CGC5VJEE.js": {
+   "path": "guild/siege-labels.js",
    "src": "2398c710b3889dd0a7f26e0f16806e8952983668",
-   "out": "303cba031566cd62f6a1e977f0ad3ae03edf2afe",
+   "out": {
+    "guild/siege-labels.js": "6fdf1e9acd037643694815c9e07919a1d050932c"
+   },
    "strings": 208
   },
   "chunk-CUU4BHRS.js": {
+   "path": "chat/gm-badge.js",
    "src": "3b152dd07bf84699b2013f8dc47c564d582065fe",
-   "out": "9c5cf5d32a880c3fe5d612e945b734c46afb5382",
+   "out": {
+    "chat/gm-badge.js": "a5c2d936debe3d63127e2e38daafc179fedcae8e"
+   },
    "strings": 6
   },
   "chunk-CVAU5Z2M.js": {
+   "path": "items/depot-expansion.js",
    "src": "54c521d81d699b457fee3e714d01408e8be54392",
-   "out": "69ecef98bca019e1a8f4e8b80690e01f076b72ea",
+   "out": {
+    "items/depot-expansion.js": "d2d8a1e739b55a2b43a8d0814638f55068f6eed6"
+   },
    "strings": 400
   },
   "chunk-D2HUG73V.js": {
+   "path": "character/titles.js",
    "src": "60437c32173ff3bff655e4361f2587d62adbadd0",
-   "out": "bfb8fe5b49fc91e6410278638cf9d1a63327ef57",
+   "out": {
+    "character/titles.js": "03fac0198f3162c1ddda45b19a21ca009eee6d65"
+   },
    "strings": 73
   },
   "chunk-D3YG72IE.js": {
+   "path": "quests/escort-labels.js",
    "src": "6b1b06f4816bf8075831d752e4feb91a6fa94644",
-   "out": "c23610c5ac765ab2879990f77c04da12b150a989",
+   "out": {
+    "quests/escort-labels.js": "d033996cb190ede2327dabab411dbf5b15d548bc"
+   },
    "strings": 315
   },
   "chunk-D4TFO44D.js": {
+   "path": "social/mailbox.js",
    "src": "3a1076827888ff54b64ede811af73dd2882e8254",
-   "out": "53c7e32e90a36ebdb630acb996a81ea2c9328db6",
+   "out": {
+    "social/mailbox/1-build-art.js": "89935f437b8472ee3e9446dfb77591abbd99a74d",
+    "social/mailbox/2-window-view.js": "1e581704e5970097d3d810b283b7d850eca5d54b",
+    "social/mailbox.js": "857afd126434dacb54c7e2fb1736cbad900f4b2c"
+   },
    "strings": 966
   },
   "chunk-DIDV7LM4.js": {
+   "path": "login/character-creation.js",
    "src": "ad999fe7ae82d29c637adde397ebb7b91d8c3cf3",
-   "out": "2c07a9afc306b12447370418a17b2b0d73caf113",
+   "out": {
+    "login/character-creation.js": "2a4d1a595ecdafc342aabdb521de17a642ec4de9"
+   },
    "strings": 191
   },
   "chunk-DUIZS5LM.js": {
+   "path": "core/environment.js",
    "src": "cf0cd1628857429f949b415071ef2b2603bba98c",
-   "out": "af795ec979c5f6b12198610e5daa79b1dbafd7de",
+   "out": {
+    "core/environment/1-build-dk-viec.js": "a546411988bf0d27c368c2a35f0a08874612e4ae",
+    "core/environment/2-build-store.js": "c9a0fffff0ab1d2f74bb64c18633cf741b0c02fa",
+    "core/environment.js": "867b4da17dc00928b2c600caacb20698763111e2"
+   },
    "strings": 680
   },
   "chunk-E5IESI6W.js": {
+   "path": "settings/canvas-window.js",
    "src": "2cb79cc5493d0e643564fdfb959303aeed47330d",
-   "out": "3109e3a0836bc6e74b1f75b5947232e294c3522f",
+   "out": {
+    "settings/canvas-window.js": "4c8e3570e5411139c818efb22475171fd0a76d87"
+   },
    "strings": 58
   },
   "chunk-E7EFUOWM.js": {
+   "path": "items/depot-packets.js",
    "src": "56cea90ebad3b4a8b817582332d4937f418ea9fb",
-   "out": "b3fd8625e093e70421f2f7b2f6cb2e5d505d5627",
+   "out": {
+    "items/depot-packets.js": "22eed6d681b5c3c196adb5b92c554fbbe27cb015"
+   },
    "strings": 15
   },
   "chunk-E7IVD3HZ.js": {
+   "path": "character/attribute-details.js",
    "src": "93ade8e036dc557576950b59ef0557d299c25b4a",
-   "out": "ea6fde073afaa27ff6fdb81013a66e658b89f130",
+   "out": {
+    "character/attribute-details.js": "0d19714e7a910387e2a04438a1cb82baa0a6fa27"
+   },
    "strings": 247
   },
   "chunk-EPVNXJQC.js": {
+   "path": "character/potential-points.js",
    "src": "0828660b62afb641d69b05012944475ef7d87f00",
-   "out": "187ec645848343372ecf336da777776f8d2c6957",
+   "out": {
+    "character/potential-points.js": "fde8d404317b4aef5e8c3f6ce6fb6e7bda97ce94"
+   },
    "strings": 131
   },
   "chunk-EWN7VH5J.js": {
+   "path": "activities/activity-mobile-kit.js",
    "src": "568723ff9a6c4fcfbb753daf6497183ef7b6e837",
-   "out": "72240ca3a634a206b83afca89585643cc7964e3f",
+   "out": {
+    "activities/activity-mobile-kit.js": "4b12049bbefae233bd3511eb895d80c7e6300234"
+   },
    "strings": 52
   },
   "chunk-FNXCZQBV.js": {
+   "path": "shops/discord-link.js",
    "src": "0ec4b552bd4e622893be11dcfedccbcd3bd197af",
-   "out": "c50d89e76ae216e365f637e0e0ec629c88622e7c",
+   "out": {
+    "shops/discord-link.js": "43f228599d63c5333c3fd3a9f74f0a64958aec94"
+   },
    "strings": 85
   },
   "chunk-FWJWP3DG.js": {
+   "path": "character/combat-power-window.js",
    "src": "d98e13b9a8acb07cf614976b84e246fecc0ca0ac",
-   "out": "991c3b9c65d5c042876cdb744851f083b6846b66",
+   "out": {
+    "character/combat-power-window.js": "ffbdea0f0e18c126896c68b43b4034a02eb75f30"
+   },
    "strings": 562
   },
   "chunk-FYVAJ226.js": {
+   "path": "items/item-tip-data.js",
    "src": "1587d2fb44e014b1364578738fc0aee1347b3058",
-   "out": "b7f652fcf377ea4d7f335edab1194a8bd7f93032",
+   "out": {
+    "items/item-tip-data.js": "6bdafabda5473c258b4d90c2b324599398ca1afb"
+   },
    "strings": 449
   },
   "chunk-G4EIPCZQ.js": {
+   "path": "guild/cannon-window.js",
    "src": "bee7e7721eadc9637125d88f063aa7bd3f06a8db",
-   "out": "d0e3a46e0e515ad41e1cc3ca7151e060bc45fd41",
+   "out": {
+    "guild/cannon-window.js": "4e9f9fbdd96c728ac2a81dabf1b57a1ebfab19fb"
+   },
    "strings": 332
   },
   "chunk-G7CSBPVZ.js": {
+   "path": "arena/arena-window-frame.js",
    "src": "ca93de50892202dc3180182cd8df6c40f6dec5d3",
-   "out": "9899f488b97ca8656e7c72c5b12a0a9fdd8138dd",
+   "out": {
+    "arena/arena-window-frame.js": "7a9ffebe8e5497dd98189a0663653997474a8272"
+   },
    "strings": 103
   },
   "chunk-G7DFYPEP.js": {
+   "path": "rewards/welfare-art.js",
    "src": "6f2131b8a1d242544d84e98d4cd97b9c58b31116",
-   "out": "d7ff0a4fbf56a54e137414b18e6c1dd1ed1288c8",
+   "out": {
+    "rewards/welfare-art.js": "f65d49c44e80903ffa0168b2beed80613057c8e2"
+   },
    "strings": 39
   },
   "chunk-GGPOOTDX.js": {
+   "path": "shops/withdraw-tpoint.js",
    "src": "8b053a0b45de2d4f79bb818247c17d43893d1e78",
-   "out": "1c7856a11b52781056a9c4832da24999a644d46f",
+   "out": {
+    "shops/withdraw-tpoint.js": "aa073479b5caa534868445ba469ae58b3d6c5e4a"
+   },
    "strings": 94
   },
   "chunk-GUVND3HU.js": {
+   "path": "mounts/mount-window.js",
    "src": "d6bf132cdeb3762b288a517aeac4382cca84c02d",
-   "out": "9933165de73bcad31daf0797076123eb80a37e7c",
+   "out": {
+    "mounts/mount-window/1-gear.js": "f22d621d03382bf43debae80b11e278a66facb24",
+    "mounts/mount-window/2-build-repeat.js": "34ba22223bbb14e703072b8f8120c48c8b812ec2",
+    "mounts/mount-window/3-ride-win-view.js": "c403f5a7f696b8174fa9e8ff3a64f1d47f352bb3",
+    "mounts/mount-window.js": "5cf28fbe089c968443495e58dcd2116efac0e2fc"
+   },
    "strings": 1341
   },
   "chunk-GWQED2RM.js": {
+   "path": "social/friend-labels.js",
    "src": "5ae92d49fc400dd7136597edfcdea3d71e497c84",
-   "out": "933de420de1a92fd233b715d44b0482b9ff7838f",
+   "out": {
+    "social/friend-labels.js": "859dd0575ffb2885c1ee69c77d2bcc87a6bbbe7b"
+   },
    "strings": 105
   },
   "chunk-HDPJI22V.js": {
+   "path": "shops/mall-mobile-kit.js",
    "src": "3506864fdf878f18366975100873ac43a5611967",
-   "out": "5d275471f8801767732ccad9b22233c9983a952e",
+   "out": {
+    "shops/mall-mobile-kit.js": "037641f81f160d9f0a2c7ebddf71ac3f6b9f062f"
+   },
    "strings": 292
   },
   "chunk-HESLJQPC.js": {
+   "path": "guild/siege-tax.js",
    "src": "d6a17fae00b664454e6b687d2ec1bd9322a81ee0",
-   "out": "a14f0b25263e7e0d8a361f02d7ca030432e1b6a5",
+   "out": {
+    "guild/siege-tax.js": "ef004477b664c9c0361cd568165cae241f9edcca"
+   },
    "strings": 7
   },
   "chunk-HFCGIUM3.js": {
+   "path": "equipment/upgrade-progress.js",
    "src": "a5a5fb9cf94e537cfb8a1e88d320c5bfc044c92b",
-   "out": "0dd0f12320510135fe3cad30377b16898d9d56a0",
+   "out": {
+    "equipment/upgrade-progress.js": "0db2a92b7bed0d111850473df43c7d516235361f"
+   },
    "strings": 200
   },
   "chunk-HGOYDMSI.js": {
+   "path": "rewards/welfare-window.js",
    "src": "08f950a587b51ad4668ee678f82d8de1ac0f927e",
-   "out": "8b5208d74025602a5de51aab519abab32345f437",
+   "out": {
+    "rewards/welfare-window/1-build-entry.js": "41147869a566e0ef82849cecfdbe0b970fe4e8e9",
+    "rewards/welfare-window/2-events-view.js": "ce351ac0b9393df3ccb06807b74e21d507e39428",
+    "rewards/welfare-window/3-part.js": "38da66fb80f6d44a140a2dc487819752fa9342b0",
+    "rewards/welfare-window.js": "549f8637256fc3d72c16f97cf8c185d1de2b73e1"
+   },
    "strings": 1016
   },
   "chunk-HK34K3E6.js": {
+   "path": "core/list-row.js",
    "src": "c1bd3a98ed118834489c143fea6a993b230ce1ab",
-   "out": "38ecd11332be298e2f7580a856bf67ee0c2b7017",
+   "out": {
+    "core/list-row.js": "e98e55d6b8a1d6c7251ebe321f049613713ded91"
+   },
    "strings": 11
   },
   "chunk-HNINCK4H.js": {
+   "path": "social/friends-mobile-kit.js",
    "src": "0d121414bf17a485dc63f2f4d387bfa045155358",
-   "out": "a2ecd88ed1b4c2cde8623a1987585cd313fa3d2c",
+   "out": {
+    "social/friends-mobile-kit.js": "64f220246d1fe7a33f7b118025222b559f456c0c"
+   },
    "strings": 29
   },
   "chunk-HPGYQGJC.js": {
+   "path": "hud/mobile-hud.js",
    "src": "95ac6e163502b986c8b7bf07280a783ddf1d06fb",
-   "out": "e7031dc7d23286e250e3d57e92e3ea59f87e54b1",
+   "out": {
+    "hud/mobile-hud/1-build-chinh.js": "138590dd57850a4e0acbee63f896daa31bc16ea0",
+    "hud/mobile-hud/2-build-tin-i.js": "81217a97404e84fc9f48aef95b46d25a32590b00",
+    "hud/mobile-hud/3-build-chat.js": "dfd12810255c0e7155766319dfcd2844d5458335",
+    "hud/mobile-hud/4-build-hud.js": "22ba4492539f2273b382223abc25ff12dcf87689",
+    "hud/mobile-hud.js": "e40ae9a8e1dc4cc0be62a3e222e6a189f310771e"
+   },
    "strings": 2540
   },
   "chunk-HROAJWRT.js": {
+   "path": "core/hotkeys-and-open-events.js",
    "src": "581d5eca025a91f1ad3977b8928624b83a37c5d9",
-   "out": "4e55d024056586fdb69aee676e09dc4eba1bcf48",
+   "out": {
+    "core/hotkeys-and-open-events.js": "8f0a2d33ea04d8779ba67fe9685405704f3c0969"
+   },
    "strings": 73
   },
   "chunk-HTKXDDLM.js": {
+   "path": "social/feast-window-frame.js",
    "src": "dd608b30c2edf903a5e5e6767eabeae964240661",
-   "out": "a07a1527429a6d3a36b504593ff83f9758ae3c1f",
+   "out": {
+    "social/feast-window-frame.js": "6178b29f80a32f075e299d611861390b6f3d423e"
+   },
    "strings": 113
   },
   "chunk-HWS5PCAR.js": {
+   "path": "social/red-packets.js",
    "src": "1f768aa4b1c58b78b4a7e89ebdc51d50fc950156",
-   "out": "01dcdf5eb7831f7153fb373b98d9ece7c576d168",
+   "out": {
+    "social/red-packets.js": "6992bf4a2e11c3e33d72d7de462c8d24b20d353a"
+   },
    "strings": 335
   },
   "chunk-HX3BBBZL.js": {
+   "path": "character/auto-play-config.js",
    "src": "a198eb0e2fc3f734d8063ede90c8279d3b0e765c",
-   "out": "ec3f808b809aa801f4a36e865ee68d60324f8024",
+   "out": {
+    "character/auto-play-config.js": "2a2750a6d8e32df2b214a8f327c5ec0b484695d3"
+   },
    "strings": 72
   },
   "chunk-I3AV5POT.js": {
+   "path": "arena/ranking-equipment.js",
    "src": "eeb55e8848ef92fa459303eac167df83c66a0625",
-   "out": "9a6a4e08aa9f20cb1f2fb70d6f57715680b27c3b",
+   "out": {
+    "arena/ranking-equipment.js": "74a681988f98cbb0e2b09c9fb6138810338affcb"
+   },
    "strings": 142
   },
   "chunk-I7TJOWW2.js": {
+   "path": "activities/treasure-window-frame.js",
    "src": "86a84011a7884fd37b856865e6d16767e5b37c43",
-   "out": "781fe6b300babe2e661d884a9a92d4d2a34dceef",
+   "out": {
+    "activities/treasure-window-frame.js": "d63d3195a6be39500fc524fc2921b3d7271fb191"
+   },
    "strings": 499
   },
   "chunk-IBJSLRJ3.js": {
+   "path": "core/gm-tools.js",
    "src": "14c69e71ff762aa57268fce0fa1e407de1df85e7",
-   "out": "7b011dde6907e0534c09d6e002a92091e1610dbd",
+   "out": {
+    "core/gm-tools.js": "5f342dc69071b6699f2e0d7516facbb2756e8bb0"
+   },
    "strings": 12
   },
   "chunk-IHQ6HGSG.js": {
+   "path": "core/core-packets.js",
    "src": "672f37a66e99e6699fcee3f88dae830ba6d5e772",
-   "out": "706cdbe97f1f2b7c8d34d961cb9d251af2daae4d",
+   "out": {
+    "core/core-packets.js": "e45bb6250ce358f125e402e2f037a486eb83d06b"
+   },
    "strings": 4
   },
   "chunk-IHRIYAEX.js": {
+   "path": "war-mount/war-mount-announcements.js",
    "src": "309e61e282c5d3d7608b5e1106cf8926b49681b7",
-   "out": "9490b45b959efddb66f64f4134cd0aea025bb2e1",
+   "out": {
+    "war-mount/war-mount-announcements.js": "1655eeeca84588f235b2ce5785f7c2f9ca676542"
+   },
    "strings": 296
   },
   "chunk-IK26TID3.js": {
+   "path": "mounts/war-soul-window.js",
    "src": "2540693108480325c35efa912203fa201d23d46f",
-   "out": "d96f98794f02e3cb00b1f0725739f94724d599ee",
+   "out": {
+    "mounts/war-soul-window.js": "ebb05e6832e8a8e36e375e2c7ac02cc7fdf94797"
+   },
    "strings": 464
   },
   "chunk-J6NVVHPN.js": {
+   "path": "activities/wishing-bag.js",
    "src": "d193e0a764bd0faa1b8ee7c5fc019bdf513a983a",
-   "out": "905b1fbf6a57f6414f8c46fa35f1728d3e31af01",
+   "out": {
+    "activities/wishing-bag.js": "692230b25a2a0c47d378edf6bc01cb09303a0a16"
+   },
    "strings": 50
   },
   "chunk-JCWZ3BKM.js": {
+   "path": "rendering/walk-grid.js",
    "src": "04f92864479927a145ac3338101df720d197829c",
-   "out": "cabf6fe946c17a9c0afde2d4ec2328d01cfb8562",
+   "out": {
+    "rendering/walk-grid.js": "69e533e853611913943a18a729350937c24404c2"
+   },
    "strings": 87
   },
   "chunk-JDZN5XQZ.js": {
+   "path": "items/item-descriptions.js",
    "src": "84dc061e5302c0f4c56079b055249f422f8d9adc",
-   "out": "12c763e9571a16794a572f3c1a261f498db1bed8",
+   "out": {
+    "items/item-descriptions.js": "147c61a09742663400f65b1f06cee5f0d21375d6"
+   },
    "strings": 589
   },
   "chunk-JFBACHMP.js": {
+   "path": "ui-kit/login-buttons.js",
    "src": "bfe2ce9ebc83a2990e6034d186e0f935d139a6af",
-   "out": "75aa38458f89e5a49011fa51f82a4c6d7e1ea6a9",
+   "out": {
+    "ui-kit/login-buttons.js": "dcb56d7097bc5e19dc4189df2e3871c71aafef58"
+   },
    "strings": 122
   },
   "chunk-JPJB2LUO.js": {
+   "path": "activities/activity-packets.js",
    "src": "52231d30074dfe91f942cfaa700d1ccebe3d56fe",
-   "out": "3cde02bf1c07765beb48642322166ecb65919281",
+   "out": {
+    "activities/activity-packets.js": "a5d6275e1b92ce20839827ba5d61d069e7dad745"
+   },
    "strings": 2
   },
   "chunk-JTNDPBHK.js": {
+   "path": "equipment/amulet-readers.js",
    "src": "5c0eafab76342559cf22b6d7a9e35f8c78a49087",
-   "out": "2286c8fc998d430643a4103407d1c49830622fa3",
+   "out": {
+    "equipment/amulet-readers.js": "fd8badfe6780a1c7d1d0a968c3d5fc9d26768452"
+   },
    "strings": 19
   },
   "chunk-JZXHKH7C.js": {
+   "path": "character/other-player-window.js",
    "src": "c7ce21b7869c359f55c655e70325917261a37bbc",
-   "out": "de47bc8df687a44a3419716262830521d1e776eb",
+   "out": {
+    "character/other-player-window/1-build-team-win.js": "d5a238868e5bce4cc55ed5e518c76ac3bda220e9",
+    "character/other-player-window/2-fight-title-view.js": "d7563339c44c7b3e1a30a83697cc8107e2b157f1",
+    "character/other-player-window.js": "71fcd61a7e2d3bcfabda21aed34f6816c78363d6"
+   },
    "strings": 1332
   },
   "chunk-KBIIUWAQ.js": {
+   "path": "rewards/reward-text.js",
    "src": "f3fa335864165f427f06b27faeccdc7b9a85da93",
-   "out": "f479b0da6c86ba4dd06680924ec54a9c29740106",
+   "out": {
+    "rewards/reward-text.js": "b296825cdaadd77e4b1d9a2c211cf1ccadfe4380"
+   },
    "strings": 82
   },
   "chunk-L26IDQ3S.js": {
+   "path": "ui-kit/mobile-window.js",
    "src": "0296b65b4146a4a3584aa807b8d55fc0a266b12a",
-   "out": "6e0ef869d8d3be69520bc06891ee2507f75373a0",
+   "out": {
+    "ui-kit/mobile-window/1-build-on.js": "c08c7738355495bbbbc4fdae697a3d0077c2a20a",
+    "ui-kit/mobile-window/2-get-luck-so.js": "6a1d3a88a869e2f8788e439d4b07e49f31826f79",
+    "ui-kit/mobile-window/3-dung.js": "d9f522306fb973038ff970e340bc54876e9faaa8",
+    "ui-kit/mobile-window/4-build-luoi.js": "249326c2b4b80021d104bdd1b962b5e1b6116544",
+    "ui-kit/mobile-window/5-get-area.js": "d3a5dbcd5c829f2306cc97c8a0e653511353a443",
+    "ui-kit/mobile-window.js": "7810eb02ce0dab1f121832e3a2c0842f825d830d"
+   },
    "strings": 2081
   },
   "chunk-L56EC6FA.js": {
+   "path": "arena/arena-window.js",
    "src": "7a1cc9e80b12ce2fb33ac317c3440d6eaa7a1c4f",
-   "out": "4e725dbd0e322d3bf6ccc331a6c1971df5fa7cda",
+   "out": {
+    "arena/arena-window.js": "56eb52d4e140ba234bee46a33825d204008befb4"
+   },
    "strings": 741
   },
   "chunk-LCWLR67Y.js": {
+   "path": "shops/curio-collection.js",
    "src": "3dfb2e8c3839471e4c74354911914f373e04e919",
-   "out": "a8fadf070e8f4de70b7ceba0fdb21a1bfcc5fca0",
+   "out": {
+    "shops/curio-collection.js": "d1d8f3c2a430705fc1708db9866e811b5729dfff"
+   },
    "strings": 273
   },
   "chunk-LFML3SOD.js": {
+   "path": "character/character-window.js",
    "src": "a8fdad79d5bcc8bcf5a3f3c5646615d3072a5caf",
-   "out": "d46e12fddb16e8eeb8fa725a2e434d83768909fb",
+   "out": {
+    "character/character-window.js": "723bba5c45dd4a8a1a436d97568768b7d1999b88"
+   },
    "strings": 526
   },
   "chunk-LPP6337F.js": {
+   "path": "shops/mall-purchase.js",
    "src": "87b3af4897ccf041f60f9dbe9ced26b9c12bab10",
-   "out": "3db57e6d899ff8f1400480bdf8e094ddc59dd787",
+   "out": {
+    "shops/mall-purchase.js": "24aa85c0a9df00a6de89c4599186abc41c8d2f24"
+   },
    "strings": 122
   },
   "chunk-LTSCT4IL.js": {
+   "path": "items/item-store.js",
    "src": "fe671466941580627a068bb365a373592976c44d",
-   "out": "1dab0bec983ef669c9bf4bfe39e466bb33e1d221",
+   "out": {
+    "items/item-store.js": "aaeaeb8a62328b974d3869b79ca31da06e990d1c"
+   },
    "strings": 668
   },
   "chunk-LUCKEG7E.js": {
+   "path": "mounts/mount-list.js",
    "src": "fc460ee431f1e9d990130bae9aaa4544a30e6b29",
-   "out": "3298873f10eacc9232ec42b7a0a535e8067b3ac1",
+   "out": {
+    "mounts/mount-list/1-dan-win-view.js": "2e664be38bdecfaaae18ac03f1bb91a13ebd8d0e",
+    "mounts/mount-list/2-alert-rich-view.js": "1dc29ae4c86f2f17710651456210d2d13266ad7a",
+    "mounts/mount-list/3-aohoa-win-view.js": "5eaee08ca0ee2ebe1548838b8df96165a69bdca8",
+    "mounts/mount-list.js": "ac0ac6fb522a3c3ac40fdeb61bba346853ea54e2"
+   },
    "strings": 1524
   },
   "chunk-M2HFZX25.js": {
+   "path": "ui-kit/window-placement.js",
    "src": "8d73b40313377f233f291881a0ba5b908cbe64be",
-   "out": "cf8680ec203e76f5cef87a2586136483b6283405",
+   "out": {
+    "ui-kit/window-placement/1-build-left.js": "e85bbd5790c487dbd7a35bc58561cc674900dabc",
+    "ui-kit/window-placement/2-build-mode-pick.js": "c131c4c1f3aa11ad0b94f0ddecc7ee9ef897567c",
+    "ui-kit/window-placement.js": "4206c9dcfb9e65731975dd2443b84ae3d7793c63"
+   },
    "strings": 937
   },
   "chunk-MBGQJ7I7.js": {
+   "path": "ui-kit/art-loader.js",
    "src": "5b3825452f4dfa14f24e3b7736ea26dba0086b64",
-   "out": "4f48d384ae93157bb8075f8103da6714deb6f5a3",
+   "out": {
+    "ui-kit/art-loader/1-win.js": "239b53be01f470c653fc7811a188b4947de6680b",
+    "ui-kit/art-loader/2-remove-attribute.js": "48f595f1080cdc3acfc080ff977f732cf6514f8f",
+    "ui-kit/art-loader/3-build-no-cors.js": "93a9e379b649d644ff4f33e8bd1864b33b280fb3",
+    "ui-kit/art-loader/4-build-scroll.js": "48c2225e1f4ddc04dd1ed35ad2a298c02fd6f98b",
+    "ui-kit/art-loader/5-build-right.js": "d65e8b901170af582ee7d933528547a554710b02",
+    "ui-kit/art-loader/6-part.js": "c09ad61169d83c08be593312e46e359f279cdb95",
+    "ui-kit/art-loader.js": "53372c77a14075d01623b0ed441d27972674121b"
+   },
    "strings": 2036
   },
   "chunk-MBUIGIQN.js": {
+   "path": "character/achievements-mobile-kit.js",
    "src": "92d7882c35e56322f7ece4d070503756ade6f2c3",
-   "out": "4636a31cbda0ca04c0996c856d1e02b58e6532f3",
+   "out": {
+    "character/achievements-mobile-kit.js": "b524a9b39ebc70728a8561e137d0545ba31f49e4"
+   },
    "strings": 106
   },
   "chunk-MIFB5LOX.js": {
+   "path": "guild/guild-info-page.js",
    "src": "ec0fe51ed80b8bf19c45af0009a0e71c5a843d86",
-   "out": "ccd9158c048d21b05a8370edda683a5bd44d90a0",
+   "out": {
+    "guild/guild-info-page.js": "eb8bc9d62a2db9aace4eaa63bedf61f9bab12a0b"
+   },
    "strings": 536
   },
   "chunk-MJOOGOQ6.js": {
+   "path": "rendering/avatar-parts.js",
    "src": "aede1543bce1927372640fcd4323e12cead7a4c1",
-   "out": "192d134a31d21bbaee4280180c134477140c55a6",
+   "out": {
+    "rendering/avatar-parts.js": "2154c6f1e2985e826f1529342bdec220cd6e15d8"
+   },
    "strings": 47
   },
   "chunk-MN4IK5S6.js": {
+   "path": "activities/todo-panel.js",
    "src": "a4e0572e7ea1e37a813cc4ac5df0624c9a02f70e",
-   "out": "3fb3971ee81b5108f5074062f571ec1ccc26af56",
+   "out": {
+    "activities/todo-panel/1-activity-view.js": "f29436053fdd3d87eaece182daacb897ec035b8c",
+    "activities/todo-panel/2-sign-view.js": "afae7b6b8c0664ef44238aea969675caa8aa2480",
+    "activities/todo-panel.js": "8d6d9c0cbd45e59e8f4cb526e27ea8c8bbcf60d4"
+   },
    "strings": 1329
   },
   "chunk-MVYY4DDK.js": {
+   "path": "character/auto-play-labels.js",
    "src": "a0eee117b8334254911c686954de4bdf803c7af9",
-   "out": "86b14301c8b71532770c73ff0ce1b5dbfec3afd6",
+   "out": {
+    "character/auto-play-labels.js": "8bb019b2c5ba5bc21754b068810f504707db8cda"
+   },
    "strings": 64
   },
   "chunk-NDEAGGZK.js": {
+   "path": "social/wedding-kit.js",
    "src": "5b310c830ec63aa8095c09f4cb69a934c98e625a",
-   "out": "af28857d9b0972b9238174c9e206c6b3dd9e1e67",
+   "out": {
+    "social/wedding-kit.js": "ef97ad66df47d8d6b49b45f575afb327f625ee11"
+   },
    "strings": 173
   },
   "chunk-NIOVY62M.js": {
+   "path": "quests/escort-window.js",
    "src": "65539809fe3af2122f72d452f3b5efb4d70b6542",
-   "out": "bb392a609a166d03ce5daa4fd1e0f71c7a1342a7",
+   "out": {
+    "quests/escort-window/1-build-window.js": "2ed8fe808ec11b28bdbfe0bfa0f02afeab10e16a",
+    "quests/escort-window/2-build-invite.js": "82cfbfc53bbd6dc9a4b75f96560a037ca96f6c81",
+    "quests/escort-window.js": "6caaaf5867cf784bd9bf5f5b372edb199f441fbc"
+   },
    "strings": 645
   },
   "chunk-NN7TV2QZ.js": {
+   "path": "core/browser-support.js",
    "src": "9aef95127833ae38939c4ffe5426e1a98986772b",
-   "out": "b1cee03d2ee9ccc0bd474ba9e3607fe77d431d6b",
+   "out": {
+    "core/browser-support.js": "36b8b86345056d4223e702af08e7b554a1e95c8c"
+   },
    "strings": 114
   },
   "chunk-NP2TEURA.js": {
+   "path": "core/api-client.js",
    "src": "87483d698df71216c528dea084709c21aed5e4e2",
-   "out": "4ee95a2bbd21a6d06c39c847746733aaf08d4769",
+   "out": {
+    "core/api-client.js": "36ca9224071673d1ddd45846459adf4f4fdded05"
+   },
    "strings": 153
   },
   "chunk-NR7G7JTR.js": {
+   "path": "ui-kit/item-icon-url.js",
    "src": "263319ea7e927a57c51e2bfb5c23308878fc1890",
-   "out": "a27a9a4078f23f422febfb8780fce21113161b70",
+   "out": {
+    "ui-kit/item-icon-url.js": "1d6fcb51e3407238539bf5e6d1ae96de20ab92e4"
+   },
    "strings": 4
   },
   "chunk-NS4DOI7Q.js": {
+   "path": "social/friend-state.js",
    "src": "5cf03aa9f5be5f6ca4d80bda58b2e12f54d4bb68",
-   "out": "211ade11c615ed38988f7b2bb97cecb2ab1efd72",
+   "out": {
+    "social/friend-state.js": "491c125051497f63b3d34c2cadedf59f44d61904"
+   },
    "strings": 0
   },
   "chunk-NZQHGTL2.js": {
+   "path": "martial-arts/realm-window.js",
    "src": "0671288ec92c9c7cd3f18d20fd41b5c819fdfae7",
-   "out": "58385d6fe96eca287ea97f02205fe89171080818",
+   "out": {
+    "martial-arts/realm-window.js": "017eb7f4854685edfc317dd92c71c6bc9474700b"
+   },
    "strings": 589
   },
   "chunk-OMLPMDBO.js": {
+   "path": "social/wedding-feast-mobile-kit.js",
    "src": "c8460503410c5dc98c0618e1d0cbd763719bda11",
-   "out": "6309fef6bb21dd0282dd2abb94fa5983bb002a4a",
+   "out": {
+    "social/wedding-feast-mobile-kit.js": "ac8958f5469d28b044b368fa77307ca8ee6ea36d"
+   },
    "strings": 157
   },
   "chunk-OQS73VSI.js": {
+   "path": "equipment/equipment-popup-mobile-kit.js",
    "src": "682bd2709ec57a1e0d0280df2f0312223f2a938b",
-   "out": "153be50d448c1b62932bf41d3bb5973b9e12f620",
+   "out": {
+    "equipment/equipment-popup-mobile-kit.js": "6dd7e04db9cec4cd2f28c5147a7348e39d2874b7"
+   },
    "strings": 42
   },
   "chunk-ORW3IGBX.js": {
+   "path": "rendering/webgl-renderer.js",
    "src": "9816e0a9c146d6cc645c0f6a0f57459805c71458",
-   "out": "f953b9ba0435882431c0842db239d27eb75bea81",
+   "out": {
+    "rendering/webgl-renderer.js": "e4f5491bb8fcad3b792f74d5694b53fcf01c1213"
+   },
    "strings": 464
   },
   "chunk-OYULOURX.js": {
+   "path": "martial-arts/meridian-mobile-kit.js",
    "src": "4bf27e0a4559618d92d48e1b7b6407ccba01537c",
-   "out": "9522964cd8372e4e09e3df8896016de86b70c1ef",
+   "out": {
+    "martial-arts/meridian-mobile-kit/1-build-win.js": "588f618a9c4ddcd2108586e6a49dfa8fd35666a0",
+    "martial-arts/meridian-mobile-kit/2-build-kh.js": "9f186e3e6455da65537162fa5a63c751896ad562",
+    "martial-arts/meridian-mobile-kit.js": "cf00c372207f6db8788c41abd4a80a9b4f31cf0d"
+   },
    "strings": 672
   },
   "chunk-OZKQYQFC.js": {
+   "path": "character/achievements.js",
    "src": "87988219e04b922f4fd82525381227d6dff6f7a3",
-   "out": "3c728f0b0725ce8a23eccdc48d762112f1daec35",
+   "out": {
+    "character/achievements/1-vlcm-achieve-catalog-v.js": "574fb5baa57ed41ad3363092a7a7eb706984cd3e",
+    "character/achievements/2-achieve-view.js": "5a46444718ebedd4360a5eda750170707a96dcfb",
+    "character/achievements/3-search-view.js": "2e42cb22d5ee5217e871217e7731ff17f6eeb573",
+    "character/achievements/4-emit-achieve-data.js": "17e52c8c0c234a6a0a885fefb171f32dacf77ddf",
+    "character/achievements.js": "dea5b9b63e78d518d48efab0550a659ee20fb861"
+   },
    "strings": 2046
   },
   "chunk-P3CRZCGB.js": {
+   "path": "character/achievement-art.js",
    "src": "a0f9ce46094550be27e593763e169f91890ba93c",
-   "out": "f5f55f6763adb4adefbad027a0124d911f3818af",
+   "out": {
+    "character/achievement-art.js": "8c3da2eb4a0ffec6a6b8c412e30855937ea4c9e0"
+   },
    "strings": 63
   },
   "chunk-PDHAXXNK.js": {
+   "path": "shops/top-up-places.js",
    "src": "37c7273b405fd0dabf4e40e22335fac9c277caf2",
-   "out": "90f6284e62fae269f46dfe827068255ef329d877",
+   "out": {
+    "shops/top-up-places.js": "5606f85a214622255570a9ae5378f69dca0efa07"
+   },
    "strings": 19
   },
   "chunk-PEL3CA2I.js": {
+   "path": "arena/ranking-window.js",
    "src": "5069764be6ecea0f56407b75c337b2a73960c258",
-   "out": "7d9455aef85f9fa90f25ca3e6643e099f7e04925",
+   "out": {
+    "arena/ranking-window/1-ranking-window.js": "190aece4706974e7859d1fb92bc8dd889b404a62",
+    "arena/ranking-window/2-window-view.js": "4870f468e408c99b6db986232039e7eeffdb2e9e",
+    "arena/ranking-window.js": "00251e4e5ed26b73acb518d96cdb61859544b29e"
+   },
    "strings": 1562
   },
   "chunk-PLARAXIY.js": {
+   "path": "chat/emotes.js",
    "src": "5c202b46381822af852b81d6ab1be8f98a3d5e9e",
-   "out": "41e0102b44089a22e824bdb22232066b79b135d2",
+   "out": {
+    "chat/emotes.js": "c82b06bb97b1b71f54bb953969820e69908cb843"
+   },
    "strings": 142
   },
   "chunk-PMZAV2I7.js": {
+   "path": "rendering/swf-sound-reader.js",
    "src": "729b602d2b815a6cbe72ab8e434bb50bed7d859e",
-   "out": "14c737a3882e513db729e8ad8922de0896bae081",
+   "out": {
+    "rendering/swf-sound-reader.js": "095fbd133d09f3c7b9d0b132acde9b223569be30"
+   },
    "strings": 119
   },
   "chunk-PPRKYOM2.js": {
+   "path": "ui-kit/money-icon.js",
    "src": "f44f9ecaf431967164d19b0ee6093a4466b3381b",
-   "out": "87495b8aa91e8123bf4bbfa5d1a71592285688ff",
+   "out": {
+    "ui-kit/money-icon.js": "d2f276a5809e9f78a48d676ea9ce9bc7e28dfe02"
+   },
    "strings": 73
   },
   "chunk-PTNL3QRW.js": {
+   "path": "ui-kit/progress-bar.js",
    "src": "7707bcc1daa467826aac13bd01e798e29822f8cd",
-   "out": "43465b093696a0098122166c534e946b377ffe90",
+   "out": {
+    "ui-kit/progress-bar.js": "b500ed3d617ca0c911927938ffdf216408445c75"
+   },
    "strings": 412
   },
   "chunk-PYORAQIA.js": {
+   "path": "ui-kit/tooltip-placement.js",
    "src": "3344c7f079ea2db90e9b36f1fa754320d314bcc7",
-   "out": "7d0d8cce71c4b53eeeb2fdbf7be9abb1b6c691e4",
+   "out": {
+    "ui-kit/tooltip-placement.js": "3d45565968ca4c0169a82adaf95853972b851302"
+   },
    "strings": 10
   },
   "chunk-PZ4QCT6Y.js": {
+   "path": "ui-kit/title-tooltip.js",
    "src": "a266db43d0f74d37992f6ca409c9c2019d8890a1",
-   "out": "9a12de94ede28427c182b5586c0b8c233de49c77",
+   "out": {
+    "ui-kit/title-tooltip.js": "0c6390b0155ad55ade6ca5abd0f977367c2ae0a6"
+   },
    "strings": 117
   },
   "chunk-QG56HPWB.js": {
+   "path": "equipment/equipment-attributes.js",
    "src": "bd3ae18afa18b2dbea6fb13ffeb1ff54a2b5ac51",
-   "out": "d0e5531dd814719db1ee50e3133e46a0cdec7a2f",
+   "out": {
+    "equipment/equipment-attributes.js": "9655022360249d3cac1ece097aee316a75f457da"
+   },
    "strings": 168
   },
   "chunk-QKHER6VI.js": {
+   "path": "guild/guild-flag.js",
    "src": "ab273d3932f13fb5a818d1d1357a4678d4af464e",
-   "out": "2984b2a971e1b511f3fd321d8d84b725828bab5a",
+   "out": {
+    "guild/guild-flag.js": "9e0f12e47385c43cb267b23299b3a99562ba74b0"
+   },
    "strings": 411
   },
   "chunk-QKOR3L2W.js": {
+   "path": "social/mentor-shop.js",
    "src": "a9ae3590cb4435bc797645bfdec477a22ade52c7",
-   "out": "138578ee97622f8b674e9009a01d467e2abe330c",
+   "out": {
+    "social/mentor-shop.js": "2f452877282fd0dd9148737b60b5a89304839d47"
+   },
    "strings": 291
   },
   "chunk-QNC2KIPX.js": {
+   "path": "ui-kit/alert-dialog.js",
    "src": "d0d83b8db879e1ed505ca2be2927a8d4e3dba4f4",
-   "out": "3c04e3eb8f93ddc8644726b3f72761e07834014a",
+   "out": {
+    "ui-kit/alert-dialog.js": "a93622defb7bfca26cfcdcfd65248217fb2d644e"
+   },
    "strings": 163
   },
   "chunk-QNHFWYD3.js": {
+   "path": "ui-kit/shared-labels.js",
    "src": "b3a4d9666723b929e10d68b242fb7da75d53e8a7",
-   "out": "38753066cb48d6c8e94fbef542efb012f8c28174",
+   "out": {
+    "ui-kit/shared-labels.js": "1b75c9517d49b9e4e301971f668c960502b0225b"
+   },
    "strings": 111
   },
   "chunk-QOWQA7Q5.js": {
+   "path": "shops/mall-labels.js",
    "src": "77daed096897ff3ce4ae38a935ea7b507e07ebeb",
-   "out": "d99197fb4f9e98df2a2de7cfd3ea4e128c84113e",
+   "out": {
+    "shops/mall-labels.js": "183297c181866f41dc5ae90810e44ddec08ada52"
+   },
    "strings": 59
   },
   "chunk-QZCL2KT6.js": {
+   "path": "core/session-guard.js",
    "src": "43d5e6917988ece1d0dfd167b74266c3b6c9cb3f",
-   "out": "e5fc6982ea82cbfe5a4600ab0a7bec976f8ae8f8",
+   "out": {
+    "core/session-guard.js": "11f933e47518b3b3cfdd49091d74be693188daf3"
+   },
    "strings": 317
   },
   "chunk-QZICKGDA.js": {
+   "path": "chat/chat-box.js",
    "src": "8ea65dccf60865f7a110f23c2be7bb42dd54a97d",
-   "out": "0e3f47c201f2186f86f04b6cbfff6192c7cb6a98",
+   "out": {
+    "chat/chat-box/1-emit-net-state.js": "7f536372492d8cd50acc7af5439c7c969bf11161",
+    "chat/chat-box/2-build-chat.js": "4840065d35132170e46d867c3e47acb0bc30d8f5",
+    "chat/chat-box.js": "9f0cc763266926e2660eb76146f9a5228525810d"
+   },
    "strings": 781
   },
   "chunk-R25KS5LL.js": {
+   "path": "equipment/gem-mobile-kit.js",
    "src": "275ed600f186ab776bda38ed7a69961d7ea7c5c5",
-   "out": "a2dd5d13236895fb0c5465eaa1cd5f999a3aff5f",
+   "out": {
+    "equipment/gem-mobile-kit.js": "228f1690784ade634ef3f1bbc061f2ce4353945d"
+   },
    "strings": 154
   },
   "chunk-R36NKMCD.js": {
+   "path": "martial-arts/meridian-packets.js",
    "src": "892baccd3fda2abd36edb12d458edd4fcd54b7f6",
-   "out": "95c4fc4280710ae81bee7dd3737587a4fe0edbac",
+   "out": {
+    "martial-arts/meridian-packets.js": "2d42b66e1e2cfd15ba9440ed61564517edd49061"
+   },
    "strings": 193
   },
   "chunk-R3SUXC4Y.js": {
+   "path": "ui-kit/window-bands.js",
    "src": "b20a5fdf83513b0d3d75d7d5d98d28659b8b279f",
-   "out": "0a2cc43f0a5c90f6a842406e8b50f6556a4ad2a5",
+   "out": {
+    "ui-kit/window-bands.js": "739e303f1bd2b78cc8eda978b810bb753a0665f4"
+   },
    "strings": 57
   },
   "chunk-R5MHLD4X.js": {
+   "path": "ui-kit/touch-mode.js",
    "src": "33f2fd99f714797454f061387799e1b34f2b9452",
-   "out": "83c952313d5dd490a2372280c0a57efe20a3de2e",
+   "out": {
+    "ui-kit/touch-mode.js": "b79fbf294fb43fb6eb750ec5c3133997657d218e"
+   },
    "strings": 4
   },
   "chunk-R7R6YKHH.js": {
+   "path": "activities/activity-readers.js",
    "src": "834c9d5db3839e4f035a9d0071f7490d8e922182",
-   "out": "b2cd70c7b1dcf6d642997f3a7b40a7dd23b80cd2",
+   "out": {
+    "activities/activity-readers.js": "3a5f594301344b0f5bf00fe6c11d8ffa50b88df7"
+   },
    "strings": 63
   },
   "chunk-RDTCHREO.js": {
+   "path": "hud/skill-pad.js",
    "src": "9a8bdcaf2b3f565effb2b8b1ac117002a919979d",
-   "out": "9e0bd1befb86b26cb2b1b9965a7ead67a64530cc",
+   "out": {
+    "hud/skill-pad/1-vlcm-pad-v.js": "68634951e9a88c7c960ac7343c325ae323cd1495",
+    "hud/skill-pad/2-emit-notice.js": "e764e0e0e936181cf861ba24a70fc4fb7b3e95ad",
+    "hud/skill-pad/3-part.js": "2c2debc3905f766003331c1e0506a9cbcc2e4a6b",
+    "hud/skill-pad.js": "b5aab54d40cb4f563d805cc7cf8eb98e134b9aa9"
+   },
    "strings": 679
   },
   "chunk-RHQ63NIH.js": {
+   "path": "login/character-select.js",
    "src": "aef5d2a1ec7124df68fc7057241d0e07fa680717",
-   "out": "d9fc69599f3479dd40ede3ee479d65cf305b8001",
+   "out": {
+    "login/character-select/1-panel-view.js": "88956636edcd83c08f700aae579beca9e819a046",
+    "login/character-select/2-recover-view.js": "f059cc5668adff13c3d2db8bc5f7ddcf7a89ee5f",
+    "login/character-select.js": "0b86b7467f1c75e55a0fb95692d02c63101d4736"
+   },
    "strings": 908
   },
   "chunk-RISS3N4M.js": {
+   "path": "character/other-attributes.js",
    "src": "2da5f4d7a77faebd7c3122c2ebeb3d0ae872f660",
-   "out": "30c40656919769b0869963bd0d8907ed4a99cdb4",
+   "out": {
+    "character/other-attributes.js": "e52fb59b3fe270ec43816d199956ce343ec9b002"
+   },
    "strings": 288
   },
   "chunk-RJU2TUBK.js": {
+   "path": "character/character-panel-mobile-kit.js",
    "src": "596ce3c794b16f93bb9bc6547a380dc494eb385a",
-   "out": "017a50d95cf1b8f612db71de0992198738de81b6",
+   "out": {
+    "character/character-panel-mobile-kit.js": "9abfba717a99084f388b9ccbaed5370d666a28eb"
+   },
    "strings": 397
   },
   "chunk-RMEIXAO2.js": {
+   "path": "rendering/avatar-figure.js",
    "src": "b0b6048dbd3330a784410b75f5af82157e3a34e6",
-   "out": "0766b779052f2db15ee1d084b951260260f9b230",
+   "out": {
+    "rendering/avatar-figure.js": "3660ed26e180e687c96f20609c96904cb025193d"
+   },
    "strings": 103
   },
   "chunk-RT7KKQA7.js": {
+   "path": "hud/hud-frame.js",
    "src": "47620dd77f01f83de88a55d88b17d916a789fe83",
-   "out": "16569db7073d949f9ce4111a801f99585410ed72",
+   "out": {
+    "hud/hud-frame/1-build-tip.js": "da9b7d880b7e788104a53a2a71a0c03319ea9ed5",
+    "hud/hud-frame/2-get-text-content.js": "97081e49ee2b11f94ff3035623fa950400aac7c9",
+    "hud/hud-frame.js": "3f0f90fd1672bc05cddb0c2748c852b60baa895f"
+   },
    "strings": 633
   },
   "chunk-RULH24N7.js": {
+   "path": "game/network-and-world.js",
    "src": "8d41b4747f97069cd3702ed2781d50a7db3dfc76",
-   "out": "1dd1879974798964d7263060183831955c0a8cbb",
+   "out": {
+    "game/network-and-world/1-out.js": "ed24171aec0c4c5dd0d697cb20813d129872bd4f",
+    "game/network-and-world/2-network-and-world.js": "92c913d98f5809b5eb9bbe00205ada326304ec65",
+    "game/network-and-world/3-emit-notice.js": "7289d6e4c2549faf3c62e359163a46c890813730",
+    "game/network-and-world/4-build-btn.js": "2d4f35c54918e5fd7ab202b0ad9cf4571071c9c2",
+    "game/network-and-world/5-emit-notice.js": "7dcf0436060dd330a94441e96ab01a542aa9246e",
+    "game/network-and-world/6-build-label.js": "fa66201b8b766d7a83dc5fbae05e210b9778dac5",
+    "game/network-and-world/7-build-box.js": "f85c14089e7e820e69a762bb1802aba3ebe2b3aa",
+    "game/network-and-world.js": "9b55088963c771d78bd3cba3721852bdb70ec1bf"
+   },
    "strings": 5169
   },
   "chunk-SJH4PNTV.js": {
+   "path": "character/formula-details.js",
    "src": "7f8a8da28418be5c37e1ec85cf7c4517b72cb561",
-   "out": "456c137b1ef2e020106f0f8336f6f359a950cd3f",
+   "out": {
+    "character/formula-details.js": "ac0b145111ce44c615999f25df2038367e4e0375"
+   },
    "strings": 176
   },
   "chunk-SLW7BGUE.js": {
+   "path": "core/keep-screen-awake.js",
    "src": "6a83e5cbb9fd8b6b05aa68973fbd76d78d2b843b",
-   "out": "b507bc6c846dcb88ba002b0350b61304d4829c84",
+   "out": {
+    "core/keep-screen-awake.js": "1067265481e73332a5b880c900c9abdba9ffe655"
+   },
    "strings": 157
   },
   "chunk-SSHGDYFI.js": {
+   "path": "ui-kit/stat-bar.js",
    "src": "4af99f0d70d539914281e02fc6f0bf7a7e84fa54",
-   "out": "386f8fdaa1bd37276c50520e8973ff7fcb79e54b",
+   "out": {
+    "ui-kit/stat-bar.js": "bb1286a9650d38be40d6f015adfa8510754cf735"
+   },
    "strings": 74
   },
   "chunk-TGBCKXVX.js": {
+   "path": "quests/quest-window-mobile-kit.js",
    "src": "c6f7b40d31435fefd7233d66ef3c8defc96f950d",
-   "out": "1612e2b698b50fb154055cdbbf829e6826a962f7",
+   "out": {
+    "quests/quest-window-mobile-kit.js": "4ad2629f991dccd454f62a18b709a939e6d5af16"
+   },
    "strings": 63
   },
   "chunk-TKLMSBFT.js": {
+   "path": "character/other-player-pages.js",
    "src": "7f77e077e4c62c382fd8b559aa05e022e9526d18",
-   "out": "bcc05abe4175f4096868a8956351d3c43736a8eb",
+   "out": {
+    "character/other-player-pages.js": "aa1178a15f025afa5bfd1de505f3ecfdfb74c2c9"
+   },
    "strings": 9
   },
   "chunk-TLZ6FIUP.js": {
+   "path": "social/friend-panels.js",
    "src": "f09f7cc4e700aefef1ce3d3fa2b142d6a1f40c35",
-   "out": "2f08cc2afc3e8c7ece9b64bab434aa1164826c94",
+   "out": {
+    "social/friend-panels.js": "2f08cc2afc3e8c7ece9b64bab434aa1164826c94"
+   },
    "strings": 0
   },
   "chunk-TP7LR553.js": {
+   "path": "items/worn-equipment.js",
    "src": "042e63aea8391ba29ba430e9505af6ebba0cb84d",
-   "out": "5127a46e08c4d1d7b324ae235af1cdf0802133c6",
+   "out": {
+    "items/worn-equipment.js": "7753ac95097b66e91a0f832f76dd45b902a4778d"
+   },
    "strings": 184
   },
   "chunk-TQ7FALG4.js": {
+   "path": "items/item-menu.js",
    "src": "b08222bfe52660ffb0671b75a5d274a2ec20ebfe",
-   "out": "24892b02455b4bdc6f817259ea1fabcb30adb255",
+   "out": {
+    "items/item-menu.js": "41e931429b6170935ff3488085fc4c5b40abefbd"
+   },
    "strings": 538
   },
   "chunk-TQLU2S5M.js": {
+   "path": "social/mentor-window-frame.js",
    "src": "5462ac41b65f3a3534765b664b7ba71fff6b189a",
-   "out": "155df25c1a230e9b67e629f42e008d5cc3d3ccc9",
+   "out": {
+    "social/mentor-window-frame.js": "710f6ee7e9e20b0164adf9620ddfa2791f4a1cc7"
+   },
    "strings": 119
   },
   "chunk-TSEFZ7XH.js": {
+   "path": "character/player-menu.js",
    "src": "dc406fd08738ed1948017c1ea7ac8e34ac7700a3",
-   "out": "969663af847e6770d1149b716a70fecdd970262b",
+   "out": {
+    "character/player-menu/1-tabs.js": "e96c6e75850ae39f6db5403a5a2d162ba9bc901e",
+    "character/player-menu/2-window-view.js": "841bf792720650a9dc97d2703933a66ceed81b8d",
+    "character/player-menu/3-part.js": "458aac79da2c77b3d690936e178eeb70596562c4",
+    "character/player-menu.js": "a1ebad948dc9dd26b4d4d6b7f18bcd5bd188d6b4"
+   },
    "strings": 1268
   },
   "chunk-TT4VHDC7.js": {
+   "path": "martial-arts/kungfu-window.js",
    "src": "b69aed46cef9fa226eb7b8fecea0d66ad8cd6b37",
-   "out": "f9e22e3383ffd2ad568c645a0116aa0ec17639df",
+   "out": {
+    "martial-arts/kungfu-window/1-learn.js": "1c6d343dcf30ba38137fecebf7ece2bd2ab11037",
+    "martial-arts/kungfu-window/2-page-view.js": "8f2fee67fb169bb7e17e2ff3226f46f1a13bd0af",
+    "martial-arts/kungfu-window.js": "a15826437d9275b8387d2624b02d1d852cf60e91"
+   },
    "strings": 1064
   },
   "chunk-TTMNW7ZS.js": {
+   "path": "social/team-art.js",
    "src": "449913dda9eb44a81924d639e7545f25348786e7",
-   "out": "d8f871e05a96e707bc069201d7f6185e049196f3",
+   "out": {
+    "social/team-art.js": "fe69d4a38c9cf1e5e696462da45c646317c48607"
+   },
    "strings": 44
   },
   "chunk-TXRBR47T.js": {
+   "path": "guild/guild-window.js",
    "src": "0c11b392fa36e11f6788bf84d2ff1af45db64710",
-   "out": "4a8d947e7c4f773741e6944d94f4d6a848803ee6",
+   "out": {
+    "guild/guild-window/1-part.js": "4c1675013387eb62e532c29c57e7176d763dde90",
+    "guild/guild-window/2-build-tips-m.js": "775fa6a341c4b787094662e149b8728552478512",
+    "guild/guild-window/3-menu-view.js": "b3f4ab569785dc4b0877576e3cb3ef4fada4a546",
+    "guild/guild-window.js": "54387a820da8e44cf2f6d57b8ae5a99234c6dafd"
+   },
    "strings": 955
   },
   "chunk-UJGHBMCD.js": {
+   "path": "social/friend-search.js",
    "src": "ccee29e25e640c20df0e4d3797096c95c35e7ffc",
-   "out": "b85b2f345862c27b863be34edc25220d99c3c293",
+   "out": {
+    "social/friend-search.js": "7f9f570890158c7b0a8dfd51bc869cd876a629b0"
+   },
    "strings": 312
   },
   "chunk-UKOFG5EB.js": {
+   "path": "login/loading-screen.js",
    "src": "1ddabcba6ad4f266cc5374dee2199b7e981b74ad",
-   "out": "b6a6163a39c90da78a0515f9960bb1228a494c30",
+   "out": {
+    "login/loading-screen.js": "bc0bf9483a4a7956cd5765bae03b472e5a3d2697"
+   },
    "strings": 210
   },
   "chunk-V5HPWMRW.js": {
+   "path": "martial-arts/kungfu-pill.js",
    "src": "2c34a5bec6ab8005738d6b2870934aaea34104e9",
-   "out": "c307d7bca06e2e00ec80f6298cc3ab3b0dd7efbc",
+   "out": {
+    "martial-arts/kungfu-pill.js": "86222eee8c7559df7a7142c0ab76583cbb588b10"
+   },
    "strings": 110
   },
   "chunk-VBLOGMJZ.js": {
+   "path": "martial-arts/seclusion-window.js",
    "src": "cabb1bb44bb24f18294c9ab276adcd48cbf080ec",
-   "out": "90f1fb10fc703d2480228587efcb9fe1f35862bc",
+   "out": {
+    "martial-arts/seclusion-window.js": "5648d4aaa943c7b365e730385f9918a6e367c83e"
+   },
    "strings": 296
   },
   "chunk-VJF2N6J2.js": {
+   "path": "equipment/amulet-window.js",
    "src": "b9a52d3852474db33ff8d6869d481599a2e37200",
-   "out": "cd4ba30f38c6f1d59568436c1196059570a6ed5c",
+   "out": {
+    "equipment/amulet-window.js": "92ea858e7063399ac0244abae25aae37dfde05b2"
+   },
    "strings": 347
   },
   "chunk-VN7XARSE.js": {
+   "path": "shops/mall-store.js",
    "src": "8f611d6dd9bfcdf7a742319ba061cfb8fdf680b3",
-   "out": "507ca714bc22b929e6ea97cfe6b6e7389f5c49ec",
+   "out": {
+    "shops/mall-store.js": "90a17ffe074e3c8ee344160e03e3082833b26b57"
+   },
    "strings": 150
   },
   "chunk-VQU7IAVJ.js": {
+   "path": "rendering/texture-atlas.js",
    "src": "42f39df679bf5060bf9a4f3971737e6da1f5cf4d",
-   "out": "95df59f746320898937e876e80485a9a4cb1b8ac",
+   "out": {
+    "rendering/texture-atlas/1-texture-atlas.js": "aa4e280b26caba98837d189b81e700b3c8157d92",
+    "rendering/texture-atlas/2-glide.js": "e861a7af76c4db3395536df0acca8a2af34b8a28",
+    "rendering/texture-atlas/3-texture-atlas.js": "c4c503b72b8e92892e4c444ea3582f147a635da2",
+    "rendering/texture-atlas.js": "a0ef3aae51d3215f86f22d7ad3e1082e52ab9c34"
+   },
    "strings": 1516
   },
   "chunk-VX66INII.js": {
+   "path": "login/launcher-download.js",
    "src": "12d76fec3a76fd28165cf9dda42bd52cf307ef24",
-   "out": "72ae30af6ea7c8fe515afa46a66dd0dd2ebff645",
+   "out": {
+    "login/launcher-download.js": "0f837b425445fa5f5d0f64085337be1208106cc1"
+   },
    "strings": 205
   },
   "chunk-W6CMKKEK.js": {
+   "path": "character/character-details-mobile-kit.js",
    "src": "d3cc01f432e1eb68d077a385c2a6079240d85645",
-   "out": "de975de149377f5bafd5acb4ebe19e0b22f433e1",
+   "out": {
+    "character/character-details-mobile-kit.js": "a3b1711a284f382208ed1cb6290d406f725c9a9c"
+   },
    "strings": 355
   },
   "chunk-WKYB46DC.js": {
+   "path": "ui-kit/cross-server-mask.js",
    "src": "a74f4c6b420e57cf03e22edfd3b1a0628ff72421",
-   "out": "1806e52a74a3973ee95a73206b94a61a9e7ca254",
+   "out": {
+    "ui-kit/cross-server-mask.js": "b146bd55b7177178f296d9b4e232a5ad4df90943"
+   },
    "strings": 16
   },
   "chunk-WMJD3VX7.js": {
+   "path": "social/team-window-frame.js",
    "src": "7521651efbd9d852fb547f2beb2307edb444da7b",
-   "out": "d9d9c043bfbc04ed11627a57dfc8b09d2729c138",
+   "out": {
+    "social/team-window-frame.js": "6705f40749f4eb27f599402955117cc7b9ee4393"
+   },
    "strings": 63
   },
   "chunk-WOT6VMZA.js": {
+   "path": "core/export-namespace.js",
    "src": "1d88bd76d4bed7dffc145a35485c968b151f4f3e",
-   "out": "9cca22af169e6d8eb26761f5f7f8cf5a123a56e0",
+   "out": {
+    "core/export-namespace.js": "f2877f7622caadbed9ca8bfcf4e4545cad9279c7"
+   },
    "strings": 1
   },
   "chunk-WPLZL73I.js": {
+   "path": "equipment/divine-weapon.js",
    "src": "c722a5299abc9afb789973fe4d0eda821c251b0f",
-   "out": "4d66f21b56bfd4ad20d5bc5e9d00b85425a50607",
+   "out": {
+    "equipment/divine-weapon.js": "f037e00ebf9a4adcf6bb71e44d914b1a3500d48b"
+   },
    "strings": 268
   },
   "chunk-X7RXBXQZ.js": {
+   "path": "equipment/weapon-systems.js",
    "src": "5096deb7890b944119f0e0435ec7add1f0bbc9b0",
-   "out": "0ae1186771da7e077e2495e804e12b2ea3a3c379",
+   "out": {
+    "equipment/weapon-systems/1-data.js": "a6d6cb90535c51b6b1bb24f5ca3d6e861a5e69a4",
+    "equipment/weapon-systems/2-page-view.js": "5ca4168823b39c07e5d44e896fb76f27edb6b830",
+    "equipment/weapon-systems/3-page-view.js": "9b204f32c74977b9e2aad70c7b5f9c7252bb6e56",
+    "equipment/weapon-systems/4-host-view.js": "0dec0fdf64350ac0f2fddc63b5767b176ab09587",
+    "equipment/weapon-systems.js": "857bd7d8aa5cd144ddd13a2564d2352d99586a34"
+   },
    "strings": 2790
   },
   "chunk-XBLYFBR6.js": {
+   "path": "shops/flash-shop.js",
    "src": "5e9340731547e993850e4d2659945eeaeaf3cdd7",
-   "out": "e50dfee4450af1b52aedc8e212fd846abf813afa",
+   "out": {
+    "shops/flash-shop.js": "c4d7b71ce8c0075208728464c5bbb1be77a972c2"
+   },
    "strings": 276
   },
   "chunk-XG4P5EDJ.js": {
+   "path": "items/bag-window.js",
    "src": "be644bafa4a7e18053fad247ee995870ca97ed25",
-   "out": "d958074b838767a70fa3f82fe34e11108565ddad",
+   "out": {
+    "items/bag-window.js": "61c151640202f044776bd9877959995c15ae83a8"
+   },
    "strings": 110
   },
   "chunk-XH24KRKJ.js": {
+   "path": "shops/trade-window.js",
    "src": "4c3375d977d9c6dba969fec75d1b346900c8e9bd",
-   "out": "3add885cabdf00968eb2c7770ccb013c9cda86e4",
+   "out": {
+    "shops/trade-window.js": "d21de8c753deb1a16ffea06879514763771c200e"
+   },
    "strings": 821
   },
   "chunk-XLMYXBDA.js": {
+   "path": "items/bag-password-window.js",
    "src": "042af5dbb6c031dfaeccc4011e431fe68d635f5a",
-   "out": "967b052b266cd348924c9969db087e049e3f1069",
+   "out": {
+    "items/bag-password-window.js": "62427fb3db402be9ee55e9d15c0dc59b2075d81b"
+   },
    "strings": 383
   },
   "chunk-XLVHUKE3.js": {
+   "path": "core/resource-decryption.js",
    "src": "ea6c5a1700ce2e3172d02389a6aeeccf2ae0894b",
-   "out": "757d19408b25e519554b8f334706c8272174a742",
+   "out": {
+    "core/resource-decryption.js": "65d5d79bb73c33b227179466069e4c4ec991289a"
+   },
    "strings": 196
   },
   "chunk-XMDNI5A4.js": {
+   "path": "settings/settings-labels.js",
    "src": "f93a6775cf7c87c6df3713640462a27a5daeb6e2",
-   "out": "c7070a0d9bbe182077d07a22ec224656db8ac015",
+   "out": {
+    "settings/settings-labels.js": "6442b9c51d7730c63b0fff32f0b9da5e00415869"
+   },
    "strings": 206
   },
   "chunk-XMENDNK5.js": {
+   "path": "ui-kit/text-fit.js",
    "src": "0102950a9a38e2b71a722b5429a7a52100632dfb",
-   "out": "5db4fcc20625aabdbcc543b2b74b941ce64118cc",
+   "out": {
+    "ui-kit/text-fit.js": "6fc27aa2d63d72d3559fc237161aa400a1a1258f"
+   },
    "strings": 103
   },
   "chunk-XO7GRDPU.js": {
+   "path": "equipment/equipment-packets.js",
    "src": "acd8c43113c49b7293ce9877484d42b5c0f3f80e",
-   "out": "e62fde3e7f55e481531cc7bb434357ef716f39e0",
+   "out": {
+    "equipment/equipment-packets.js": "0437c4a74c49c33db2dc2ec3c10cac78d0075028"
+   },
    "strings": 10
   },
   "chunk-XUEWC4VW.js": {
+   "path": "ui-kit/drawer-controls.js",
    "src": "50baef18aefefa05ad9d252fa4fbc2473a710739",
-   "out": "5918dfdeb9a02d1015b2bc98805d0d40506f0442",
+   "out": {
+    "ui-kit/drawer-controls.js": "849d685caec6abd79d3547329de610816bcf2a82"
+   },
    "strings": 134
   },
   "chunk-Y6JUPMT3.js": {
+   "path": "guild/guild-art.js",
    "src": "2dd320d63ab8b010bab18b4556baf6ea58a6fc9a",
-   "out": "84d4364e79b2eb89875f8851ce912264377f0b6b",
+   "out": {
+    "guild/guild-art.js": "d793dde3b9a98efb2e89ebd0fa0010dd8f89f94a"
+   },
    "strings": 21
   },
   "chunk-YEEUHTDB.js": {
+   "path": "items/expand-bag-prompt.js",
    "src": "d893c48d6d445239fd3222f1dafce1cf1353a71a",
-   "out": "570a17ecc480361d080500260d59da1366577c19",
+   "out": {
+    "items/expand-bag-prompt.js": "e383ad9ecce59ba868664909e3c72caa7f638512"
+   },
    "strings": 174
   },
   "chunk-YGQD45YV.js": {
+   "path": "arena/arena-hud.js",
    "src": "8e9fbb2c79436040918768ac646b74cf8d855905",
-   "out": "33de9a197a5e93626200e8867138e6a936a0407d",
+   "out": {
+    "arena/arena-hud/1-build-panel.js": "6e5ef87a81b59da77be9996a6f10e05a5d25da8e",
+    "arena/arena-hud/2-btn-view.js": "f4080853f75319266ff4974e9bfd26986b0b6efe",
+    "arena/arena-hud/3-btn-view.js": "4ad77e566400a166e5e3231365b9b65be158d2b7",
+    "arena/arena-hud.js": "49daca3748f8506b6867b02ee1c0aa27d05d5832"
+   },
    "strings": 1804
   },
   "chunk-YK442HTZ.js": {
+   "path": "character/skill-tree.js",
    "src": "b12d85b44c09e6263cf8931677b6bb6f44c34e2b",
-   "out": "fcf851b661d53091f0dae622ce74f71c3d1e838d",
+   "out": {
+    "character/skill-tree/1-track-view.js": "db256f99c4be1ebd8a8d2b11628dc97fb927d370",
+    "character/skill-tree/2-build-host.js": "65711617756d81380f58c87bf78b1c8af98365d6",
+    "character/skill-tree/3-shortcuts-view.js": "f77c13711c269c244feede2a5a75db16ac474787",
+    "character/skill-tree/4-skill-tree.js": "bc72b93023d8a60711f6d10c9fd51ee5098a194b",
+    "character/skill-tree.js": "bb2e04015daabffe6134cd67345a48fcf9557c60"
+   },
    "strings": 2492
   },
   "chunk-YONW573M.js": {
+   "path": "items/item-actions.js",
    "src": "74d94a5abfbcf2e1dbfdf4412d298275b3c121fb",
-   "out": "1bceffce6d244aaed419556843eeba08eb79285f",
+   "out": {
+    "items/item-actions/1-position.js": "e7a3c08cf93b9bbf170d9f6d22247627b0e60a09",
+    "items/item-actions/2-item-actions.js": "01b77034ab697e77e1a861bfd67aaace604168d4",
+    "items/item-actions.js": "70252dd65c2c72f2c81c2f574701c43425d9bef9"
+   },
    "strings": 651
   },
   "chunk-YPO2W6AR.js": {
+   "path": "items/bag-mobile-kit.js",
    "src": "65f8f1f715533c0d3a41e8ebc4f8411c01740b13",
-   "out": "a9919105f688df33b95eaac9c5da6e9b87eaab21",
+   "out": {
+    "items/bag-mobile-kit.js": "23c8b9ab8c68678726a3ef87d18dccddc2673e68"
+   },
    "strings": 563
   },
   "chunk-YWUXSOYY.js": {
+   "path": "war-mount/war-mount-cards.js",
    "src": "c390ecdf47e503f9db7ab31f259fa40d06e3e2b2",
-   "out": "9c9735d6adbc658f51551c978a95ee3dbf61e7b6",
+   "out": {
+    "war-mount/war-mount-cards/1-get-goi.js": "397971e5e33c702d8a7f3b3ca4477b5c77616ede",
+    "war-mount/war-mount-cards/2-build-mw.js": "d1b44a43cc48b8014d7f885f6d71cd1088593ca6",
+    "war-mount/war-mount-cards.js": "725d875a671320425daea5458530c5ff9e7eed14"
+   },
    "strings": 752
   },
   "chunk-YYDHWSAG.js": {
+   "path": "arena/match-viewer-cards.js",
    "src": "af6420d495502d65dbaf36c2033f7ded4b6b4680",
-   "out": "68068dc96a11fc561a36d75395cc1664ca4f793d",
+   "out": {
+    "arena/match-viewer-cards.js": "28a855d87ec8b48a3878c87a6707a09e1bb44605"
+   },
    "strings": 74
   },
   "chunk-ZA7VZY6M.js": {
+   "path": "shops/npc-shop.js",
    "src": "45125ad7ce5c88d1bacaa1ea1c5876dda99cae07",
-   "out": "edbf7d732e071035e65f6bed9c785d81d78ca4f9",
+   "out": {
+    "shops/npc-shop.js": "12111ac99efcf43042bc141598a74942335de805"
+   },
    "strings": 311
   },
   "chunk-ZGMMHQJC.js": {
+   "path": "ui-kit/tooltip-close-button.js",
    "src": "0dc841a3ead5948d768bd34f6c8c7aaa897d1804",
-   "out": "d04e98987c54530cf2a4d1d0a6265d9de16627da",
+   "out": {
+    "ui-kit/tooltip-close-button.js": "80fc460d1b4299dd0fd16558af949419b5836b5b"
+   },
    "strings": 28
   },
   "chunk-ZGNVUAGO.js": {
+   "path": "activities/double-exp-hours.js",
    "src": "c03531a524f2902240a57e7656fdd0062cf8784d",
-   "out": "275758c18e1a16c5d2888bc9fc69fc1a6749328f",
+   "out": {
+    "activities/double-exp-hours.js": "b2824dcff826b178078de6577b2ab6cff9f434a1"
+   },
    "strings": 32
   },
   "chunk-ZJQM76WU.js": {
+   "path": "ui-kit/art-cache.js",
    "src": "4a11fa23a219e44b60ecab37b8ba9e133f33a4b5",
-   "out": "94ad731b1035f0da91a69b18290989234fd03aaa",
+   "out": {
+    "ui-kit/art-cache/1-emit-notice.js": "afc03d7b43754963ce68fda3c4f3b342603afb91",
+    "ui-kit/art-cache/2-build-slice.js": "e54c54dd6d367bd4985f6e8fd03d702f876db864",
+    "ui-kit/art-cache.js": "b6a50c65e2b379aae3e34c20fc0bb1bb4a5703ce"
+   },
    "strings": 718
   },
   "chunk-ZLX4FFQG.js": {
+   "path": "core/saved-login.js",
    "src": "d2851b49521cb4e74d7bdf60c6d283576773a3f9",
-   "out": "b5b54a1ee57d93e1ec7cfc74966f129799fe6340",
+   "out": {
+    "core/saved-login.js": "e208a5bd3dfc1d1de88f4038e298fd5ac4e50ba8"
+   },
    "strings": 88
   },
   "chunk-ZLY6HURM.js": {
+   "path": "rewards/daily-window-frame.js",
    "src": "78b0ff1b6a498a3a3ebbfd38da72e043603541ac",
-   "out": "f41d21ec1af61631b6ff333947855c4632e101df",
+   "out": {
+    "rewards/daily-window-frame.js": "b7d2c1457c3ff4f6655c4221e12296cf32cc2c24"
+   },
    "strings": 245
   },
   "chunk-ZRPDO3P5.js": {
+   "path": "ui-kit/activity-item-slot.js",
    "src": "abb0bf9bdba3976bdcc9ac3b286d0d7864fb066d",
-   "out": "1e93e4dbe1f2783f3634bc748010b89bb58d92d4",
+   "out": {
+    "ui-kit/activity-item-slot.js": "e594429bb6bd2c666a72de85d5420b8119c8b0d7"
+   },
    "strings": 64
   },
   "chunk-ZSJPWQZ5.js": {
+   "path": "rendering/canvas-image.js",
    "src": "c04fec043baf26334a03564921b63fca51fee628",
-   "out": "dbc03316765781ca48320b5bace771e0f66e1e08",
+   "out": {
+    "rendering/canvas-image.js": "e68c9d9fbe066095dd598fd0e832c97c6cadffc5"
+   },
    "strings": 29
   },
   "chunk-ZXMTYWOV.js": {
+   "path": "ui-kit/sect-emblem.js",
    "src": "9365c96517819023e18ba120364b2f75a52d86cf",
-   "out": "851e42488306a45c6e2835759e08f7aeefaa29ab",
+   "out": {
+    "ui-kit/sect-emblem.js": "dfa59bb50bb89844dbfb3ad67e65618998eabf0b"
+   },
    "strings": 15
   },
   "features/audio/swf-sounds.worker.js": {
+   "path": "features/audio/swf-sounds.worker.js",
    "src": "70b131427f46ab4b2a1cdbc07dfbd7872d2a4290",
-   "out": "3fe80678cece1b9f61668b840b2ff2092330bcd9",
+   "out": {
+    "features/audio/swf-sounds.worker.js": "f94f2e9d02158f297d9c2e584d1f765cc01fd3e8"
+   },
    "strings": 24
   },
   "features/voice/capture-worklet.js": {
+   "path": "features/voice/capture-worklet.js",
    "src": "c8741c80c39a2fa7d24d9dcd60aed37059927563",
-   "out": "bebcb7cf0827dfcee12284c778cd9bcd0ced4a02",
+   "out": {
+    "features/voice/capture-worklet.js": "c38e58f17a1fc9ad663c35805e2130f925d6ea43"
+   },
    "strings": 19
   },
   "hud-XIAP2H2N.js": {
+   "path": "hud/mobile-hud-entry.js",
    "src": "81ea8455cd0171a27611f952f797cda67c6ce209",
-   "out": "c68715f3bfc2efdbee1ddfe86a0a23630db374c3",
+   "out": {
+    "hud/mobile-hud-entry.js": "c6b6f919e29f1588da280a141b6cef02a3169a9f"
+   },
    "strings": 0
   },
   "m-Z6J44VKX.js": {
+   "path": "ui-kit/mobile-shell-mobile.js",
    "src": "0cb8e1f0a405c3a366cc586ebd6ccf94279aacec",
-   "out": "678c0cc4a4042e6baa1d4c923609b97fe503b31a",
+   "out": {
+    "ui-kit/mobile-shell-mobile.js": "6e23a766a8bbbef1166afaa9b2f23cc6d47776ae"
+   },
    "strings": 0
   },
   "m-am-luong-236XN577.js": {
+   "path": "settings/volume-mobile.js",
    "src": "bbd217efe39fc90cd63cfa7b61ec0c2ba542a3f5",
-   "out": "e07fb7ca89899eeac3ad7f59a34b25b302c2f234",
+   "out": {
+    "settings/volume-mobile.js": "9ea75d6eca7ff0797695a563a20bd21b53aa2117"
+   },
    "strings": 72
   },
   "m-anh-dai-dien-32JQORC5.js": {
+   "path": "character/avatar-picker-mobile.js",
    "src": "3e2e645e122c1a5dbe8573d8ee20966e3f4cdec9",
-   "out": "d0de4f1d6f49c0bb4b30fb231b439306eece9674",
+   "out": {
+    "character/avatar-picker-mobile.js": "d6f0b8edcbd51974402370023001e30275bcb9b7"
+   },
    "strings": 32
   },
   "m-bando-PEA54QVI.js": {
+   "path": "world/world-map-mobile.js",
    "src": "fba84a3cc0ffd6dd0662074b0888c9fbfa628f1c",
-   "out": "3f95992ec7866e43d8f982c16ff3e52835fd44ac",
+   "out": {
+    "world/world-map-mobile.js": "235c5348dbe7225cae3718400dcc2452e33647a5"
+   },
    "strings": 298
   },
   "m-bang-hoi-BOZY64WV.js": {
+   "path": "guild/guild-mobile.js",
    "src": "fd64ab9b66473a5610f24434b61d9ea02353d59d",
-   "out": "923e0a2f5ded8602a8c28e74b123fd492d6bf741",
+   "out": {
+    "guild/guild-mobile/1-info.js": "6e32cc9c62d617a8e8ef079f7bc9ef39745cba39",
+    "guild/guild-mobile/2-members.js": "175d5317b61ec2875769bddb9d284bb51e3ebd91",
+    "guild/guild-mobile.js": "30864c898eedafb1f6ee1c9e4acd329fb8577f14"
+   },
    "strings": 1046
   },
   "m-bb-ban-hang-NJDA7OPN.js": {
+   "path": "shops/stall-mobile.js",
    "src": "e8f6972a990de3ad5b97e8174b92e45393c3b148",
-   "out": "6ae861cf00d50de6a679fa1183e4f98e5a468fb7",
+   "out": {
+    "shops/stall-mobile.js": "c6c79f2729d8770405ac303cf5041969e2ab6ce7"
+   },
    "strings": 668
   },
   "m-bi-quan-WWRRQ2LJ.js": {
+   "path": "martial-arts/seclusion-mobile.js",
    "src": "a77499ed2f1278064b3812f9b0d612c530346fa7",
-   "out": "dfefc68f87e0ba1f8884d09d116aef550f6040e3",
+   "out": {
+    "martial-arts/seclusion-mobile.js": "938005dd4d9ba2ce82b1bd3986251c04e61ffd7a"
+   },
    "strings": 182
   },
   "m-binh-khi-OSM3ITLS.js": {
+   "path": "equipment/weapon-systems-mobile.js",
    "src": "40da06dd4b33d8c641240b31bd625452911a3745",
-   "out": "9b459148ad827405d87fbba919596defbef04910",
+   "out": {
+    "equipment/weapon-systems-mobile/1-anqi.js": "94e3da4ec90dc5db961db2cfecf7348d9731e657",
+    "equipment/weapon-systems-mobile/2-bow.js": "dfdadac08c6c23659fbfba37ae70c5cacb081922",
+    "equipment/weapon-systems-mobile/3-xiao.js": "a41a3a401931b0f752c5c658d3be132993592236",
+    "equipment/weapon-systems-mobile.js": "1698edd93b0dd4b8f12152f3cf8501849136ec80"
+   },
    "strings": 1546
   },
   "m-canh-gioi-HDVHUCMW.js": {
+   "path": "martial-arts/realm-mobile.js",
    "src": "395a30c496c22147508b5175b9b430094e3fa102",
-   "out": "680d5f1876f940936430a002fe8b605762f27e99",
+   "out": {
+    "martial-arts/realm-mobile.js": "cad41a0773012817c1e881f79c5d987af908109d"
+   },
    "strings": 345
   },
   "m-chat-QGTDWOUV.js": {
+   "path": "chat/chat-mobile.js",
    "src": "474ebd5c815714b58a7a06c47a91905fe135906e",
-   "out": "00facfba5e71476e3a8b17088e1b06017d6a35cd",
+   "out": {
+    "chat/chat-mobile.js": "9d90a9265b3a5e826526a8aac876a227921ec804"
+   },
    "strings": 273
   },
   "m-chien-hon-6MAF3B54.js": {
+   "path": "mounts/war-soul-mobile.js",
    "src": "6e7a413089ba4b2e7e056d923c35f08cd818bfb8",
-   "out": "2297d0562c7db8bfe0ae449ad1bf23fcd99824a7",
+   "out": {
+    "mounts/war-soul-mobile/1-send-lock.js": "303f6241a98611aafa3c42a1bc7bc77cedc32bcc",
+    "mounts/war-soul-mobile/2-build-shop.js": "951b0e7ae9963be68ba17187dfd8e1fe58315b3e",
+    "mounts/war-soul-mobile.js": "b196f8b0c38d8fa29394f60414adc3cae96e48dd"
+   },
    "strings": 658
   },
   "m-cisha-E56OCK4B.js": {
+   "path": "quests/assassin-quest-mobile.js",
    "src": "5901ecc775f2b6b0e6544698ba79f9ad6eba0303",
-   "out": "a5ae21ecd32656979bd58a1dd5af893e2fe68233",
+   "out": {
+    "quests/assassin-quest-mobile.js": "e23a48983386119deb8ddc25e85bfd34cab6e3c0"
+   },
    "strings": 400
   },
   "m-co-bang-SOXQ2QV7.js": {
+   "path": "guild/guild-flag-mobile.js",
    "src": "5e6f21984eef15cc0dafb4e8fc4cf26f5b397eee",
-   "out": "c627e5b9a72cf661da1a6e050f9fb3b0acce6c7c",
+   "out": {
+    "guild/guild-flag-mobile/1-build-cb.js": "d7e0795de2f496f700e440bd35429a48ee034996",
+    "guild/guild-flag-mobile/2-emit-guild-open.js": "0c80540c72c0f2ddb8021d3e9ed9f028c777c779",
+    "guild/guild-flag-mobile.js": "f84ffeadbdaec11f2c2fc3f48afded3ae5c74b68"
+   },
    "strings": 526
   },
   "m-como-3NV6PF72.js": {
+   "path": "ui-kit/popup-menu-mobile.js",
    "src": "a1464629fa8bba03be4c71408e4baed8fecab86c",
-   "out": "1ecef1119212ecc55421f8a9cbfa387c2af57c15",
+   "out": {
+    "ui-kit/popup-menu-mobile.js": "fdd30b3336561d2c4175cf31fd77d22714220059"
+   },
    "strings": 326
   },
   "m-cong-phap-G32CDZEP.js": {
+   "path": "martial-arts/kungfu-mobile.js",
    "src": "7ca40d0ef1341b6e3b429f7a7706fb1edc01e12b",
-   "out": "41ca8a77ae114e46da7f084d9b92826dc4288294",
+   "out": {
+    "martial-arts/kungfu-mobile/1-build-win.js": "ac4d2fc2cc3e856884f1ef25b4d8883f9935d950",
+    "martial-arts/kungfu-mobile/2-build-ln.js": "7743f3f684ba3f3e5cc3d180aa3f4bfcb0d5c67e",
+    "martial-arts/kungfu-mobile.js": "0aeb242fc61c57cf80704fcb541d9e8685e1008c"
+   },
    "strings": 944
   },
   "m-cong-thanh-4JXHQBQG.js": {
+   "path": "guild/siege-mobile.js",
    "src": "9bd255ce9a9f6a0c16db08ac776bb62b3b34ffe4",
-   "out": "2edae7a32909ae4a366b7a7022ef7b7d11f7c86c",
+   "out": {
+    "guild/siege-mobile.js": "7e7e99e1c0dd01053ac570e97d56992ad49ad1b4"
+   },
    "strings": 439
   },
   "m-cua-hang-AVLKB4NM.js": {
+   "path": "shops/npc-shop-mobile.js",
    "src": "0a508633f154ae67422c387ac1c24384e1449f4e",
-   "out": "7a0eadcfae59115136490f4dbf0e913cda636aaa",
+   "out": {
+    "shops/npc-shop-mobile.js": "783798a8f393a3e8df82dbf524207d8178918b60"
+   },
    "strings": 214
   },
   "m-cuong-hoa-IWGSUUYO.js": {
+   "path": "equipment/strengthen-mobile.js",
    "src": "b9f0daa35d777bd100a5706f09f1b740adfdf782",
-   "out": "fa8f18c205d231ab5ccb2073518d6ca1e1035a31",
+   "out": {
+    "equipment/strengthen-mobile/1-build-ren.js": "b6af0053c6a6241ba2bc0303acdb7ca28206af2f",
+    "equipment/strengthen-mobile/2-build-tt.js": "3b95e39f6effd63781bbbb58082464eec7e16601",
+    "equipment/strengthen-mobile.js": "bca857437aba6d6b292250212e967db9f3bce0de"
+   },
    "strings": 634
   },
   "m-da-quy-NUSCC4GW.js": {
+   "path": "equipment/gems-mobile.js",
    "src": "e5453a3b6a01c780ebd6a61370e4ab9b56aeaa24",
-   "out": "acb62bc70981f85d6232dd90c5e98b1da221c037",
+   "out": {
+    "equipment/gems-mobile.js": "54ecff1dd90c6c8e6acf43be8415c19da35157e3"
+   },
    "strings": 471
   },
   "m-dan-dien-6U423634.js": {
+   "path": "martial-arts/dantian-mobile.js",
    "src": "c407f190a6e0cd78eb6c92f757c9e437a7012da5",
-   "out": "b3a87e97114c869e4ce9b29f26032cc710e671c7",
+   "out": {
+    "martial-arts/dantian-mobile/1-build-dd.js": "9bd1720db0de4f323e4afba6a26e4980ba343d96",
+    "martial-arts/dantian-mobile/2-build-dv.js": "a9d983866642d32248aa5dea8a38bb271c83d458",
+    "martial-arts/dantian-mobile.js": "bd5826908fbc0410a55ce5032d5cf612d841abd0"
+   },
    "strings": 554
   },
   "m-dang-nhap-KHREKFHE.js": {
+   "path": "login/login-mobile.js",
    "src": "e15c4834c096d07158110b0fdca60ee5c9887669",
-   "out": "36e8366c30b0cf128b597bba2c8f618602603746",
+   "out": {
+    "login/login-mobile.js": "b5764dde57c66be371b8c9630425abbb9375b748"
+   },
    "strings": 172
   },
   "m-danh-vong-CW2V4P5B.js": {
+   "path": "shops/prestige-shop-mobile.js",
    "src": "e151e41cb735928f0e4623e6f6980eb51b1a8e48",
-   "out": "b75db5ded3fff6b416fe79007fe6cc401801790a",
+   "out": {
+    "shops/prestige-shop-mobile.js": "20f6516d237ba43f31b20095347cc1475d255f68"
+   },
    "strings": 191
   },
   "m-dialog-NENHT33H.js": {
+   "path": "quests/npc-dialog-mobile.js",
    "src": "3f72f63ebc4f3a0ba0aa2b0d03502751f133e615",
-   "out": "52c61d07090db63177627c6c3efd533cf4fadd87",
+   "out": {
+    "quests/npc-dialog-mobile.js": "a8177c8db0c359683f3b68d6ada70b5e474cfca3"
+   },
    "strings": 303
   },
   "m-discord-GJ5QWZPQ.js": {
+   "path": "shops/discord-link-mobile.js",
    "src": "fe8d2977a3e7c871fe197840a8edca1d95a5d8f6",
-   "out": "6e3491d83612a642f809e0396fc60616985c6426",
+   "out": {
+    "shops/discord-link-mobile.js": "83faba97dc58c3180cf529851219a28cac8405a7"
+   },
    "strings": 25
   },
   "m-do-co-UVPA52VF.js": {
+   "path": "shops/curio-collection-mobile.js",
    "src": "7a63061016d076e8e8e11be7eb88c42872bcf95f",
-   "out": "345c797947ea756616beaeea1e6d00bd810dde81",
+   "out": {
+    "shops/curio-collection-mobile.js": "0ac6e1ed7fea98c861dbfa8dc4b27767801b507c"
+   },
    "strings": 330
   },
   "m-doi-ten-4QMOKNHK.js": {
+   "path": "character/rename-mobile.js",
    "src": "41b5ec1a12e23b3b66dc586329e1de1a95b76cf8",
-   "out": "3dfe98313703400674a85f577e6bd64d3ec2667b",
+   "out": {
+    "character/rename-mobile.js": "5edec7468c9c2f3f48022a7d6ed87c47eee971f8"
+   },
    "strings": 79
   },
   "m-ds-buff-KSC3FZIS.js": {
+   "path": "character/buff-list-mobile.js",
    "src": "fca9dcda73589e3e9ebe1d30198097a4c39b25b3",
-   "out": "4933b10089057d5ba0177b240ab21c79b46a4ab4",
+   "out": {
+    "character/buff-list-mobile.js": "a6c6d376bbe745fb036c31d4574babc6a1612188"
+   },
    "strings": 77
   },
   "m-dua-top-BPCNYQYD.js": {
+   "path": "activities/power-race-mobile.js",
    "src": "bc005d58538202058e9b5d7ce9973e371ae4a280",
-   "out": "401374f7c5e27b65d6a833d8b0d2fc5e8b7e21f5",
+   "out": {
+    "activities/power-race-mobile.js": "b6730e0b2ad6e51ce1c6e656c8b808c09d9c4615"
+   },
    "strings": 165
   },
   "m-duc-lo-GFIWJOU7.js": {
+   "path": "equipment/drill-sockets-mobile.js",
    "src": "1179f90942240a8b66297e4e118c5788a6f92230",
-   "out": "04d848be589f11acd460780f1a1d53b2d05a5c60",
+   "out": {
+    "equipment/drill-sockets-mobile.js": "2b5d034261120ad44c14c0da8b490faadf3f7fd9"
+   },
    "strings": 139
   },
   "m-giao-dich-7HQD3VQX.js": {
+   "path": "shops/trade-mobile.js",
    "src": "f3874736afb5f4882a30143b1b58619281903f2c",
-   "out": "fe78fa7e1a39ae2b467ae6e10c77590db6ca2251",
+   "out": {
+    "shops/trade-mobile.js": "43c73b67f3e628196e928b60ae4901db438a4ade"
+   },
    "strings": 544
   },
   "m-gio-nhan-doi-B3ZOAFCS.js": {
+   "path": "activities/double-exp-hours-mobile.js",
    "src": "29757b9ac0f90ea75c57c516c289355e2bc93b2c",
-   "out": "61f08da669074b0f6012780999b06204d7fc9a78",
+   "out": {
+    "activities/double-exp-hours-mobile.js": "b649fdbf46c9f40d22836b587706b9fda5e9c2dc"
+   },
    "strings": 5
   },
   "m-hanh-ly-4SWZDXI3.js": {
+   "path": "items/bag-mobile.js",
    "src": "ebe557b929303298b538c2bcbbe2529136ec86d7",
-   "out": "4d96e893fcbad3afd232d648443514de9e28e4ea",
+   "out": {
+    "items/bag-mobile.js": "aa6e1308c3a973725ef0c51b6fd9520acb40e1d2"
+   },
    "strings": 0
   },
   "m-hao-huu-KETGBI5E.js": {
+   "path": "social/friends-mobile.js",
    "src": "f3d1fd2b874b1aea846c7d94174d6889f74ea21d",
-   "out": "c03874d3c92063479a07cb60a79e2ba6ad2fe76b",
+   "out": {
+    "social/friends-mobile.js": "619f0778c7d27766f69c2de0d5262d6cafbd3ebe"
+   },
    "strings": 535
   },
   "m-hoat-dong-HJDLPEJF.js": {
+   "path": "activities/activities-mobile.js",
    "src": "b301e549ca9bf92fe97da769463a70f18677e56c",
-   "out": "5f0528eb9beb2a8c92483bde1049dafc777a06d7",
+   "out": {
+    "activities/activities-mobile/1-send-list.js": "82de8cc49405f7596f99cc5680539619787f0634",
+    "activities/activities-mobile/2-build-nd.js": "d172127ca971b813011578cedf07c799aaa1a261",
+    "activities/activities-mobile.js": "e3746816098cd8eeb121b6d137d631e1f63e7f27"
+   },
    "strings": 865
   },
   "m-hom-tu-chon-VZSMVO63.js": {
+   "path": "activities/choice-box-mobile.js",
    "src": "ca3c357656a1f85b1069bd665340ada21bb3a0ff",
-   "out": "1cabd0af928c0e5a2ac1d580bfc3f9c35525328d",
+   "out": {
+    "activities/choice-box-mobile.js": "71cb9247e290ca8151e9b1dbf72c89c7a5319ed2"
+   },
    "strings": 149
   },
   "m-hon-nhan-JDTQEBOO.js": {
+   "path": "social/wedding-mobile.js",
    "src": "c2541155cdc41b4444ab50d6e1ca7bb55480153c",
-   "out": "7f6ac840036e07d89e6eb4ccf3943b90baa9cd29",
+   "out": {
+    "social/wedding-mobile.js": "557731f2e050eb45916974183a81fc3328f5d1c7"
+   },
    "strings": 546
   },
   "m-hong-bao-64KNKZDC.js": {
+   "path": "social/red-packets-mobile.js",
    "src": "954da3be88599455ea237a1dc04280bb1bf29282",
-   "out": "8db89353fb27d5e627b82fa5dc79fad31dc71c46",
+   "out": {
+    "social/red-packets-mobile.js": "3b5db34abef04d91e47e123a1598da9dea7714b2"
+   },
    "strings": 264
   },
   "m-hop-moi-JISCR4AI.js": {
+   "path": "ui-kit/invitation-box-mobile.js",
    "src": "5b886367e511794ba5bd19b7fdcf353499786ab4",
-   "out": "defb813b32148e3ca93ed6b7582a5dee4d3dfb31",
+   "out": {
+    "ui-kit/invitation-box-mobile.js": "d5394c19dcb01c4228f53de8e3abbd58887fe259"
+   },
    "strings": 99
   },
   "m-hop-vat-pham-IX7EMLU6.js": {
+   "path": "equipment/compose-items-mobile.js",
    "src": "9dc367c48079fd03237c34cea7c370489167cf9b",
-   "out": "ce1bccfb78522eb59d8fd755650efc81fbbc88a5",
+   "out": {
+    "equipment/compose-items-mobile.js": "4a8d2d6c5f10921dd87aecbd0074352a69cf86b0"
+   },
    "strings": 376
   },
   "m-hslk-U5BEY7HC.js": {
+   "path": "chat/huashan-panel-mobile.js",
    "src": "3753453bb4f0dadbf8ed8d5a9133c88eb813d57f",
-   "out": "db5e68c1d365752d003e97473e0ee1677387d258",
+   "out": {
+    "chat/huashan-panel-mobile.js": "8dd4330bfee9112c68afe6085cb674c14cdd4f1f"
+   },
    "strings": 396
   },
   "m-kenh-WUYUOQUT.js": {
+   "path": "login/channel-select-mobile.js",
    "src": "fbf47bb7b610334fd8d64d4d7ae0590605210ca9",
-   "out": "e0c0092d7638fe1661693e1d733ee9782db6f044",
+   "out": {
+    "login/channel-select-mobile.js": "f25425175e696d26fa9b13a6a172db86c74be357"
+   },
    "strings": 76
   },
   "m-keo-tha-thanh-JZVZ7SZF.js": {
+   "path": "settings/drag-hud-bars-mobile.js",
    "src": "8d4a751ab11c3a1a76c8c0a988bc1b8756b196f9",
-   "out": "f989ec818023c19ea62d5b89cfc4185d5eb71eb9",
+   "out": {
+    "settings/drag-hud-bars-mobile.js": "dd46e44400fbaa6050829fbb474099f99ce8a7a9"
+   },
    "strings": 451
   },
   "m-khoa-ruong-OB5P4OIO.js": {
+   "path": "items/bag-password-mobile.js",
    "src": "43e671cd24d7352a884c7e9542bc0b3a734c91fb",
-   "out": "0263a823ef625db36df180c698a6bb06c7bbdde8",
+   "out": {
+    "items/bag-password-mobile.js": "4b5274d10cbbed2a95bec6037caffa90ba3e9e2c"
+   },
    "strings": 166
   },
   "m-kinh-mach-7AC327YR.js": {
+   "path": "martial-arts/meridian-mobile.js",
    "src": "5daf8d1b09e2b558b3401b4318f66edaab46e7c9",
-   "out": "e4f802d96a0d48034cd3633829164ab3426f80aa",
+   "out": {
+    "martial-arts/meridian-mobile.js": "39aa44f075cfab77dfc9d71e54be4407772e2f5b"
+   },
    "strings": 0
   },
   "m-lien-dau-VTYN6X4F.js": {
+   "path": "arena/arena-mobile.js",
    "src": "33d120feb12a2158ce52438c618314caafeaa6df",
-   "out": "be9ce8e7ccb2c561ae36912f7a6c8e1ce54df436",
+   "out": {
+    "arena/arena-mobile/1-conquer-window.js": "02cc519fc7d12fd06460bdb5b414f07f1f28abe6",
+    "arena/arena-mobile/2-bag-window.js": "bb8182a5443485bad73458a9fa0651ff8f834bbe",
+    "arena/arena-mobile.js": "8f156aba38c6bb79cdb483394d61b87dec75d0ab"
+   },
    "strings": 664
   },
   "m-list-37XVM3MU.js": {
+   "path": "world/map-list-mobile.js",
    "src": "cac3faa140c877c812a634a38b33a319dd832fb5",
-   "out": "1f07940d9d3e92c5bf3bfdcb51af7ba4b318492d",
+   "out": {
+    "world/map-list-mobile.js": "b3e4b632bed7ef14e4bf825ade517a28c00c6ac7"
+   },
    "strings": 496
   },
   "m-mua-do-3K7QXKRZ.js": {
+   "path": "shops/mall-purchase-mobile.js",
    "src": "833cee70d292a908d0389b8979c5a8f913e7a445",
-   "out": "4e319b39c3710b9bdaeac601cfbb2c24383db399",
+   "out": {
+    "shops/mall-purchase-mobile.js": "0a351c50aae73484d78bb7de2a60739f695ea624"
+   },
    "strings": 84
   },
   "m-nap-USJ6CZZV.js": {
+   "path": "shops/top-up-mobile.js",
    "src": "43b4ce8767d4a3a32e6c2ff171597a40a4dfe933",
-   "out": "58f287e73c668c4f1523e29b461c1afa6ce07041",
+   "out": {
+    "shops/top-up-mobile.js": "a01d8116661672d0360ed7210332dbc82957e733"
+   },
    "strings": 33
   },
   "m-nap-tich-luy-GYLLYVMI.js": {
+   "path": "shops/accumulated-top-up-mobile.js",
    "src": "e3c0e95c12addd239321825c4ede7768e97eb09e",
-   "out": "fa048a34410c930563e5c6b469a78e7f7d47fd49",
+   "out": {
+    "shops/accumulated-top-up-mobile.js": "5a4beb423df097309c159c3e9829df7cce5fca71"
+   },
    "strings": 11
   },
   "m-nguyen-bao-ORQ56DYS.js": {
+   "path": "shops/mall-mobile.js",
    "src": "37ab16b1261c4b93a2a536bf503c4bcfc4aa01db",
-   "out": "eb4d68230c106015e3910653c5a4d0f1f1b962a7",
+   "out": {
+    "shops/mall-mobile.js": "794d820e9f761a39c0f560515ef85df38cc34f0e"
+   },
    "strings": 0
   },
   "m-nhac-man-hinh-chinh-7N4Z3OZY.js": {
+   "path": "settings/add-to-home-screen-hint-mobile.js",
    "src": "08578d03de5c55fcb370ea2355673069e8ffe6d0",
-   "out": "ecd9be47f5e08c5b334b3d111c83afecbd4fd3b1",
+   "out": {
+    "settings/add-to-home-screen-hint-mobile.js": "7419108130ae9a852203cf74dfe2c5da0d48f4b7"
+   },
    "strings": 2
   },
   "m-nhan-vat-6SJG7PT3.js": {
+   "path": "character/character-panel-mobile.js",
    "src": "ee7d903a162dbe919222cead67bed9b5e9738a98",
-   "out": "ca8d84dd388bb7c644387d1ac680ad192f9fa883",
+   "out": {
+    "character/character-panel-mobile.js": "5a277af572686996f39886cc37d8688209a4fbb4"
+   },
    "strings": 418
   },
   "m-nhan-vat-CR4ZPVS4.js": {
+   "path": "character/character-tab-mobile.js",
    "src": "8e5856136cd0a358b4242aa7de75e3f0898359ce",
-   "out": "fef9b64421806867b685b34bfc85932ad4332a46",
+   "out": {
+    "character/character-tab-mobile.js": "6e6a5a87d6e2a9099116486ccf77c545ac9bda19"
+   },
    "strings": 0
   },
   "m-nhiem-vu-YFHZZEEY.js": {
+   "path": "quests/quests-mobile.js",
    "src": "a8ded6cced5cad0aecfda2145823c5fa83881a09",
-   "out": "caf242473399fe9c74fab5b0997d55b14e32f421",
+   "out": {
+    "quests/quests-mobile.js": "77ec18e7b4b9eaf95ae7d17d2369fd0199ce2fa7"
+   },
    "strings": 0
   },
   "m-phao-RBQVWLOV.js": {
+   "path": "guild/cannon-mobile.js",
    "src": "bc0b9865ee0dc455a539a6862798caed543e3946",
-   "out": "158934ba678da5489025e666a8c248d8482d2077",
+   "out": {
+    "guild/cannon-mobile.js": "76562ffc9523d982e5e5fb4ab35a02e3536ea854"
+   },
    "strings": 201
   },
   "m-phuc-loi-T5MWNJ36.js": {
+   "path": "rewards/welfare-mobile.js",
    "src": "0210fd19147f65c6282f4511073aea2874cd4526",
-   "out": "ac25943576c25739534255507cc47b09ccf6b6c0",
+   "out": {
+    "rewards/welfare-mobile/1-build-hop-toi.js": "698fe13293bf994212c90638933d35709a575a52",
+    "rewards/welfare-mobile/2-build-i.js": "08ee2d6cfdf01b2b2761ab7ffbe54f14bfcb9af5",
+    "rewards/welfare-mobile.js": "634b93ae64510b793f8579cba1068aaf6254adbb"
+   },
    "strings": 828
   },
   "m-portal-ZAHM4EP3.js": {
+   "path": "login/portal-mobile.js",
    "src": "1129c535638525b4f384b712812bb0107a2039d3",
-   "out": "f43e9346b5a0ba45cb4ebb9917f7edb48b9d8b4e",
+   "out": {
+    "login/portal-mobile.js": "8a1defb83ea809515f62bcf242273aed14855e1b"
+   },
    "strings": 77
   },
   "m-quan-dinh-PFIMTQL7.js": {
+   "path": "martial-arts/skill-transfer-mobile.js",
    "src": "fd3382e3004dec9219227d4509927a1c1bad4cd5",
-   "out": "f35b3a99508168edabf543a377be40bbbcfc6e84",
+   "out": {
+    "martial-arts/skill-transfer-mobile.js": "b133eefcb1686cd7c1047a8135e0f13bbd5101b5"
+   },
    "strings": 169
   },
   "m-ren-luyen-D4O5S5ZC.js": {
+   "path": "martial-arts/training-mobile.js",
    "src": "b096142fbb03343eeb1bf17edf242c83f995b644",
-   "out": "24574dff7d3f62807b9beac813e2a1ca13f9054d",
+   "out": {
+    "martial-arts/training-mobile/1-build-rl.js": "b55feb9f8ff9b4908f9c9d08e6d6ae9043516bae",
+    "martial-arts/training-mobile/2-build-rl-tip.js": "9bab6d253f39a04914695597a77dd36a22eebcf5",
+    "martial-arts/training-mobile.js": "2e069f3ecc4d1c368292fd3e072ec5080e9c153e"
+   },
    "strings": 591
   },
   "m-rut-tpoint-XDE34HTM.js": {
+   "path": "shops/withdraw-tpoint-mobile.js",
    "src": "1e71d8ce02c839c44132a62b6d82cbe7894a2512",
-   "out": "7bb85db7cd4d710a663e749dd6b98aa45e0219de",
+   "out": {
+    "shops/withdraw-tpoint-mobile.js": "10e28ca072d7d763415f3260b2d9fb32eb4dc2ff"
+   },
    "strings": 82
   },
   "m-so-sanh-P6DP7BIZ.js": {
+   "path": "character/compare-players-mobile.js",
    "src": "4697b7decb57926e784a68660d7b7655554ec6b8",
-   "out": "5ec4b28b5f0ec6d1e57a466c0e9eb067e0243afa",
+   "out": {
+    "character/compare-players-mobile.js": "45601bbc57d085b1c139f0a43045931160986a5b"
+   },
    "strings": 47
   },
   "m-song-tu-QEXMQBPK.js": {
+   "path": "social/couple-emotes-mobile.js",
    "src": "3c9f01aacb78e61354871dcac0b94cef86266bcb",
-   "out": "26241b7391a8d39a1afa46a26110a8a711b41805",
+   "out": {
+    "social/couple-emotes-mobile.js": "7d28c36f3114ba11412a108fe8346f11a0ac7f98"
+   },
    "strings": 174
   },
   "m-su-do-4X3AKBOA.js": {
+   "path": "social/mentor-mobile.js",
    "src": "d6bdb4ad65ae373641b50dc088c7ec682c6213d1",
-   "out": "9b88f8f2457ed42abaf932b0981651e406e8fb4b",
+   "out": {
+    "social/mentor-mobile/1-send-candidates.js": "8359b8ba79c36401a3f6b4e0053c0842b9bc4a93",
+    "social/mentor-mobile/2-build-nen.js": "4d0ff74f38d18c95df4f817dffc0c19773213b9e",
+    "social/mentor-mobile.js": "4a939300a428a98a3fa801391243f85e6bc8312d"
+   },
    "strings": 752
   },
   "m-sua-do-KO4QA652.js": {
+   "path": "equipment/repair-mobile.js",
    "src": "4e168f888104ac0108a017c04067681d3a5ba665",
-   "out": "1725201f45a68c217e19a85cdb02d2387e1293fd",
+   "out": {
+    "equipment/repair-mobile.js": "934994b72fca98f0c92c3eb5ddc33bb08dd00fb2"
+   },
    "strings": 73
   },
   "m-suc-manh-RFDUU47W.js": {
+   "path": "character/combat-power-mobile.js",
    "src": "eba4c9e00975ab95633ea6148aa16b33cee4a73e",
-   "out": "b1416d62d8995c88e2eed82aec141003d118dfff",
+   "out": {
+    "character/combat-power-mobile.js": "73776ef76532d67b5841d55c58ab9838acfe3f98"
+   },
    "strings": 193
   },
   "m-tai-D4OFOHVJ.js": {
+   "path": "login/loading-mobile.js",
    "src": "3eb6fcd45afa5fcbce976e6699ca04ccc9ab7b16",
-   "out": "6f5ca9b14e328ec804127462ee754ee912fded80",
+   "out": {
+    "login/loading-mobile.js": "cf14e260a6c10ff02dc2a93e080830d6f98ed02a"
+   },
    "strings": 94
   },
   "m-tam-bao-ZB63B5OP.js": {
+   "path": "activities/squirrel-treasure-mobile.js",
    "src": "1534ab88487bd6ef11f433a9afbade9d6b2f0878",
-   "out": "1038dae22d37705888c13cbc08e67105e9691b3a",
+   "out": {
+    "activities/squirrel-treasure-mobile.js": "924916e6d30e08641f0c633b2cad5cd7d308be01"
+   },
    "strings": 322
   },
   "m-tang-hoa-F6UBFEQ4.js": {
+   "path": "social/send-flowers-mobile.js",
    "src": "720381229f2da6f337ee214bd3171fb292e3df1f",
-   "out": "40ff9ab09e3ca3a5008c9005223c0677a572e107",
+   "out": {
+    "social/send-flowers-mobile.js": "78b4a2901c20d5c6ec55a359535f2727506ccd37"
+   },
    "strings": 43
   },
   "m-tay-luyen-than-long-EYVYVKUX.js": {
+   "path": "character/dragon-refining-mobile.js",
    "src": "4df11d3761d4adc541dec2708827146674afa701",
-   "out": "17f0d07cab1d7ef64adc5c3bdec05d3224f49510",
+   "out": {
+    "character/dragon-refining-mobile.js": "0b5bb3000f751fb7e43c89b6e5a1d21862691844"
+   },
    "strings": 173
   },
   "m-than-binh-ONSWK6P4.js": {
+   "path": "equipment/divine-weapon-mobile.js",
    "src": "21ce775a39cf961acd2a74b235c8566bc8fc7cfd",
-   "out": "a75739e595cfe9774b273fe0abb32bc0ac4d3158",
+   "out": {
+    "equipment/divine-weapon-mobile.js": "728cadecb6f6eb710850d91c9642c67881467a80"
+   },
    "strings": 183
   },
   "m-thanh-tuu-TL37TIN7.js": {
+   "path": "character/achievements-mobile.js",
    "src": "1c9c14fee1627f33387369c76bffe7767d5a7af0",
-   "out": "3c7cc5f230e0d465e81301157aa4c5229490f290",
+   "out": {
+    "character/achievements-mobile.js": "34154f0c459fb160e23d8fae579393d408b257de"
+   },
    "strings": 688
   },
   "m-the-do-dang-CFQ7VR5C.js": {
+   "path": "equipment/totem-card-mobile.js",
    "src": "e644344566befafed24550c8758510e14e7e57a2",
-   "out": "5fefd06cec42bb3a214a436950bdd5dcd5f3d0f3",
+   "out": {
+    "equipment/totem-card-mobile.js": "9dd84bfe9160576a5e60f07751dc305318abf5df"
+   },
    "strings": 93
   },
   "m-thiet-lap-2KWAVG4I.js": {
+   "path": "settings/settings-mobile.js",
    "src": "34bf73da6d6ba9e782e63a5b743bfe86a13f725b",
-   "out": "cffb07254cfaf8848edb2114754f882424eb9425",
+   "out": {
+    "settings/settings-mobile.js": "4870ee87d0defbf26fd040c94856cad82d6ec84b"
+   },
    "strings": 380
   },
   "m-thu-5GWP3FBV.js": {
+   "path": "social/mailbox-mobile.js",
    "src": "584ca3092f544be46daf9ff3654c6c8e82dcc7be",
-   "out": "f220aaf8e2bb1f04b0fd46338cc2a1ebc679c504",
+   "out": {
+    "social/mailbox-mobile.js": "ac55f7dc7510b6bdb58c127f65a8264c713b3360"
+   },
    "strings": 365
   },
   "m-thu-cuoi-IYJ3OMKX.js": {
+   "path": "mounts/mounts-mobile.js",
    "src": "a1dff56dc752df4714d1596b58c190c099464a2e",
-   "out": "510991c3839b0df5f0eae41463f95cb50c994ab6",
+   "out": {
+    "mounts/mounts-mobile/1-frame-view.js": "19ed008857100666b1c3a235c44f312c6d5cd4be",
+    "mounts/mounts-mobile/2-mount-dialogs.js": "f169adb78561dd707f74571b160ba4204993f0f3",
+    "mounts/mounts-mobile/3-ride-attr-window.js": "770ddc1add95c24176bab509ef5d0796581396d9",
+    "mounts/mounts-mobile/4-aohoa-window.js": "11e3c323d6d1f6ea66f428f863bf91df74b46f75",
+    "mounts/mounts-mobile/5-tt-view.js": "24f62621efe74d1b8fc755488845d45136278bf2",
+    "mounts/mounts-mobile/6-ride-window.js": "c8d47974a22f2eea2e87f24a0837548b1a61c092",
+    "mounts/mounts-mobile/7-feed-panel.js": "f3e062ad74bb135be2f42bb7396a2de088d5dbaa",
+    "mounts/mounts-mobile/8-build-xem-an.js": "7132aa0782fa4320288482dc544ef9b3d2345811",
+    "mounts/mounts-mobile.js": "bf06874432bcf74a214c11246a1692077990ddd6"
+   },
    "strings": 3774
   },
   "m-thu-khoa-JVQPT7T2.js": {
+   "path": "items/depot-mobile.js",
    "src": "b38e958998dd5ac4557085b4789dd1d9cc174209",
-   "out": "a9c463af5f14976fc20b06503c7de13d25693be2",
+   "out": {
+    "items/depot-mobile.js": "fef03ad0b25fa6ea661ea3adc5f3a68d8402c224"
+   },
    "strings": 452
   },
   "m-thu-tro-chien-TMSIXJCG.js": {
+   "path": "war-mount/war-mount-trial-mobile.js",
    "src": "1160db89bc804fc7ee5d075c8621188de8da3f5e",
-   "out": "e03bcb4c0a00c8cacadc3f39c56fb24d2e9ec276",
+   "out": {
+    "war-mount/war-mount-trial-mobile.js": "044e44047450db35f7f363ac381cc9115ee190a6"
+   },
    "strings": 30
   },
   "m-tiec-cuoi-EBC3B7P6.js": {
+   "path": "social/wedding-feast-mobile.js",
    "src": "515717a9d9fe7c5cbfe5c2091aa0eb466ba1c121",
-   "out": "c2f876b093a246751020bc3ca1ec2b57df3b01a9",
+   "out": {
+    "social/wedding-feast-mobile.js": "1c4c55c05b7dc7dd9d18e730fdd194cbc8bbc836"
+   },
    "strings": 0
   },
   "m-tieu-phi-FLZNX5CD.js": {
+   "path": "quests/escort-shop-mobile.js",
    "src": "a908334d7dc4af9d49b2dbea15b102285477f722",
-   "out": "9d203ebe680705199d1b82af984a0ea74f28adf6",
+   "out": {
+    "quests/escort-shop-mobile.js": "fbafbdb1463292275dc596f33c31e5d5242affec"
+   },
    "strings": 11
   },
   "m-to-doi-OFXXVTK3.js": {
+   "path": "social/team-mobile.js",
    "src": "43808eee8a9ca1ba36e25352cef4c304b1308822",
-   "out": "ac7a9784d5cebb0c6f2f39814187e713edb6c9c1",
+   "out": {
+    "social/team-mobile/1-build-kd-cuon.js": "855d6885c98dccbe9cec367b8efc4f24e120eb73",
+    "social/team-mobile/2-build-win.js": "2e94a10ad5c3cab7bdadc948bc1f71a0e088f840",
+    "social/team-mobile.js": "1eb568000c11f41c15a87999783654663751ffbd"
+   },
    "strings": 1057
   },
   "m-tran-pham-CF5NSZHJ.js": {
+   "path": "shops/flash-shop-mobile.js",
    "src": "64a37a8055ba9077839e772f157d8b6d8c873b08",
-   "out": "33f5d6862be167fe8e0d962ac2f964e9970809d8",
+   "out": {
+    "shops/flash-shop-mobile.js": "e97d7f9e86a7cfe13d2ba9bade181cb719d18d6b"
+   },
    "strings": 91
   },
   "m-treo-may-JO6HQT2V.js": {
+   "path": "character/auto-play-mobile.js",
    "src": "6f012ed7a73f28c26333d010a492f68933527275",
-   "out": "2f1bab0dbfd1269eaede7ebc3589e7178f355dec",
+   "out": {
+    "character/auto-play-mobile.js": "5c9731094e2db0d3cdf0372bede847b02c336ed0"
+   },
    "strings": 392
   },
   "m-tro-chien-LDWI6OEP.js": {
+   "path": "war-mount/war-mount-mobile.js",
    "src": "21f663f2239c45f0eb82716d6fe0d5eda92c7d4d",
-   "out": "7bb77091d8d93663cbfd87ad05a537bd89548f50",
+   "out": {
+    "war-mount/war-mount-mobile/1-build-top.js": "ccd43cd22436d530de76ad3b50636c5b7451183a",
+    "war-mount/war-mount-mobile/2-get-panel.js": "916e5a42b1d9edcde65f3dda300f2b728a942a78",
+    "war-mount/war-mount-mobile.js": "9dce0a1b59320898ef944e51fadbc229f9876ab9"
+   },
    "strings": 1039
   },
   "m-tro-chien-phu-HX7QZX5G.js": {
+   "path": "war-mount/war-mount-extras-mobile.js",
    "src": "8d094489bb49da7f1225ac77963da2d63b33cee4",
-   "out": "570d9e7b4311d6fe6f7617e3b779020caf0dee06",
+   "out": {
+    "war-mount/war-mount-extras-mobile.js": "b7a738d78b0d7b6cd6d7a9453d9d3b0aa3cbca53"
+   },
    "strings": 314
   },
   "m-ttb-bua-IXL7ASZH.js": {
+   "path": "equipment/equipment-charm-mobile.js",
    "src": "541c33dddc358de5b1c84843ccc31724e2390ac8",
-   "out": "10187d98f31729e7b8807e1ffd989f4f15e29c7f",
+   "out": {
+    "equipment/equipment-charm-mobile.js": "2b86708e1e82d8ce702214e84233ddb536aa42e6"
+   },
    "strings": 59
   },
   "m-ttb-cam-JFV5WBNU.js": {
+   "path": "equipment/equipment-inlay-mobile.js",
    "src": "894ebc9e7468a902ec31f6d6effe5cfe5d301899",
-   "out": "406f7cfc0c8a7ee4d29973b01c7645b5a40517fe",
+   "out": {
+    "equipment/equipment-inlay-mobile.js": "6fa5a970b15692ee4622fb1c32699b1339ddd8ab"
+   },
    "strings": 99
   },
   "m-ttb-chuy-ED254CUA.js": {
+   "path": "equipment/equipment-hammer-mobile.js",
    "src": "675f1048029c313f904c57501c68924e82e16997",
-   "out": "a8ead1d08cf9dd7e91a2be0cb85eb71032f009a9",
+   "out": {
+    "equipment/equipment-hammer-mobile.js": "47ff6fa02d8f790a871e6d29091e91dcc02f483e"
+   },
    "strings": 123
   },
   "m-ttb-the-W3S7JZ4P.js": {
+   "path": "equipment/equipment-card-mobile.js",
    "src": "b27a42bcb2c45f1936c482c1df28bf76a1b57805",
-   "out": "0bb763e25d2880c18e7c7a79bf192b4590486d5a",
+   "out": {
+    "equipment/equipment-card-mobile.js": "867bbaf4c141e3a3dcc9be1b4f289566835256da"
+   },
    "strings": 147
   },
   "m-tui-nhu-y-W7FWOGK6.js": {
+   "path": "activities/wishing-bag-mobile.js",
    "src": "4072561d83ac57fb0942be695f95ae88a930ee0e",
-   "out": "e74ddd4837b77792563b38c019bc979426bc36c4",
+   "out": {
+    "activities/wishing-bag-mobile/1-card-view.js": "a1e71b59d1d9ef097451679166c64746c55da830",
+    "activities/wishing-bag-mobile/2-card-panel.js": "a22459b0df13d4219d4b6fcdd2e9023e5ebcf4bd",
+    "activities/wishing-bag-mobile/3-part.js": "a6241cdd5d1d84d875c91de8c0983710775ff812",
+    "activities/wishing-bag-mobile.js": "1ac38492ea1818436f550e70c562ca63b4fdb7bc"
+   },
    "strings": 886
   },
   "m-tui-thanh-tuu-MCKY7XQW.js": {
+   "path": "activities/achievement-chests-mobile.js",
    "src": "f9b1dfda6277508767d8b78dad8fd6c9713e1654",
-   "out": "4cb3a0e85078a1fecf621735261c5ee0f4298e8c",
+   "out": {
+    "activities/achievement-chests-mobile.js": "eb2763d7f0a1ec05c5215ac4a2ac7a1b8c9abf34"
+   },
    "strings": 133
   },
   "m-tuong-tac-XXIIFUDD.js": {
+   "path": "character/player-menu-mobile.js",
    "src": "0c75131929d5052ce20ba3671306e52d20486073",
-   "out": "9f00681fd39319fc8099f18dc8d3a8a020277066",
+   "out": {
+    "character/player-menu-mobile.js": "ae0ccb5de4b60b9e8316b03769104f2ae09d2bed"
+   },
    "strings": 90
   },
   "m-van-tieu-QMWCP2GT.js": {
+   "path": "quests/escort-mobile.js",
    "src": "b625823f48bd3d136cc5094e4db645adfbe1e48e",
-   "out": "59502cb535e8876792d65de7bd1cd83bb294fa20",
+   "out": {
+    "quests/escort-mobile/1-build-gia-tri.js": "1d16e7f242cb21a1f31932877cc189ef189fefb9",
+    "quests/escort-mobile/2-build-anim.js": "f2b686d7c1b1072b902223dba372613e26a44ff9",
+    "quests/escort-mobile.js": "f06c5291e1b8693915d875a786c380a1bdc3484b"
+   },
    "strings": 624
   },
   "m-vo-cong-ZP2OS2H7.js": {
+   "path": "character/skills-mobile.js",
    "src": "0a14334709dbf979132accdc74867b60b868c969",
-   "out": "a0a936f81abe5d2942c1adc16c1863e292188153",
+   "out": {
+    "character/skills-mobile.js": "86053bce0bde15a89d4ee40e0d436f2b2c59a3f2"
+   },
    "strings": 0
   },
   "m-vo-cong-don-DF5DOHTR.js": {
+   "path": "martial-arts/kungfu-pill-mobile.js",
    "src": "91c805cc4669943962640d074221ff3d9ce67cfb",
-   "out": "172ced098e7fd6f14d86687c3dcb10c67f455bb9",
+   "out": {
+    "martial-arts/kungfu-pill-mobile.js": "07ab84589bcee81dfe02a72f9a6184a466b6c0ec"
+   },
    "strings": 117
   },
   "m-vong-EJRGKKOQ.js": {
+   "path": "quests/cycle-tasks-mobile.js",
    "src": "72e2c5f71a46de2df8665b525e6c6528a7e72028",
-   "out": "2ae76f685641b35f7766ef3165e3284ba082411b",
+   "out": {
+    "quests/cycle-tasks-mobile.js": "1b1d8bf8997e46ff9e0725e9a320e45d4e436e83"
+   },
    "strings": 263
   },
   "m-web-login-ZYQKXINX.js": {
+   "path": "login/web-login-mobile.js",
    "src": "701b03fa5de4c57121ec9e67f9c3a69c5f24b860",
-   "out": "221d804846f2303094d7c0c2a004522600874b38",
+   "out": {
+    "login/web-login-mobile.js": "1e4e78e15a1a48ea339b4d91edef18a0c39cc673"
+   },
    "strings": 435
   },
   "m-xa-loi-XHYEF4UJ.js": {
+   "path": "equipment/relics-mobile.js",
    "src": "123b296f636e8d6df499bc04d47764dbff78b846",
-   "out": "0153aa9c81afbae77f9c00d8e907eff1b506ddbc",
+   "out": {
+    "equipment/relics-mobile/1-build-cs.js": "bd596a304c0d7b604f9f9c15325da88930ab541b",
+    "equipment/relics-mobile/2-build-cs.js": "85994ffebe6f94537df1f1dc8e93c1acac88c09b",
+    "equipment/relics-mobile.js": "f5554c92c7f613753a874f5b8453b50691ceac96"
+   },
    "strings": 532
   },
   "m-xem-JXM5LBR2.js": {
+   "path": "character/other-player-mobile.js",
    "src": "86d4bb6c758d286abea930fb43930eacab78c36f",
-   "out": "c637b9b0533c473a03c9468ec82ee6ee95e93c88",
+   "out": {
+    "character/other-player-mobile.js": "a1b56ccac4ecf71912df2129e0b5a71f56942d11"
+   },
    "strings": 287
   },
   "m-xem-tin-Y6HGXFYO.js": {
+   "path": "activities/todo-panel-mobile.js",
    "src": "98538d32784b1f7dbe71ca547b9319fbea9639b2",
-   "out": "f4a20c95384673c8bf4dfa0f0da70ad0b47458a7",
+   "out": {
+    "activities/todo-panel-mobile.js": "992d0d18a7f665c0b5fd46b987c7881f91008666"
+   },
    "strings": 275
   },
   "m-xem-tran-DKQ4DFBO.js": {
+   "path": "arena/match-viewer-mobile.js",
    "src": "b1a2d025d56786616fdf2c947e436213c6290c64",
-   "out": "ec3e88fec5d69ba5920b0b15a87532964663a118",
+   "out": {
+    "arena/match-viewer-mobile.js": "701ecb04ed3743318218f765036ac1c51f592c2e"
+   },
    "strings": 582
   },
   "m-xep-hang-S5VE7L24.js": {
+   "path": "arena/ranking-mobile.js",
    "src": "a488a9db5ce05d2da87e337ef0f900073a65f866",
-   "out": "ac7c93d5e4940049f0d0d0c89a212a6c98bbbfae",
+   "out": {
+    "arena/ranking-mobile/1-ride-frame-m.js": "18b0121e5beb4068e175bc2f4d826b804185402f",
+    "arena/ranking-mobile/2-cua-so-view.js": "65ea3302dd660cb85fceb265eec0c3167b4413dc",
+    "arena/ranking-mobile/3-part.js": "033279f1c0a03c50fa8bb0a1dac114069c7867de",
+    "arena/ranking-mobile.js": "cd7c9989aaa89a2a1f785a50d249dfe8e048d6cb"
+   },
    "strings": 930
   },
   "main.js": {
+   "path": "main.js",
    "src": "785e90707bc7eb823988e7f381f048c5e9b01479",
-   "out": "edc1814ec8426807ba1b18a02d16da56beb34ae9",
+   "out": {
+    "main/001-build-tostring.js": "baf88ee9c468d4c003562373e8ed506fbb6c7d57",
+    "main/002-window-view.js": "92287f8a3acc1bfa2bc69ede3bcb761547bcbc64",
+    "main/003-pose.js": "71e67917f5b48997292fe3247ebfa9cc7d5ee2e2",
+    "main/004-part.js": "a948988a89a4492b397a23e990a5681ceaf7f2e5",
+    "main/005-effects.js": "df93a8f8181123f26a4e9729e77c0bbe1a0f9a09",
+    "main/006-xinfa-view.js": "f1f2ae4ae7626c9709382a87613c564435d6ded3",
+    "main/007-part.js": "41a5b213d287c967e734301792532c813ec69e66",
+    "main/008-ground.js": "7b900ccbedaf90ba1746c65c8a29b3d24bbfae93",
+    "main/009-build-fly.js": "f1a66ce2ec0395e5a4f656fc6f4402287141a410",
+    "main/010-tip-view.js": "3c73b94eaad7d325ce832167ac90267358d614d1",
+    "main/011-emit-notice.js": "07db8ec7681125a95cd643b89950b20d4c6d2626",
+    "main/012-sfx.js": "7b2d26a07b9248fe46e88b43e05ecdba71396c43",
+    "main/013-music.js": "6229dba79400334be31979ca21a3520c58c5f445",
+    "main/014-build-btn.js": "6cb12acb6533c88015536c3ba74126308ac1943a",
+    "main/015-scene-view.js": "4aeb9823e86cb6bef43d6482d315dcc44141734f",
+    "main/016-build-scene.js": "b9b348cb3ce9169347f86a065d13463307e1acc2",
+    "main/017-build-world.js": "f77024c30828fed93bc34e88a6e1e80fdb487f61",
+    "main/018-parts.js": "932d3960a50adea726c7f00b77426abc38cf1090",
+    "main/019-dialog-view.js": "a125bc91e364b8cf0b6357994e22ebb39d9817f0",
+    "main/020-tracker-view.js": "b6b1bc6b05fddf4da828887debecab942ef83273",
+    "main/021-part.js": "0790e3c2c9cd46f42c872041893556493c5a8381",
+    "main/022-feed-win-view.js": "8b97154202c93b93f060e2861e3de1a373a28c0d",
+    "main/023-attr-win-view.js": "6d459940d9d48c01e9f20073c35f99eac93fe9bc",
+    "main/024-part.js": "f08f0c4e057acaa665025459ce709822cf33ca5b",
+    "main/025-slot-view.js": "2962ac2ea4bd3483c62f99cc29eadb2fef51d734",
+    "main/026-build-flower.js": "30d3530030d10ae2b7090ba56bf84b6ef63422e9",
+    "main/027-build-friends.js": "0aa532dbf28d7c9ae3b8dc54165600e8fcd1ff82",
+    "main/028-contribute.js": "a825e3390beecc879dad49b25ea837aae8064a74",
+    "main/029-members.js": "ffb4fcba1ea92baa6c84b61da7eec7e7d5759892",
+    "main/030-search.js": "252fc61a6d29e8f253bda5b1278d6b8247418970",
+    "main/031-part.js": "d32714fed4de7708bb5c55a33eed646cf66a7061",
+    "main/032-build-hud.js": "5b473f094aaa94f821b4d5672df3b1fa0680b6ef",
+    "main/033-select-view.js": "ad1e84bee640c7c42cec66fba3246c5102a367a8",
+    "main/034-list-win-view.js": "e716f03e30145c401bb76e31480c3f0aa1aae845",
+    "main/035-ask-view.js": "bf3e5cfaee515d4937197db95ba03ac533b2a650",
+    "main/036-part.js": "f31a7631c802b337a846b074ce0bb01f7b08d7b5",
+    "main/037-eid.js": "b703b8a5a85b69b48e12e1aae6c835537997203b",
+    "main/038-build-lead-icon.js": "a20ef350cd9a5f16784baf7fb92ea4ccd2497197",
+    "main/039-build-hold.js": "afb16103c3cf21c6645fa1240fa847e2dfd8907b",
+    "main/040-get-pc-guides.js": "97ac30ad903ded332abcea19232247e2b428ae25",
+    "main/041-build-win.js": "15646440b096b91dacec8371efc4cedb496ae975",
+    "main/042-build-window.js": "322a6f7245328122c971bafac07085f50a35a74b",
+    "main/043-page-view.js": "d80181c84d19883114033837be1895afc2a2f3f2",
+    "main/044-page-view.js": "20e23509bdce13dbb5688c064f14177ad76b0900",
+    "main/045-page-view.js": "4eafc192f6bdde5146b4873a694a445fd0b6041c",
+    "main/046-impact.js": "1f04025b4f20941d014cf9ecb2dd223ec986a56f",
+    "main/047-title.js": "6fead60c40afe4bba3262c75dc03e14a9332f2d5",
+    "main/048-board-view.js": "a3009b56ac088928593800281184be483c3748ac",
+    "main/049-tishi-view.js": "c5409bd22147c8601f86de32e40598bd0d5d9e6f",
+    "main/050-dugu.js": "91a1a14a48b577a05ac055d8f9945ab34c908512",
+    "main/051-tinh-nang-hien-chua-mo.js": "df99d3cd86e7dcd6f8d4c7af0bd65a05d1a50e91",
+    "main/052-build-btn.js": "671e8ad2723db0d6d614b4f746645a9c6d37de95",
+    "main/053-build-snoop.js": "d092063c6faf3661206b6d33f5c17e5a1558f331",
+    "main/054-build-win.js": "5990fd35a021929f24c3fd25ed73f9aaea1e6e1b",
+    "main/055-get-area.js": "9a41e48dbc34e808c3776267e26da8ec06e1f5c2",
+    "main/056-xem-am-khi-cua-ta.js": "890beec5ee479e92df22f08dec751de5e3daf82b",
+    "main/057-build-gray.js": "c070cb5a6f9220e4801ecdbc388933b7ed0827d8",
+    "main/058-build-intro.js": "c583c2459dbe314ec93bb35eefaa44b9e6531210",
+    "main/059-build-on.js": "6accf1f2c2ea0ac6f5ee927576c9aba87772d70b",
+    "main/060-build-window.js": "3df970671353e693e7ecb308d49eaba425067a72",
+    "main/061-mine-view.js": "07f990b40f3420bedb0f1f55e870af34c2629a3d",
+    "main/062-market-view.js": "afbbc110688bb0847f0cc1dae69a7579ab9b0674",
+    "main/063-get-lift.js": "db59e55f0d74c65ff850f136a2dde73b36d8fcec",
+    "main/064-refine-view.js": "6c68b9de9ef151e1a369308c0130dc32411ed96c",
+    "main/065-inlay-view.js": "51b3c3eb7bb16b514b409d17d2ff296150f7dca0",
+    "main/066-abs-view.js": "2062c5cde1069fb3d1a8abb18fd87441558e39dc",
+    "main/067-window-view.js": "a5d6eab7ff6bb2a8363f56487347f71fc9f4dc60",
+    "main/068-send-auto-confirm.js": "c44b4ff99df4d66b55bb11420aba9c9c26275a82",
+    "main/069-send-leave.js": "f23d03f29af7c2b4386ccf97517d5d329371efaf",
+    "main/070-forge-view.js": "ead9f1c93269bfb51abd807f22d648b49810691e",
+    "main/071-gem-view.js": "0d093f046118852fa89ceb8361b71861806aa773",
+    "main/072-synth-view.js": "522798bd359e65aeaaec370414982237fe176d17",
+    "main/073-ascend-view.js": "7182ca8addeff52638862703cff24dc3b5cd430e",
+    "main/074-card-view.js": "464395ed6d990d70d9b2c6f15181065a7e9c2ae6",
+    "main/075-canvas-view.js": "c8c4e9b050afaad041eb05a30de2dbc657cc68fa",
+    "main/076-build-flag-marks.js": "1b6c309b0aa2fc972814c1253bdd8840eae7fad7",
+    "main/077-cyc-view.js": "4092ef0fc93214608647becd3fab58d54fe60546",
+    "main/078-build-abs.js": "c8502aed1db1467af6c6b26c9508ecda5a11c9ba",
+    "main/079-win-view.js": "03da1b585958eda60a7790715096683e7503b406",
+    "main/080-build-list.js": "25cb95f7c6b1bfee0b4ded563d289937cf69d08e",
+    "main/081-build-mode-kuafu.js": "bf33df920c5b614984f04d710d94f66ea313553d",
+    "main/082-get-text-content.js": "6fe7c7d7e219f58a3ece9538f61bc6c7b7dc1da7",
+    "main/083-part.js": "63a1981107c3e3072627884ffd1a1bc97f1bc0c5",
+    "main/084-get-mocs.js": "969e45e6b485ff157d4111df8252c53d06eabad3",
+    "main/085-pill-view.js": "2512e59319af315d02ca2a9f83892770414392fa",
+    "main/086-hammer-view.js": "c13d31c93094906c027884b71299f3bac7f128c5",
+    "main/087-src.js": "91ee8e3c365a79053175199ced5c820faf4aa7c0",
+    "main/088-win-view.js": "1635068c0d6382db67a47d416aee843b2ddf4f72",
+    "main/089-draw-view.js": "75b2416082e4e73b545d195d19d79dd268f80a98",
+    "main/090-build-window.js": "b263ac1abcbe8ed9818b0cb7e13e16272f06f470",
+    "main/091-send-stop.js": "8a89624f2501628f8824f86c2f44d6c009a9f9f5",
+    "main/092-get-tu-lam-nv.js": "c420f2850ecf6660964b71c129be71cfa06b6707",
+    "main/093-build-kien.js": "ba5741fac9faf065043c18e1a356480e7face5d1",
+    "main/094-build-wrap.js": "edd0cc90c65bf1f26f1e5bcc3c6e89e5035a5b79",
+    "main/095-get-hanh-trang.js": "180af150e2b41b7fc726129dcaf8e13448db022f",
+    "main/096-get-nhat-trinh.js": "a937efba5076baab9fa16f2f421cbacffd06bec3",
+    "main/097-get-pho-ban.js": "566c4c66db2d74a7b9f7eeb744b20579d8be8b3f",
+    "main/098-get-san-lung.js": "0f6bd73c2d478d96abf9fe0119ae8eaf2aef1734",
+    "main/099-get-sat-tran.js": "118c885f4a343594dec2e5ee2af41af1f8f984b2",
+    "main/100-get-tong-quat.js": "6e31ee08e70724bf6129daf95e179d44392fca79",
+    "main/101-get-train.js": "724c50501b1d57a31768f8f1461980a0077fd7ac",
+    "main/102-get-truy-kich.js": "51aa6bff484e8f0466e35087aa46fe228e449904",
+    "main/103-part.js": "687bda1c775ec96e03abe401cd35416c09d4617b",
+    "main/104-depot-view.js": "798d986d29be1a7ac6644ec928353908c1e9bf0f",
+    "main/105-depot-view.js": "21a194be3f17d87ddf5b0e88d6f8b82be369ac55",
+    "main/106-window-view.js": "64e2eacc812a77c794972efd4c2c64cf66840c9d",
+    "main/107-build-line-text.js": "cf955141e8e0a603b3f939946efc6ce57a6647d0",
+    "main/108-build-lines.js": "4eea18dfcc30664cf447d789a3b58ebc9eb5a29c",
+    "main/109-danh-cho-dien-thoai.js": "5a658048adf6f5ec0afe0db8869cf3d34a98449d",
+    "main/110-portal-view.js": "8b725485c86815ca8ba64f8bd53514a0869fb322",
+    "main/111-build-mut-tip.js": "a73d814965958758c871678212f0189a4795ccea",
+    "main/112-build-hud.js": "f16a8b013b3c0d92a10dcf5bfef6edeacfe95b59",
+    "main/113-npc-id.js": "c737caa800506fb73f458bbb92047c9ed81b9f7a",
+    "main/114-and-record-view.js": "f29a381cc9160c1e6d01c8e47b91210a99ce97d5",
+    "main/115-part.js": "550c5975a07b8c077d0c2e48b2f02ed0c08eb847",
+    "main/116-get-heart.js": "3c6b35b95a4b96eab8cbffac4fc15c31f43e8b8b",
+    "main/117-vmap.js": "52b9e692d311aa68428f31d9f7cbea0ef6f8774d",
+    "main/118-typing.js": "0a535d3cd455347dbc938d7542f9954f13e818b6",
+    "main/119-part.js": "8f0f2a7b814e4901508ab4b633c889946dcd0689",
+    "main/120-may-view.js": "e7b6bb76aeadcdd5cd947d4992797cfcab8fd2e9",
+    "main/121-chien-view.js": "14cb6d3f03b6b01de966fc4c98fd64af8353e37a",
+    "main/122-build-nhap.js": "93a14cfb431e3edcf165cde8f75ebf18ede29a53",
+    "main/123-rot-view.js": "53d9d711cd9c12ec49edaa09379238cce1eeb705",
+    "main/124-build-touch.js": "b84941a7a4028b20853650c5a916efd77eb2c613",
+    "main/125-build-vl-cho-css.js": "652d89b1bc6a38845a4338a9be822c0c4b55b87a",
+    "main/126-part.js": "4571ed062736e3400f7c2532652c2dd1166406ff",
+    "main.js": "6fc19fa4c2abb994bf9173f791e598c7ddbe1073"
+   },
    "strings": 65579
   },
   "pc-CEUZPOJ5.js": {
+   "path": "arena/match-viewer-desktop.js",
    "src": "8514695713cc92bedf41f01e90bc92032bd92814",
-   "out": "f6684c2cc1259306f6682476c9bd07b1ef1f454e",
+   "out": {
+    "arena/match-viewer-desktop.js": "1a41b69d7313ad79266b85f21e3b694c682c35ae"
+   },
    "strings": 640
   },
   "portal-main.js": {
+   "path": "portal-main.js",
    "src": "be9d2ef6bad7192debc4a8884c250aeafb8db65c",
-   "out": "7695f5f7b4a6f63f6a44c76407c18811b432bcfa",
+   "out": {
+    "portal-main/1-portal-main.js": "e5d7a00465d0a3c1021dbdda7490321cd3210706",
+    "portal-main/2-scene.js": "e24ded25bd9ec34e3eadcae339294e1b53001044",
+    "portal-main/3-build-canvas.js": "3f0ebcbbd8be1b9b64a31354268025ea6332e205",
+    "portal-main/4-build-card.js": "22decc546f9439d569fc182805730945e8a69857",
+    "portal-main/5-part.js": "20ae7c946f8198f7d285d32f30d3c574326ea284",
+    "portal-main.js": "a9f014bd14dce0565f482effcb08ed7cc47e35f5"
+   },
    "strings": 2235
   },
   "res/tse.worker.js": {
+   "path": "res/tse.worker.js",
    "src": "9bab1593882686fed079a85b4d64ecee97f23c04",
-   "out": "71db0588664333ab86c32c8dc01a1755985cb1a5",
+   "out": {
+    "res/tse.worker.js": "59216063dba6478929b0e055c614d030f1a90f8b"
+   },
    "strings": 46
   },
   "trinh-duyet-nhung-Z5R56FUV.js": {
+   "path": "core/embedded-browser-notice.js",
    "src": "4891697bc24e793b859bd43a2c4205eee91ac7b5",
-   "out": "0d1365637f5c13a841cb3f0b0531e6700312b55f",
+   "out": {
+    "core/embedded-browser-notice.js": "d639f29d95789acbaa75cd38f51681e90bdc2d81"
+   },
    "strings": 201
   },
   "tse-decode-RNBD37CC.js": {
+   "path": "rendering/tse-decode.js",
    "src": "2ce76bf97816d0b6341ca26e71851b6b11f3c98d",
-   "out": "8ea948f8564d3770a1fb8ca8a4ba2191618ef6de",
+   "out": {
+    "rendering/tse-decode.js": "989e282bdfd103b692181f14542d444bb1624c11"
+   },
    "strings": 0
   }
  }

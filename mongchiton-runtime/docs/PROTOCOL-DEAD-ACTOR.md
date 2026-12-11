@@ -8,7 +8,7 @@ allowed; gameplay **mutations** are rejected with a Vietnamese notice. Previousl
 itself (app.cjs repositions a dead walker at packet 3/10061/10051; `gameplay.cjs` line ~565 silently
 no-ops a dead `[6,200,819,351,1120]`). This module states the rule in one place, additively.
 
-Module: `server/src/gameplay/dead-policy.cjs`. Wired in `app.cjs` as an early check in the dispatch chain,
+Module: `server/src/combat/dead-policy.cjs`. Wired in `app.cjs` as an early check in the dispatch chain,
 **after** `titles.handle` / `ranking` (so ranking + title reads still work while dead) and **before**
 `gameplay.handle`:
 

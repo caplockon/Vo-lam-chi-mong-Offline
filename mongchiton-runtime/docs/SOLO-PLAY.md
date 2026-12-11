@@ -2,13 +2,13 @@
 
 This server is often run by one person. This page lists every activity that normally needs other
 players, what needs them, and what the server does when nobody else is there. Each fallback is a
-**local rule**, not original behaviour. All of them live in `server/data/solo-rules.json`, and
+**local rule**, not original behaviour. All of them live in `server/data/social/solo-rules.json`, and
 `SOLO_RULES=/path/to/file.json` replaces that file. The multi-player path is unchanged: a fallback
 applies only when the other person is offline or there are not enough humans.
 
-Code: `server/src/gameplay/solo.cjs` (consent and stand-ins), plus small hooks in `arena.cjs`,
-`wedding.cjs`, `mentor.cjs`, `social.cjs`, `death.cjs`, `pvp.cjs` and `gameplay.cjs`.
-Tests: `server/tests/solo.test.cjs` (in-process) and `server/tests/solo-network.test.cjs`
+Code: `server/src/gameplay/social/solo-play.cjs` (consent and stand-ins), plus small hooks in `arena.cjs`,
+`wedding.cjs`, `mentor.cjs`, `teams-and-friends.cjs`, `death.cjs`, `pvp.cjs` and `gameplay.cjs`.
+Tests: `server/tests/social/solo-play.test.cjs` (in-process) and `server/tests/social/solo-play-network.test.cjs`
 (spawning, port 41810: a dungeon entry and a full Liên Đấu match over the wire).
 
 ## Building blocks

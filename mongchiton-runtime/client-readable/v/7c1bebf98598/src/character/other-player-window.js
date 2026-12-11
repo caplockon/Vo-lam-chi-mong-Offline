@@ -1,0 +1,16 @@
+import "./other-player-window/2-fight-title-view.js";
+export { PACKET as a } from "./other-player-window/1-build-team-win.js";
+export { PACKET2 as b } from "./other-player-window/1-build-team-win.js";
+export { LABELS2 as c } from "./other-player-window/1-build-team-win.js";
+export { yt as d } from "./other-player-window/1-build-team-win.js";
+export { wn as e } from "./other-player-window/1-build-team-win.js";
+export { kn as f } from "./other-player-window/1-build-team-win.js";
+export { OtherPlayerWindow as g } from "./other-player-window/1-build-team-win.js";
+export { readRecord as h } from "./other-player-window/1-build-team-win.js";
+export { readRecord2 as i } from "./other-player-window/1-build-team-win.js";
+export { LABELS3 as j } from "./other-player-window/1-build-team-win.js";
+export { Qe as k } from "./other-player-window/1-build-team-win.js";
+export { buildTeamWin as l } from "./other-player-window/1-build-team-win.js";
+export { pn as m } from "./other-player-window/2-fight-title-view.js";
+export { buildItem as n } from "./other-player-window/2-fight-title-view.js";
+export { buildConsort as o } from "./other-player-window/2-fight-title-view.js";

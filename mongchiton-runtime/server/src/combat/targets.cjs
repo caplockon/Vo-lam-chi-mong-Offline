@@ -1,4 +1,4 @@
-const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+const distance = (left, right) => Math.max(Math.abs(left.x - right.x), Math.abs(left.y - right.y));
 // Offensive area skills (mode 0/scope 2) are centered on the caster in this client.
 function selectTargets(caster, primary, def, actors) {
   const area = def.mode === 0 && def.scope === 2 && def.maxTargets > 1;
@@ -6,18 +6,18 @@ function selectTargets(caster, primary, def, actors) {
   const limit = Math.min(255, Math.max(1, def.maxTargets | 0));
   return [...actors]
     .filter(
-      (d) =>
-        d.hp > 0 &&
-        !d.respawning &&
-        d.entity?.scene === caster.scene &&
-        distance(caster, d) <= def.range,
+      (actor) =>
+        actor.hp > 0 &&
+        !actor.respawning &&
+        actor.entity?.scene === caster.scene &&
+        distance(caster, actor) <= def.range,
     )
-    .sort((a, b) =>
-      a.id === primary?.id
+    .sort((left, right) =>
+      left.id === primary?.id
         ? -1
-        : b.id === primary?.id
+        : right.id === primary?.id
           ? 1
-          : distance(caster, a) - distance(caster, b) || a.id - b.id,
+          : distance(caster, left) - distance(caster, right) || left.id - right.id,
     )
     .slice(0, limit);
 }

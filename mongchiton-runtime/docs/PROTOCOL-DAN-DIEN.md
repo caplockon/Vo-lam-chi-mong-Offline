@@ -10,7 +10,7 @@ server), `f` (server → client), `x` (system enum), `M` (status), `S` (Đan Đi
 (config reader), `j` (state reader), plus the shared `d` (item map) and `c` (i32 list) helpers.
 The page class `Bf`, the drawer and the request writers are inline in `main.js`; the extra panel
 `m-dan-dien-6U423634.js` only re-skins what `Bf` already built, and the Đan Điền Võ Học Đơn
-window is the sibling class `xb`. Decode with `node server/scripts/decode-chunk.cjs <chunk.js>`;
+window is the sibling class `xb`. Decode with `node server/scripts/client/decode-chunk.cjs <chunk.js>`;
 see `docs/CLIENT-CHUNKS.md`.
 
 All integers are big-endian, like the rest of the protocol (`network/codec.cjs`). Every request
@@ -99,7 +99,7 @@ by the server in S750.
   the Đan Điền tab itself is about — `Bích Linh Đơn`, icon 4748, a real entry of
   `resolved-data/original-mall.json` — i.e. the upgrade material. The same map gives 1222 → tab
   `lianti` and 1318 → tab `jingjie`.
-- **The eight learnable võ học are `server/data/skills.json` tab 9, ids 58001–58008.** Eight
+- **The eight learnable võ học are `server/data/combat/skills.json` tab 9, ids 58001–58008.** Eight
   skills, all `needLevel: 65`, each `book` equal to its own id, each `bookIcon: 4740`, and each
   `desc` opening with "[Đan Điền cấp N có thể học thông qua mật tịch]" for N = 1..8. That fixes the
   whole `skills` array *and* `maxSkill`: level N exposes exactly N skills. Three of them
@@ -113,7 +113,7 @@ by the server in S750.
 - **Quest gate, enforced since 2026-12-11** (as in the original): the guide's
   "Đan điền: mở sau nhiệm vụ của Trưởng Lão ở Tương Dương" and the page's
   "Hoàn thành nhiệm vụ phụ tuyến cấp 65 có thể tu luyện cấp kế tiếp" (`chunk-3LTENEVM` string
-  0x1f4). The publisher catalog (`server/data/tasks.json`) has exactly one level-65 Trưởng Lão quest
+  0x1f4). The publisher catalog (`server/data/quests/tasks.json`) has exactly one level-65 Trưởng Lão quest
   in Tương Dương: **510 "Đào Thực Tinh Túy"** (NPC 1724, scene 20002). The link 510 → Đan Điền is
   **inferred** from those two texts; the catalog itself does not name the reward. `open` stays 1;
   `unlocked` is the role's `dantian.unlocked`, set when 510 is handed in (`tasks.cjs` `onComplete` →
@@ -125,11 +125,11 @@ by the server in S750.
 
 ## What was implemented, and with which numbers
 
-`server/src/gameplay/dantian.cjs` + `server/data/dantian.json` + `server/tests/dantian.test.cjs`.
+`server/src/gameplay/martial-arts/dantian.cjs` + `server/data/martial-arts/dantian.json` + `server/tests/martial-arts/dantian.test.cjs`.
 
 **There is still no Đan Điền balance table in the client**, and nothing in this work changed that:
 
-- `server/scripts/client-data.cjs` decrypts every `data/*.json` the bundles reference. The
+- `server/scripts/assets/client-data.cjs` decrypts every `data/*.json` the bundles reference. The
   complete list recovered from the decoded string tables of every file under `src/` is the 27
   names already in `resolved-data/client-data/_index.json` — there is no `dantian.json`. Hashing
   every plausible name against the 236 `.vres` files in the mirror and decrypting all of them
@@ -144,7 +144,7 @@ nâng cấp là được"), the per-level numbers are a **local balance sample**
 |---|---|
 | `top`, `levels[].id`, `levels[].name` | captured (the eight Bát Quái names) |
 | `levels[].maxSkill` | captured — derived from the skills' own "[Đan Điền cấp N …]" desc lines |
-| `skills[]` (ids, names, descs, icons, `coolMs`, `useway`, `depParam`, `depValue`) | captured from `server/data/skills.json` tab 9 |
+| `skills[]` (ids, names, descs, icons, `coolMs`, `useway`, `depParam`, `depValue`) | captured from `server/data/combat/skills.json` tab 9 |
 | `schoolSkills` / `gangsterSkills` / `otherSkills` | captured — `chunk-YK442HTZ`'s own tab mapping |
 | `itemPill` 1307, `levels[].itemId`/`itemName` 1229 `Bích Linh Đơn` | captured from `main.js`'s item → panel map |
 | `minLevel` 61 | captured (guide step `dan-dien`) |
@@ -189,7 +189,7 @@ Deliberate omissions, so nothing is faked:
   handler chain (after `meridian.handle`, which returns `false` for `system = 2`),
   `dantian.login(ws)` on login, and `dantian.add(r)` folded into `stats()` next to `meridianAdd`
   (slots 0–4 only). `dantian.tiers(r)` belongs to the skill runtime, not `stats()`.
-- `server/src/gameplay/inventory.cjs` already splices `meridian.json`'s `items` into its item
+- `server/src/gameplay/items/inventory.cjs` already splices `meridian.json`'s `items` into its item
   definitions; `dantian.json`'s `items` (1229, 1307) need the same treatment or the two materials
   will not exist in the local catalog. 1229 is already a real mall item.
 

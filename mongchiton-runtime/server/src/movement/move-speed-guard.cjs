@@ -40,27 +40,27 @@ function stepPixels(ax, ay, bx, by) {
 function createSpeedGuard({ speed, now = () => Date.now() } = {}) {
   function bucketOf(ws) {
     const scene = ws.role.scene;
-    let b = ws.speedBucket;
-    if (!b || b.scene !== scene) {
+    let speedBucket = ws.speedBucket;
+    if (!speedBucket || speedBucket.scene !== scene) {
       // New socket or a scene change (transfer/portal): start full, do not penalise the fresh scene.
-      b = ws.speedBucket = { px: CAPACITY_PX, at: now(), scene };
+      speedBucket = ws.speedBucket = { px: CAPACITY_PX, at: now(), scene };
     }
-    return b;
+    return speedBucket;
   }
   // tiles: [[x,y],...] starting at the route's first tile, as walk-guard.route(b) returns.
   // Returns true to accept, false when the route is faster than the player could move.
   function charge(ws, tiles) {
     if (!tiles || tiles.length < 2) return true;
     const rate = Math.max(MIN_SPEED, speed ? speed(ws) : MIN_SPEED) * SPEED_TOLERANCE;
-    const b = bucketOf(ws);
-    const t = now();
-    b.px = Math.min(CAPACITY_PX, b.px + ((t - b.at) / 1000) * rate);
-    b.at = t;
+    const bucket = bucketOf(ws);
+    const currentTime = now();
+    bucket.px = Math.min(CAPACITY_PX, bucket.px + ((currentTime - bucket.at) / 1000) * rate);
+    bucket.at = currentTime;
     let cost = 0;
     for (let i = 1; i < tiles.length; i++)
       cost += stepPixels(tiles[i - 1][0], tiles[i - 1][1], tiles[i][0], tiles[i][1]);
-    if (cost > b.px) return false;
-    b.px -= cost;
+    if (cost > bucket.px) return false;
+    bucket.px -= cost;
     return true;
   }
   // Jumps / teleports / knockback move the player server-side and must not be charged as walking.
@@ -69,4 +69,12 @@ function createSpeedGuard({ speed, now = () => Date.now() } = {}) {
   }
   return { charge, reset, TILE_PX, DIAG_PX, CAPACITY_PX, BURST_TILES, SPEED_TOLERANCE };
 }
-module.exports = { createSpeedGuard, stepPixels, TILE_PX, DIAG_PX, CAPACITY_PX, BURST_TILES, SPEED_TOLERANCE };
+module.exports = {
+  createSpeedGuard,
+  stepPixels,
+  TILE_PX,
+  DIAG_PX,
+  CAPACITY_PX,
+  BURST_TILES,
+  SPEED_TOLERANCE,
+};

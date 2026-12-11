@@ -4,7 +4,7 @@ Read out of the original client, build `7c1bebf98598`. The panel chunk
 `m-danh-vong-CW2V4P5B.js` only decodes to CSS class names and the store method names it calls
 (`shop`, `setList`, `setBalance`, `bought`, `buy`); the `prestige` feature module in `main.js`
 owns the `socket.send` calls, and the store with the opcodes and the readers is
-`chunk-BKKQ4JUS.js`. Recover both with `node server/scripts/decode-chunk.cjs <chunk.js> 12000`;
+`chunk-BKKQ4JUS.js`. Recover both with `node server/scripts/client/decode-chunk.cjs <chunk.js> 12000`;
 see `docs/CLIENT-CHUNKS.md`.
 
 Where each piece lives:
@@ -113,7 +113,7 @@ Other client-side behaviour worth matching:
 - `u8 n` caps a tab at 255 rows; the captured table's largest tab is 12.
 - All 18 distinct item ids in `prestige.json` (`102301`, `102302`, `107301`–`112301`,
   `121301`–`124301`, `9114`, `723281`, `3003`–`3006`) now have definitions in
-  `server/data/original-items.json`, generated from this very table (name, icon, iconBig
+  `server/data/items/original-items.json`, generated from this very table (name, icon, iconBig
   verbatim; `limitGrade 40` read out of the captured `desc`; the equip slot from the id prefix;
   only the stat magnitudes sampled). Once the coordinator splices that file into
   `inventory.cjs`'s `defs`, `inventory.grant` succeeds and the purchases work. Until then the
@@ -165,7 +165,7 @@ scheduled cross-server window, so **neither path has a quest gate** and none is 
 | `arenaPool` | no | `{ get(role), set(role, value) }`; hands the Luận Kiếm pool to the arena module |
 | `now` | no | clock injection for the weekly reset (tests) |
 
-**Shared pool with the arena module.** `gameplay/arena.cjs` keeps the Luận Kiếm score in
+**Shared pool with the arena module.** `gameplay/activities/arena.cjs` keeps the Luận Kiếm score in
 `role.arena.prestige` and pushes packet 936 from its own `login`. When both modules are wired in,
 give this one `arenaPool: { get: r => arena.init(r).prestige, set: (r, v) => { arena.init(r).prestige = v; } }`;
 it then reads and spends that number and stops sending 936 itself, so there is exactly one source

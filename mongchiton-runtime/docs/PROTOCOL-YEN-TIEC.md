@@ -4,7 +4,7 @@ Read out of the original client, build `7c1bebf98598`. The `{name:"feast"}` stor
 drives the "Tiệc cưới" tab and its gift / dine panels (`src/m-tiec-cuoi-EBC3B7P6.js`, give-panel
 chunk `src/chunk-OMLPMDBO.js`). The three reply readers (`y` gifts, `v` view, `N` list) are in
 `src/chunk-HTKXDDLM.js`. All integers big-endian; `str` is `u16 len` + UTF-8. Server module:
-`server/src/gameplay/feast.cjs`. Balance table: `resolved-data/client-data/feast.json` (scene
+`server/src/gameplay/social/feast.cjs`. Balance table: `resolved-data/client-data/feast.json` (scene
 **20002**, three banquet types with `minCopper`, `tableIds` 21001-21003). This is the banquet the
 `docs/PROTOCOL-KET-HON.md` "out of scope" note pointed at; `wedding.cjs` already makes the spouse and
 the couple skills exist.
@@ -57,7 +57,7 @@ entities in scene 20002 (so the "walk to the table and click" path), and the new
 (1175 kind 0), which depends on that calendar. None of these have a client packet the player can send
 without the server event first, so nothing is invented for them.
 
-## LOCAL rules (`server/data/feast-rules.json`)
+## LOCAL rules (`server/data/social/feast-rules.json`)
 
 - `giftCopper` {1:100000, 2:250000, 3:1000000} and `hostCopper` {1:2.5M, 2:5M, 3:10M} are the
   amounts the **captured panel text** states (10/25/100 vạn lì xì; 250/500/1000 vạn to hold —

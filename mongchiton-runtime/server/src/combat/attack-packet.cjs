@@ -11,29 +11,51 @@
 //   PURE 16 "Sát thương thuần -N", ANQI_SILENT 32 (with MISS: no text), DOT 64 (damage-over-time tick).
 // The client labels a hit by its skill id range (Le in chunk-RULH24N7): 2001-2099 ám khí ("Ám khí -N",
 // shown only to the attacker and only without CRIT), 55000-55099 mount, 57001-57099 tiễn thuật.
-const FLAG = Object.freeze({ CRIT: 1, MISS: 2, DEAD: 4, JUMP: 8, PURE: 16, ANQI_SILENT: 32, DOT: 64 });
+const FLAG = Object.freeze({
+  CRIT: 1,
+  MISS: 2,
+  DEAD: 4,
+  JUMP: 8,
+  PURE: 16,
+  ANQI_SILENT: 32,
+  DOT: 64,
+});
 const S_ATTACK = 109;
 
 // A hit that leaves the target at 0 HP carries DEAD: the client's landHit then plays the death at once
 // (entityDied) instead of a hurt pose on a corpse; the S 111 that follows is ignored by an already-dead
 // actor. A DOT tick never does: the client reads DOT first (landDot) and has no death path there.
-function writeAttack(w, { attacker, target, skill = 0, dmg = 0, flags = 0, hp = 0 }) {
+function writeAttack(writer, { attacker, target, skill = 0, dmg = 0, flags = 0, hp = 0 }) {
   hp = Math.max(0, hp | 0);
   if (hp === 0 && !(flags & FLAG.DOT)) flags |= FLAG.DEAD;
-  return w.u32(attacker >>> 0).u32(target >>> 0).i32(skill | 0).i32(dmg | 0).u8(flags & 0xff).i32(hp);
+  return writer
+    .u32(attacker >>> 0)
+    .u32(target >>> 0)
+    .i32(skill | 0)
+    .i32(dmg | 0)
+    .u8(flags & 0xff)
+    .i32(hp);
 }
 
 // Body offsets, for tests and tools that read the packet back.
-const OFFSET = Object.freeze({ attacker: 0, target: 4, skill: 8, dmg: 12, flags: 16, hp: 17, size: 21 });
+const OFFSET = Object.freeze({
+  attacker: 0,
+  target: 4,
+  skill: 8,
+  dmg: 12,
+  flags: 16,
+  hp: 17,
+  size: 21,
+});
 
-function readAttack(b) {
+function readAttack(body) {
   return {
-    attacker: b.readUInt32BE(0),
-    target: b.readUInt32BE(4),
-    skill: b.readInt32BE(8),
-    dmg: b.readInt32BE(12),
-    flags: b[16],
-    hp: b.readInt32BE(17),
+    attacker: body.readUInt32BE(0),
+    target: body.readUInt32BE(4),
+    skill: body.readInt32BE(8),
+    dmg: body.readInt32BE(12),
+    flags: body[16],
+    hp: body.readInt32BE(17),
   };
 }
 

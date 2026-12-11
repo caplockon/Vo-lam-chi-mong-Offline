@@ -6,31 +6,31 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-function readScene(dir, f) {
-  return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+function readScene(dir, fileName) {
+  return JSON.parse(fs.readFileSync(path.join(dir, fileName), 'utf8'));
 }
 
 // Returns { scenes: Map<id, scene>, added: { base: [ids], layers: { dir: [ids] } } }.
 function loadScenes(baseDir, layerDirs = []) {
   const scenes = new Map();
   const added = { base: [], layers: {} };
-  for (const f of fs.readdirSync(baseDir)) {
-    if (!f.endsWith('.json')) continue;
-    const s = readScene(baseDir, f);
-    scenes.set(s.id, s);
-    added.base.push(s.id);
+  for (const fileName of fs.readdirSync(baseDir)) {
+    if (!fileName.endsWith('.json')) continue;
+    const scene = readScene(baseDir, fileName);
+    scenes.set(scene.id, scene);
+    added.base.push(scene.id);
   }
   for (const dir of layerDirs) {
     if (!dir || !fs.existsSync(dir)) continue;
     const ids = [];
-    for (const f of fs.readdirSync(dir)) {
-      if (!f.endsWith('.json')) continue;
-      const s = readScene(dir, f);
-      if (scenes.has(s.id)) continue; // base wins: never touch an existing scene
-      scenes.set(s.id, s);
-      ids.push(s.id);
+    for (const fileName of fs.readdirSync(dir)) {
+      if (!fileName.endsWith('.json')) continue;
+      const scene = readScene(dir, fileName);
+      if (scenes.has(scene.id)) continue; // base wins: never touch an existing scene
+      scenes.set(scene.id, scene);
+      ids.push(scene.id);
     }
-    added.layers[dir] = ids.sort((a, b) => a - b);
+    added.layers[dir] = ids.sort((left, right) => left - right);
   }
   return { scenes, added };
 }

@@ -7,20 +7,20 @@ Read out of the original client, build `7c1bebf98598`.
 1. **Võ học cảnh giới** — the seven-tier badge drawn from the *sum of a character's skill levels*
    (thresholds `100, 250, 450, 700, 1000, 1400, 1900` in `chunk-YK442HTZ.js`, art
    `ui.jingjie.j1..j7`, shown both in the skill window and as look entry `kind = 52`). This is
-   purely derived and is **already implemented** in `server/src/gameplay/appearance.cjs`
+   purely derived and is **already implemented** in `server/src/gameplay/character/appearance.cjs`
    (`realm()` + look kind 52). It has no packets of its own.
 2. **Cảnh giới (Jingjie)** — the ten-realm Tàng Kinh Các progression, the third tab of the
    character window's "Mạch / Rèn luyện / Cảnh Giới / Đan điền" group. That is what the rest of
-   this document describes, and it is implemented in `server/src/gameplay/jingjie.cjs` — with
+   this document describes, and it is implemented in `server/src/gameplay/martial-arts/jingjie.cjs` — with
    sampled balance numbers; see "What was implemented, and with which numbers" below before
-   trusting any figure in `server/data/jingjie.json`.
+   trusting any figure in `server/data/martial-arts/jingjie.json`.
 
 Opcodes and readers for the whole tab group are in `chunk-R36NKMCD.js`: `p` (client → server),
 `f` (server → client), `x` (system enum), `M` (status), `A` (Cảnh giới actions), `U` (config
 reader), `v` (state reader). The page class is `H` in `chunk-NZQHGTL2.js` (exported as `c`),
 the shared learn drawer is `E` in the same chunk, the request writers are inline in `main.js`,
 and `m-canh-gioi-HDVHUCMW.js` only re-skins the page. Decode with
-`node server/scripts/decode-chunk.cjs <chunk.js>`; see `docs/CLIENT-CHUNKS.md`.
+`node server/scripts/client/decode-chunk.cjs <chunk.js>`; see `docs/CLIENT-CHUNKS.md`.
 
 All integers are big-endian (`network/codec.cjs`). Every request starts with `u8 op`.
 
@@ -112,11 +112,11 @@ These are the only Cảnh giới numbers in the client; everything else arrives 
 
 ## What was implemented, and with which numbers
 
-`server/src/gameplay/jingjie.cjs` + `server/data/jingjie.json` + `server/tests/jingjie.test.cjs`.
+`server/src/gameplay/martial-arts/jingjie.cjs` + `server/data/martial-arts/jingjie.json` + `server/tests/martial-arts/jingjie.test.cjs`.
 
 **There is still no Cảnh giới balance table in the client**, and nothing in this work changed that:
 
-- `server/scripts/client-data.cjs` decrypts every `data/*.json` the bundles reference. The names
+- `server/scripts/assets/client-data.cjs` decrypts every `data/*.json` the bundles reference. The names
   recovered from the decoded string tables of every file under `src/` are the 27 already in
   `resolved-data/client-data/_index.json`; there is no `jingjie.json`. Decrypting all 236
   `.vres` files in the mirror confirms it: 27 are those tables, the remaining 209 are scene JSON
@@ -182,7 +182,7 @@ Notes on the samples, all restated in `jingjie.json`'s `"source"` / `"_sampled"`
   `meridian.handle` and `dantian.handle` does not matter), `jingjie.login(ws)` on login, and
   `jingjie.add(r)` folded into `stats()` next to `meridianAdd`. `jingjie.tiers(r)` belongs to the
   skill runtime, `jingjie.special(r)` to combat; neither belongs in `stats()`.
-- `server/src/gameplay/inventory.cjs` already splices `meridian.json`'s `items` into its item
+- `server/src/gameplay/items/inventory.cjs` already splices `meridian.json`'s `items` into its item
   definitions; `jingjie.json`'s `items` (1318 Tàng Kinh Bí Quyển) needs the same treatment or the
   material will not exist in the local catalog at all.
 

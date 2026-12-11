@@ -1,7 +1,7 @@
 # Thẻ may mắn protocol (属性打造卡 / "Bùa May Mắn")
 
 Read out of the original client, build `7c1bebf98598`. Server module:
-`server/src/gameplay/luckycard.cjs`. Data: `resolved-data/client-data/luckycard.json`.
+`server/src/gameplay/equipment/lucky-card.cjs`. Data: `resolved-data/client-data/luckycard.json`.
 
 ## It is not a lucky-draw
 
@@ -27,9 +27,9 @@ only ever sends `1105`; there is no draw, claim or odds packet, because there is
 ## What is implemented, and what is skipped
 
 This server **does not model equipment 附加属性 (extra-attribute lines)** at all: the shared item
-record (`gameplay/economy-wire.cjs writeRecord` and `gameplay/inventory.cjs snapshot`) always writes
+record (`gameplay/economy/economy-wire.cjs writeRecord` and `gameplay/items/inventory.cjs snapshot`) always writes
 empty `stars`/`opts`, so every instance has zero lines. The card's whole job is to rewrite those
-lines, so there is nothing for it to act on. `luckycard.cjs` therefore:
+lines, so there is nothing for it to act on. `lucky-card.cjs` therefore:
 
 - serves the **wire protocol faithfully** — `handle(1105)` validates the slot holds a real
   equipment (`kind 2`) and answers `1107`; `open(ws)` sends `1106`;
@@ -43,7 +43,7 @@ lines, so there is nothing for it to act on. `luckycard.cjs` therefore:
   with a Vietnamese notice, and nothing is spent.
 
 To make the precondition reachable, Tẩy luyện may roll up to **5** lines (was 4); that is a local
-balance choice in `server/data/equip-upgrade.json`.
+balance choice in `server/data/equipment/equip-upgrade.json`.
 
 No lucky draw or rewards exist: the client has no such feature in this build. There is no admin action;
 the lines themselves are editable through the `equip-forge` admin action.

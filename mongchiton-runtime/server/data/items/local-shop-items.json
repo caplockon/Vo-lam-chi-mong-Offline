@@ -1,0 +1,14 @@
+{
+  "_comment": "LOCAL shop rows, not original data. The publisher shop lists (resolved-data/publisher/shop-items.json) sell the base gear of levels 1-60 only, so the 84 base pieces of levels 80/100/120 (positions 1-12: the four sects' pieces plus the sect-free ones) could never be obtained. These rows add them to Tương Dương (20002), the scene that already sells the level-60 tier, priced at each definition's own publisher buyPrice (15000 / 30000 / 60000). Merged into the publisher shop lists by server/src/catalog/shops.cjs, and only when the publisher layer is present. See docs/PUBLISHER-DATA.md.",
+  "shops": {
+    "20002": [
+    101511, 101521, 101531, 101541, 101611, 101621, 101631, 101641, 101711, 101721, 101731, 101741,
+    102501, 102502, 102601, 102602, 102701, 102702, 103511, 103521, 103531, 103541, 103611, 103621,
+    103631, 103641, 103711, 103721, 103731, 103741, 104511, 104521, 104531, 104541, 104611, 104621,
+    104631, 104641, 104711, 104721, 104731, 104741, 105511, 105521, 105531, 105541, 105611, 105621,
+    105631, 105641, 105711, 105721, 105731, 105741, 106511, 106521, 106531, 106541, 106611, 106621,
+    106631, 106641, 106711, 106721, 106731, 106741, 107501, 107601, 107701, 108501, 108601, 108701,
+    109501, 109601, 109701, 110501, 110601, 110701, 111501, 111601, 111701, 112501, 112601, 112701
+    ]
+  }
+}

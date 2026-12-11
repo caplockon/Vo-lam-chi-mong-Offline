@@ -1,8 +1,8 @@
 # Công pháp protocol: Dịch Cân Kinh, Độc Cô Cửu Kiếm, Giáng Long Thập Bát Chưởng
 
 Read out of the original client, build `7c1bebf98598`. The "Công pháp" panel has three tabs:
-Dịch Cân Kinh (`dck`, `server/src/gameplay/dck.cjs`), Độc Cô Cửu Kiếm (`dugu`, `dugu.cjs`) and
-Giáng Long Thập Bát Chưởng (`gl18`, `gl18.cjs`). The three share one opcode block, one `Result`
+Dịch Cân Kinh (`dck`, `server/src/gameplay/martial-arts/dich-can-kinh.cjs`), Độc Cô Cửu Kiếm (`dugu`, `dugu.cjs`) and
+Giáng Long Thập Bát Chưởng (`gl18`, `giang-long.cjs`). The three share one opcode block, one `Result`
 and one `Look` packet, discriminated by a `manual` byte, so the whole block is listed here. All
 three are implemented.
 
@@ -13,15 +13,15 @@ drawer `_`, the hidden-attribute window `R`, all five readers (`mt` DckState, `k
 `chunk-TT4VHDC7.js`. The Độc Cô page class `Gf`, the Dịch Cân Kinh page `Ff`, the per-system
 `manual` ids and level gates (`Bi`), the Look-to-state converter `qJ` and the request writers are
 inline in `main.js`; `m-cong-phap-G32CDZEP.js` only re-skins those pages. Decode with
-`node server/scripts/decode-chunk.cjs <chunk.js>`; see `docs/CLIENT-CHUNKS.md`.
+`node server/scripts/client/decode-chunk.cjs <chunk.js>`; see `docs/CLIENT-CHUNKS.md`.
 
 Balance data for all three lives in `resolved-data/client-data/kungfu.json`
 (`props`, `special`, `items` 7, `skills` 18, `dichCanKinh` 12, `dugu` 9, `gl18` 19). The client
 loads it as `data/kungfu.json`. The few numbers it does not carry are local rules, kept in
-`server/data/kungfu-rules.json` (Dịch Cân Kinh, Giáng Long) or as marked constants (Độc Cô).
+`server/data/martial-arts/kungfu-rules.json` (Dịch Cân Kinh, Giáng Long) or as marked constants (Độc Cô).
 
 The tabs show only when the client's feature map (`game.features`, filled by S1190) has the tab's
-`Bi[].feature` open: 2090 `dck`, 2070 `dugu`, 2077 `gl18`. `gameplay/unlocks.cjs` sends them open
+`Bi[].feature` open: 2090 `dck`, 2070 `dugu`, 2077 `gl18`. `gameplay/character/unlocks.cjs` sends them open
 at login (`docs/FEATURE-UNLOCKS.md`); the level gates (`Bi[].level` 61 / 62 / 70) stay, in the
 client and server-side on every learn.
 
@@ -90,7 +90,7 @@ Inbound sizes in `validate()`: 760 → 1, 761 → 2, 762 → 1, 763 → 1, 764 �
   - `ready` is read but not drawn by this build.
 
 All five layouts are checked against readers that mirror the client's in
-`server/tests/kungfu.test.cjs` (dck, gl18, Result, Look) and `dugu.test.cjs`.
+`server/tests/martial-arts/kungfu.test.cjs` (dck, gl18, Result, Look) and `dugu.test.cjs`.
 
 ## The `dugu` table
 
@@ -120,7 +120,7 @@ thuộc tính ẩn", "Kích hoạt xong sẽ nhận được điểm thuộc tí
 "Lĩnh ngộ thất bại sẽ tăng điểm chúc phúc nhất định; điểm chúc phúc càng cao xác suất nâng cấp
 thành công càng lớn". Using item 1231 opens this tab (`0x4cf → kungfu:open {manual:"dugu"}`).
 
-## What `server/src/gameplay/dugu.cjs` does with it
+## What `server/src/gameplay/martial-arts/dugu.cjs` does with it
 
 Implemented, with the real table. Local decisions, all marked in the source:
 
@@ -144,7 +144,7 @@ Implemented, with the real table. Local decisions, all marked in the source:
 Bag counts (`have`, costs) read bag slots only (`slot >= 100`); an earlier version counted the
 worn-gear slots below 100 instead, so items in the bag never showed or paid.
 
-## Dịch Cân Kinh: the `dichCanKinh` table and `server/src/gameplay/dck.cjs`
+## Dịch Cân Kinh: the `dichCanKinh` table and `server/src/gameplay/martial-arts/dich-can-kinh.cjs`
 
 Twelve rows, `id` 1..12 (`Vi Đà Hiến Chử` … `Điếu Vĩ Thế`). The page shows `rows[view - 1]`
 ("Lĩnh ngộ thức này có kỹ năng sau": `attack`/`defence`/`hp`/`mp`/`sp`, then
@@ -184,7 +184,7 @@ Twelve rows, `id` 1..12 (`Vi Đà Hiến Chử` … `Điếu Vĩ Thế`). The pa
   learned. Items 9408/2042/1231 are not sent to the server on use: the client opens the tab
   itself (`Tct`/`xct` in main.js).
 
-## Giáng Long Thập Bát Chưởng: the `gl18` table and `server/src/gameplay/gl18.cjs`
+## Giáng Long Thập Bát Chưởng: the `gl18` table and `server/src/gameplay/martial-arts/giang-long.cjs`
 
 Nineteen rows, `grade` 0..18, `show` 1..18 (rows 17 and 18 both show 18). Read from the page:
 
@@ -226,7 +226,7 @@ Implemented:
 - MP cost of the chưởng (88001-88003): these tiers have no skill-runtime rule. S211 `mpCost` and
   the amount a cast charges (`gameplay.cjs` `chuongMp`) both use the original client's tooltip
   formula, chunk-YK442HTZ `ut`: `round(10 + res.depValue × level / 10)`. The client uses it when
-  the server sends 0. `depValue` is 10/80/580 (`server/data/skills.json`) and level is the thức
+  the server sends 0. `depValue` is 10/80/580 (`server/data/combat/skills.json`) and level is the thức
   count, so the cost is 16..21 (88001), 106..146 (88002) and 1054 (88003). Other skills without
   a rule still show and charge the old flat 10.
 - An attempt spends the items and the copper whatever the outcome; chance and the full-bar rule
@@ -236,7 +236,7 @@ Implemented:
   learned skill except the chưởng itself and the basic attack 50000 (`skill-stats.cjs level()`).
 - The chưởng: from thức 6 (the skill text and the page's grey-until-6 icon) the character holds
   the tier `rows[grade].skill` at level = thức count; a tier change replaces the old id and keeps
-  its shortcut slot. It is a mode-1 single-target attack in `server/data/skills.json`, so it goes
+  its shortcut slot. It is a mode-1 single-target attack in `server/data/combat/skills.json`, so it goes
   through the normal cast path (damage `atk + level × 10`).
 - Tổ hợp (Gl18Mix): slot `1..unlock` only; `skillId` must be in `special.mixSkills` and learned
   by the character (local, `gl18.mixNeedsLearned`), 0 clears. A skill already in another slot
@@ -259,7 +259,7 @@ Implemented:
   grants or removes a skill. `dck.use` joins the item-use chain for item 1317.
 - `dugu.login` runs from `app.cjs`'s login and admin-refresh lists. `dck` and `gl18` expose the
   same `login(ws)`, but nothing pushes them unasked: the pages request their state when opened.
-- 775 (`GM`) is consumed by `dck.cjs` with no answer and no change, whatever the `manual` byte.
+- 775 (`GM`) is consumed by `dich-can-kinh.cjs` with no answer and no change, whatever the `manual` byte.
 - Items: `require("./dugu.cjs").items` is `kungfu.json.items` (1231, 1317, 2042, 9298, 9408,
   9494, 9495) with the material shape the mall gives 1231/2042/9408 (kind 1, stack 99999,
   flags 11); `inventory.cjs` splices them into its catalog, so they can be granted by the admin

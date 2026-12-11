@@ -5,12 +5,12 @@
   "main": "index.js",
   "scripts": {
     "start": "node server/index.cjs",
-    "test": "node --test server/tests/*.test.cjs",
-    "db:migrate": "node server/scripts/migrate.cjs",
-    "db:import": "node server/scripts/import-state.cjs",
-    "client:readable": "node server/scripts/deobfuscate-client.cjs",
-    "client:readable:check": "node server/scripts/deobfuscate-client.cjs --check",
-    "client:verify": "node server/scripts/verify-readable-client.cjs"
+    "test": "node --test server/tests/*/*.test.cjs",
+    "db:migrate": "node server/scripts/database/migrate.cjs",
+    "db:import": "node server/scripts/database/import-state.cjs",
+    "client:readable": "node server/scripts/client/deobfuscate-client.cjs",
+    "client:readable:check": "node server/scripts/client/deobfuscate-client.cjs --check",
+    "client:verify": "node server/scripts/client/verify-readable-client.cjs"
   },
   "keywords": [],
   "author": "",

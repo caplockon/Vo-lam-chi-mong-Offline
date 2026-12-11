@@ -2,7 +2,7 @@
 
 Read out of the original client, build `7c1bebf98598`. These systems all ride **one** packet family —
 the equip family that `chunk-XO7GRDPU.js` defines — the same one the Đồ Đằng engrave (op 14) already
-uses (`docs/PROTOCOL-DO-DANG.md`, `server/src/gameplay/tuteng.cjs`). `server/src/gameplay/equip-upgrade.cjs`
+uses (`docs/PROTOCOL-DO-DANG.md`, `server/src/gameplay/equipment/tuteng.cjs`). `server/src/gameplay/equipment/equip-upgrade.cjs`
 implements the rest of that family; `tuteng.cjs` keeps op 14. All integers are big-endian
 (`network/codec.cjs`).
 
@@ -60,7 +60,7 @@ Bodies (from the store class in `main.js`; every member is a fixed size `codec.v
 Correction 2026-12-11: an earlier version of this page (and of the server) gave 704/710/717 the 7-byte
 `start()` layout, so opening Thiên sinh, Khảm ngọc or Thăng cấp closed the socket. The three writers
 above were re-read from the store class in both the readable and the obfuscated `main.js` of build
-7c1bebf98598 (decoded with `server/scripts/decode-chunk.cjs`).
+7c1bebf98598 (decoded with `server/scripts/client/decode-chunk.cjs`).
 - **C 708 Agree**: `u8 op · i16 slot · u8 yes` (4 bytes)
 - **S 720 Info**: `u8 op · i16 slot · i32 itemId · i32 rate · i32 cost · i32 material · i32 count · i32 reward · i32 extra`
 - **S 721 Bar**: `u8 op · i32 ms`
@@ -100,7 +100,7 @@ u8  ascend
 `opts`/`gems` carry a 1-byte attribute `type`; the client's codes are 1 atk, 2 def, 3 crit,
 4 dodge, 5 attack speed (not modelled here), 7 hp, 8 mp, 9 pp (chunk-QG56HPWB; the tooltip skips a row whose
 type it does not know). Until inventory version 3 this server wrote 5-7 for hp, mp, pp; `init` converts
-old saves. The code and the maximum per row are in `server/src/data/gear-options.cjs`. `inventory.cjs` previously wrote the three count bytes as `0`
+old saves. The code and the maximum per row are in `server/src/catalog/gear-options.cjs`. `inventory.cjs` previously wrote the three count bytes as `0`
 (so stars/opts/gems never reached the client). It now emits the variable-length blocks through the
 shared helper `writeInstanceTail(w, it)`, used by `snapshot` (S241 bag), `body` (S241 worn) and
 `writeItem` (trade/mail/stall/ranking). For an item with no upgrades the bytes are **identical** to
@@ -151,7 +151,7 @@ The stat bonuses reach combat through `equip-upgrade.cjs bonuses(role)`, which `
 folds into the gear/passive sums the sheet (S380) and self-attr (S113) report, so the enhancement,
 gems, opts, innate and ascend are real combat stats, not just tooltip text.
 
-## Local balance (sampled, not captured) — `server/data/equip-upgrade.json`
+## Local balance (sampled, not captured) — `server/data/equipment/equip-upgrade.json`
 
 None of the odds, costs or stat values were captured (the client carries only panel text and the
 opcode tables). Every curve is this server's own, flagged LOCAL like the EXP, respawn and Đồ Đằng
@@ -181,7 +181,7 @@ the rate by +500 per crystal (C701 `extra` = how many to spend, capped at 10).
 **Rows per quality**: white 0, blue 3, green 4, purple 5, gold 6. Green is original (`prestige.json`: "trang
 bị Lục thêm 4 dòng"), and so is white having none; purple and gold are the operator's rule, blue is inferred.
 
-**Tẩy luyện**: Đá Tinh Luyện (1003) + 50 000 đồng; a coloured piece rolls the rows of its quality, any other 2-5 lines of random types (5 so Bùa May Mắn, which needs five lines of one type, can be reached; see luckycard.cjs) with values scaled
+**Tẩy luyện**: Đá Tinh Luyện (1003) + 50 000 đồng; a coloured piece rolls the rows of its quality, any other 2-5 lines of random types (5 so Bùa May Mắn, which needs five lines of one type, can be reached; see lucky-card.cjs) with values scaled
 by the item's `limitGrade`. 100% produces a result (no destroy); the player keeps new or old via the
 Confirm.
 
@@ -203,7 +203,7 @@ catalog and are substituted (named in the data file):
 Everything else (Đá Thăng Cấp 1004, Đá May Mắn 1011, Hồn Phù 1006, Đá Dưỡng Thiên 1021, gems
 6101-6106) is a real catalog id.
 
-## Trang bị tổ hợp — S1214 Sets (`gameplay/equip-sets.cjs`)
+## Trang bị tổ hợp — S1214 Sets (`gameplay/equipment/equip-sets.cjs`)
 
 The character panel's star badge (chunk-E7IVD3HZ) lists "[Danh sách trang bị tổ hợp tự động kích hoạt]".
 The client owns the five texts and their parameters; the server sends only the counts in **S1214**

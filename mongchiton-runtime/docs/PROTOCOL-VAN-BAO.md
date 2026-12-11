@@ -2,7 +2,7 @@
 
 Fresh packet range **3070–3073 (0xbfe–0xc01)**. ADD-SAFE: the mirrored build `7c1bebf98598` ships no Vạn Bảo
 Các panel, never sends these, and ignores the S packets — dormant for it. Server module:
-`server/src/gameplay/van-bao.cjs`. LOCAL rules: `server/data/van-bao.json`. Capture:
+`server/src/gameplay/newer-build/van-bao.cjs`. LOCAL rules: `server/data/newer-build/van-bao.json`. Capture:
 `resolved-data/client-data-29ee050459b0/ported-modules.json`.
 
 ## Correction to the build delta
@@ -32,7 +32,7 @@ S→C
   `price × lệnh × mult` (packet 850 refreshes the wallet). The round then resets.
 - **login** pushes only when the role has an open round.
 
-## Local numbers (server/data/van-bao.json)
+## Local numbers (server/data/newer-build/van-bao.json)
 The reward groups (cells → gem ids, per-group multiplier), the Giám Bảo Lệnh price and round duration, and the
 token id are LOCAL balance the client does not carry (gem ids and the token id are local placeholders).
 
@@ -40,6 +40,6 @@ token id are LOCAL balance the client does not carry (gem ids and the token id a
 `actions.cjs` action **van-bao** `{ clear:true }` cancels an open giám-bảo round (live).
 
 ## Tests
-`server/tests/van-bao.test.cjs` — dormant login, the info round-trip (groups/price/token/left), a pick submit
+`server/tests/newer-build/van-bao.test.cjs` — dormant login, the info round-trip (groups/price/token/left), a pick submit
 that spends lệnh and opens a round, refusal without lệnh, the timed reveal, and a winning reveal locking
 `price × lệnh × mult` TPoint.

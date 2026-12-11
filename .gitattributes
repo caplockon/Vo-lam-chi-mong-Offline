@@ -2,7 +2,7 @@
 *.sh  text eol=lf
 *.bat text eol=crlf
 *.ps1 text eol=crlf
-# Mirrored client assets (server/scripts/fetch-assets.cjs): never let autocrlf touch them.
+# Mirrored client assets (server/scripts/assets/fetch-assets.cjs): never let autocrlf touch them.
 *.vres binary
 *.vdat binary
 *.tse  binary
@@ -11,6 +11,6 @@
 *.jpg  binary
 *.webp binary
 *.avif binary
-# Generated readable client (mongchiton-runtime/server/scripts/deobfuscate-client.cjs): LF on every OS,
+# Generated readable client (mongchiton-runtime/server/scripts/client/deobfuscate-client.cjs): LF on every OS,
 # so manifest.json hashes match after a Windows checkout; collapsed in GitHub diffs.
 mongchiton-runtime/client-readable/** text eol=lf linguist-generated=true

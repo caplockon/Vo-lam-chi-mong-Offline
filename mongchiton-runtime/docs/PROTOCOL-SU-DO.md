@@ -15,7 +15,7 @@ The store that wraps them — `send: (op, fn) => socket.send(878, w => { w.u8(op
 whole UI (`UG` finder, `qG` roster tab, `GG` rewards, `FG` recommendations). `src/m-su-do-4X3AKBOA.js`
 is only an alternative skin and calls the same store.
 
-Recover both with `node server/scripts/decode-chunk.cjs <chunk.js> 12000`; see
+Recover both with `node server/scripts/client/decode-chunk.cjs <chunk.js> 12000`; see
 `docs/CLIENT-CHUNKS.md` for the method. All integers are big-endian and `str` is
 `u16 length` + UTF-8, like the rest of the protocol (`network/codec.cjs`).
 
@@ -82,7 +82,7 @@ and `text` (the Vietnamese panel strings).
   carries exp as `f64` and prestige as `i32`, but no original table exists. `mentor.cjs` accrues
   `200 × level` exp and `5` prestige per 5-level step, to both sides, lazily on login/tick.
 - **Cường Thân Dược.** `mentor.json` carries no item or buff id for it, so the tonic is a fully
-  local definition: **900003 "Cường Thân Dược (local)"** in `server/data/original-items.json`
+  local definition: **900003 "Cường Thân Dược (local)"** in `server/data/items/original-items.json`
   (icon borrowed from the captured Đào Thực Tinh Túy, `drugType 0`). Ops 12/13 now hand out a
   real item:
   - **op 12 `CraftMedicine`** (master): needs at least one đồ đệ and a fresh `craftDay`. Grants
@@ -121,7 +121,7 @@ const mentor = require("./mentor.cjs")({
 
 `grant` is now load-bearing for three paths, not one: `ShopBuy` (items 2001–2005),
 `CraftMedicine` and `TakeMedicine`. All four item ids come from
-`server/data/original-items.json`, so the splice below is a prerequisite for any of them.
+`server/data/items/original-items.json`, so the splice below is a prerequisite for any of them.
 
 Then chain `if (mentor.handle(ws, id, b)) return true;` in `handle`, call `mentor.login(ws)` from
 the login path, `mentor.tick(ws)` from the 50 ms tick (it self-throttles to 2 s) and
@@ -172,7 +172,7 @@ sibling — original-mall **2007 "Lệnh Ân Sư"** — is `kind 3`, `flags 11`,
 `drugType 12`, `drugValue 50 000 000`. `drugType 12` is the one captured exp-grant drug type, so
 all five are shaped like 2007; only the `drugValue` curve (10 000 / 25 000 / 50 000 / 200 000 /
 500 000, scaled off the captured prices) is sampled. They are in
-`server/data/original-items.json`.
+`server/data/items/original-items.json`.
 
 **The originals win.** `inventory.cjs`'s local starter gear currently squats on three of those
 ids and must be renumbered out of the way:
@@ -196,19 +196,19 @@ Two follow-ups for the renumbering, both inside `inventory.cjs`:
 - The three rows carry `buyPrice`/`shopType`, so they are sold by the Thợ Rèn / Gấm Vóc / Trang
   Sức merchants; the renumbered ids must keep those fields, and the new 2001–2005 rows must
   **not** gain a `buyPrice` (they would otherwise show up in the same merchant windows —
-  `server/tests/original-items.test.cjs` asserts they have none).
+  `server/tests/items/original-items.test.cjs` asserts they have none).
 
 The module itself needs no change: it passes the captured `shop[].item` through untouched.
 
 ### The splice
 
-`server/data/original-items.json` is `{ source, items }`, where `items` is a flat array of 92
+`server/data/items/original-items.json` is `{ source, items }`, where `items` is a flat array of 92
 definitions in exactly the shape `inventory.cjs`'s `definitions()` writes, ids unique, ready to
 concat. It covers four systems at once — Binh khí (`weapon.json`), Kết hôn (`wedding.json`),
 Danh vọng (`prestige.json`) and Sư đồ (`mentor.json`) — so splicing it closes the catalog gaps
 documented in `PROTOCOL-BINH-KHI.md`, `PROTOCOL-KET-HON.md` and `PROTOCOL-DANH-VONG.md` too. Its
 `source` string records, field by field, which value came from which captured table and which are
-sampled local balance. `server/tests/original-items.test.cjs` guards the ids, the equip
+sampled local balance. `server/tests/items/original-items.test.cjs` guards the ids, the equip
 positions, the captured values and the 2001–2003 replacement.
 
 Because the originals must win over the local rows, the concat order matters: put the file

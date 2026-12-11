@@ -3,7 +3,7 @@
 Read out of the original client, build `7c1bebf98598`. Outbound opcodes come from the `arena`
 store in `main.js` (the `al9(acR[...], w => ...)` calls inside `Xit()`); inbound layouts come from
 the reader functions `main.js` imports out of `chunk-YGQD45YV.js` (`Xi`, `Ui`, `Wi`, `Gi`, `Ki`,
-`Ji`, `Zi`, `Ot`). Recover both with `node server/scripts/decode-chunk.cjs <chunk.js> 12000`; see
+`Ji`, `Zi`, `Ot`). Recover both with `node server/scripts/client/decode-chunk.cjs <chunk.js> 12000`; see
 `docs/CLIENT-CHUNKS.md` for the method.
 
 The panel chunk is `m-lien-dau-VTYN6X4F.js` (311 strings). It only draws the mobile skin and talks
@@ -142,7 +142,7 @@ packet after the items. `zhenqi` being `i16` caps the displayed chân khí at 32
 - **Everything earned lands in the cross-server package first**
   (`#竞技收益已全部进入跨服包裹，返回原服后可领`); C909 is what moves it onto the character.
 
-## What is local balance in `server/src/gameplay/arena.cjs`
+## What is local balance in `server/src/gameplay/activities/arena.cjs`
 
 The original reward curves and matchmaking live on the cross-server backend, so none of them are in
 the client. The module's `balance` object is a local formula, flagged as such in the source and
@@ -183,12 +183,12 @@ these opcodes. Recovered from `main.js` for whoever implements it next:
   `u8 onRank` · `u8 count` as S933.
 - Its text table is `data/hslk.json`.
 
-`arena.cjs` deliberately does not claim 2600…2630: `server/src/gameplay/huashan.cjs` owns that range
+`arena.cjs` deliberately does not claim 2600…2630: `server/src/gameplay/activities/huashan.cjs` owns that range
 now, and `docs/PROTOCOL-HOA-SON.md` carries its full field tables.
 
 ## Integration checklist
 
-**Factory deps** (`server/src/gameplay/arena.cjs`, module-factory style):
+**Factory deps** (`server/src/gameplay/activities/arena.cjs`, module-factory style):
 
 ```js
 require("./arena.cjs")({

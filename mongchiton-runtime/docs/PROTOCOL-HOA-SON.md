@@ -5,7 +5,7 @@ Read out of the original client, build `7c1bebf98598`. Outbound opcodes come fro
 `a97({ name: "hslk", ... })`. The body layouts are the reader functions declared in the same block
 (`v$`, `T$`, `x$`, `_$`, `C$`, `E$`, `S$`, `A$`) plus the two cannon readers it imports out of
 `chunk-7OQ5SQ62.js` (`D` and `g`, shared with Bang Chiến). Recover them with
-`node server/scripts/decode-chunk.cjs <chunk.js>`; see `docs/CLIENT-CHUNKS.md` for the method.
+`node server/scripts/client/decode-chunk.cjs <chunk.js>`; see `docs/CLIENT-CHUNKS.md` for the method.
 
 The mobile skin is `m-hslk-U5BEY7HC.js` (205 strings). Like the Liên Đấu panel it carries no packet
 ids at all — it only talks to the shared module over the `hslk:*` bus events (`hslk:m-lines`,
@@ -214,11 +214,11 @@ such.
 - Entry also required a **mount of Viêm Báo or higher**, registered at the Ngự Sứ NPC.
 - Some zones pay more EXP than others (the captured formula has a `zoneRate`; its shape is not).
 
-## What is local balance in `server/src/gameplay/huashan.cjs`
+## What is local balance in `server/src/gameplay/activities/huashan.cjs`
 
 The original curves live on the cross-server backend, so none of them are in the client. Everything
 numeric below is **sampled local balance**, declared field by field in the `"source"` array at the
-top of `server/data/huashan.json` and overridable through `options`:
+top of `server/data/activities/huashan.json` and overridable through `options`:
 
 - `swords[].x/y` — the four diamond tips, all verified walkable in `kuafulunjiantai.vmap`:
   Thần (80, 20) bắc, Thiên (150, 74) đông, Địa (80, 130) nam, Nhân (8, 74) tây.
@@ -286,7 +286,7 @@ access được." So:
 
 ## Integration checklist
 
-What the coordinator has to wire up for `server/src/gameplay/huashan.cjs`.
+What the coordinator has to wire up for `server/src/gameplay/activities/huashan.cjs`.
 
 **1. Factory deps** — `require('./huashan.cjs')({ … })`:
 

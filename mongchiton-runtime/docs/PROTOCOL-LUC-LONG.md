@@ -2,7 +2,7 @@
 
 Fresh packet range **3154–3156 (0xc52–0xc54)**. ADD-SAFE: the mirrored build `7c1bebf98598` ships no Lục
 Long panel, never sends C 3154, and ignores S 3155/3156 — dormant for it. Server module:
-`server/src/gameplay/luc-long.cjs`. LOCAL rules: `server/data/luc-long.json`. Capture:
+`server/src/gameplay/newer-build/luc-long.cjs`. LOCAL rules: `server/data/newer-build/luc-long.json`. Capture:
 `resolved-data/client-data-29ee050459b0/ported-modules.json`.
 
 ## Where it was read
@@ -32,15 +32,15 @@ Two kinds, from the client config `G`: **long** (Lục Long: skills 80003160–8
 ## Left out (server-authoritative data)
 - The **dragon-god beast star-stat table** (`mon` in S.Cfg: attack/defence/crit/dodge/hp/voCong per star) and
   `voCongMax` are server-authoritative balance the client does not carry. They default empty in the LOCAL file,
-  so the wire is complete but no balance is invented. Populate `server/data/luc-long.json#mon` to fill them.
+  so the wire is complete but no balance is invented. Populate `server/data/newer-build/luc-long.json#mon` to fill them.
 - The feature's actual stat application is not folded into combat (additive port, like flying-effects).
 
-## Local numbers (server/data/luc-long.json)
+## Local numbers (server/data/newer-build/luc-long.json)
 The captured per-kind slot ids (skills/mon10) and the empty `mon`/`voCongMax` placeholders, all marked LOCAL.
 
 ## Admin
 `actions.cjs` action **luc-long** `{ long, dieu }` toggles ownership of each kind (live).
 
 ## Tests
-`server/tests/luc-long.test.cjs` — codec size, dormant login, the empty-state round-trip, an owned-kind Cfg
+`server/tests/newer-build/luc-long.test.cjs` — codec size, dormant login, the empty-state round-trip, an owned-kind Cfg
 with the captured 6-slot config, and persistence.

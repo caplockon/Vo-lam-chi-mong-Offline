@@ -1,0 +1,17 @@
+{
+  "_about": "LOCAL base stats for the level 20-120 gear (ids 1PPTSx), whose real numbers are 0 in every source we have. Used only for a piece that has no stat at all, so a captured or client value always wins (catalog/gear-tiers.cjs). Which stat positions 1, 2, 3 and 7-12 carry comes from pieces with real stats: weapon 35 attack and clothes 23 defence at level 1; at level 40 positions 2, 9 and 10 +200 attack, 7 +120 crit, 8 +120 dodge, 11 and 12 +1600 HP. LOCAL guesses: every 20 levels add 0.5x of level 40 (20 is 0.5x, 60 is 1.5x, 120 is 3x; defence adds slightly less); the weapon is 1.5x a +200 piece; positions 4-6 give defence. Defence is sized so a full set takes about 35-40% off a same-level monster's hit (gameplay.cjs: 12 + 3 x level - 0.2 x defence).",
+  "positions": {
+    "1": { "stat": "attack", "levels": { "20": 150, "40": 300, "60": 450, "80": 600, "100": 750, "120": 900 } },
+    "2": { "stat": "attack", "levels": { "20": 100, "40": 200, "60": 300, "80": 400, "100": 500, "120": 600 } },
+    "3": { "stat": "defence", "levels": { "20": 55, "40": 100, "60": 145, "80": 190, "100": 235, "120": 280 } },
+    "4": { "stat": "defence", "levels": { "20": 25, "40": 45, "60": 65, "80": 85, "100": 105, "120": 125 } },
+    "5": { "stat": "defence", "levels": { "20": 25, "40": 45, "60": 65, "80": 85, "100": 105, "120": 125 } },
+    "6": { "stat": "defence", "levels": { "20": 25, "40": 45, "60": 65, "80": 85, "100": 105, "120": 125 } },
+    "7": { "stat": "crit", "levels": { "20": 60, "40": 120, "60": 180, "80": 240, "100": 300, "120": 360 } },
+    "8": { "stat": "dodge", "levels": { "20": 60, "40": 120, "60": 180, "80": 240, "100": 300, "120": 360 } },
+    "9": { "stat": "attack", "levels": { "20": 100, "40": 200, "60": 300, "80": 400, "100": 500, "120": 600 } },
+    "10": { "stat": "attack", "levels": { "20": 100, "40": 200, "60": 300, "80": 400, "100": 500, "120": 600 } },
+    "11": { "stat": "hp", "levels": { "20": 800, "40": 1600, "60": 2400, "80": 3200, "100": 4000, "120": 4800 } },
+    "12": { "stat": "hp", "levels": { "20": 800, "40": 1600, "60": 2400, "80": 3200, "100": 4000, "120": 4800 } }
+  }
+}

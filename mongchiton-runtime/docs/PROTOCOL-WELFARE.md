@@ -1,10 +1,10 @@
 # Phúc lợi — welfare (điểm danh / quà online / giftcode / thành tựu)
 
 Decoded from the shipped client, build `7c1bebf98598`. Decode a chunk's string table with
-`node server/scripts/decode-chunk.cjs <chunk.js>` (see `docs/CLIENT-CHUNKS.md`).
+`node server/scripts/client/decode-chunk.cjs <chunk.js>` (see `docs/CLIENT-CHUNKS.md`).
 
-Server module: `server/src/gameplay/welfare.cjs`. Local content: `server/data/welfare.json`,
-`server/data/giftcodes.json`. Persistent state: `role.welfare`.
+Server module: `server/src/gameplay/rewards/welfare.cjs`. Local content: `server/data/rewards/welfare.json`,
+`server/data/rewards/giftcodes.json`. Persistent state: `role.welfare`.
 
 ## Where the pieces live (chunk + symbol evidence)
 
@@ -63,9 +63,9 @@ list** is `u8 n` followed by `n` rewards.
 - **Giftcode** (`CodeRedeem` → `Code` + `CodeDone`): redeem a code (matched case-insensitively) once
   per account for its copper / tpoint / items; a used, unknown or already-redeemed code is refused with
   a notice (S112). The event id argument is accepted and ignored (single local code namespace).
-- **Thành tựu**: the danh-hiệu (title) half is in `server/src/gameplay/titles.cjs`
+- **Thành tựu**: the danh-hiệu (title) half is in `server/src/gameplay/character/titles.cjs`
   (572/576/577/578 → 586/587). The achievement half — the shared Catalog(570→580)/Info(571→581) packets
-  plus Claim/Search/Compare/Done — is in `server/src/gameplay/achievements.cjs`; see
+  plus Claim/Search/Compare/Done — is in `server/src/gameplay/character/achievements.cjs`; see
   docs/PROTOCOL-THANH-TUU.md. (An earlier pass treated titles.cjs as covering the whole panel with an
   empty-achievement stub; that stub is gone now that achievements.cjs owns those packets.)
 
@@ -99,9 +99,9 @@ order: `u8 hasSpan { u32 start, end, now }`, `u16 n × { u16 entry, u8 award, i3
 
 ## Local rules
 
-- `server/data/welfare.json` (marked `source` local): check-in `daily` + `tiers`, online `tiers` +
+- `server/data/rewards/welfare.json` (marked `source` local): check-in `daily` + `tiers`, online `tiers` +
   `logins`. All reward ids are real catalog ids (small consumables/materials, never VIP gear).
-- `server/data/giftcodes.json` (marked `source` local): sample codes, all items real catalog ids:
+- `server/data/rewards/giftcodes.json` (marked `source` local): sample codes, all items real catalog ids:
   - `MONGCHITON` → 100000 copper + 20× Kim Sang Dược (900001) + 20× Nội Lực Đan (900002)
   - `TANTHU2026` → 50000 copper + 100 tpoint + 5× Tục Mệnh Đơn (2014) + 5× Tụ Pháp Đơn (2015)
   - `PHUCLOI` → 10× Nguyên liệu cao cấp (9298) + 10× Đĩnh Sắt (9318)

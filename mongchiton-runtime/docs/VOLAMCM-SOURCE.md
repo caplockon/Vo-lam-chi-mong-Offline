@@ -29,13 +29,13 @@ through the coordinating session. On that basis:
 - The permission covers building the offline version, not public redistribution. Everything
   downloaded or derived goes to `resolved-data/volamcm-licensed/`, which is git-ignored. The
   repository holds only code: `server/scripts/volamcm-*.cjs`, the loader
-  `server/src/gameplay/volamcm-layer.cjs`, tests with hand-written fixtures, and this page.
+  `server/src/gameplay/monsters/volamcm-layer.cjs`, tests with hand-written fixtures, and this page.
 - The small `resolved-data/volamcm/` reference pack (build e40fe908) predates this page and stays
   as it is.
 
 ## Build layout (build bdb3a6e6)
 
-The layout below was read from the site's own code. `server/scripts/volamcm-extract.cjs` has the details.
+The layout below was read from the site's own code. `server/scripts/volamcm/volamcm-extract.cjs` has the details.
 
 - `version.json` gives `{sha, deployId, guardTag}`. `asset-sw.js` holds the CDN bootstrap URL, the
   channel and an ECDSA P-256 public key.
@@ -87,9 +87,9 @@ The layout below was read from the site's own code. `server/scripts/volamcm-extr
 ## Running it
 
 ```bash
-node server/scripts/volamcm-extract.cjs          # ~75 MB into resolved-data/volamcm-licensed/raw/<sha>/
-node server/scripts/volamcm-map-ids.cjs          # mapping-report.json
-node server/scripts/volamcm-import-tasks.cjs     # tasks.json + tasks-report.json once task-table.json exists
+node server/scripts/volamcm/volamcm-extract.cjs          # ~75 MB into resolved-data/volamcm-licensed/raw/<sha>/
+node server/scripts/volamcm/volamcm-map-ids.cjs          # mapping-report.json
+node server/scripts/volamcm/volamcm-import-tasks.cjs     # tasks.json + tasks-report.json once task-table.json exists
 ```
 
 The server reads `resolved-data/volamcm-licensed/tasks.json` if it exists (`VOLAMCM_LICENSED_DIR`

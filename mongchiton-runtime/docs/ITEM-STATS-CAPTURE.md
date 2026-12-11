@@ -26,10 +26,10 @@ browser, in their own logged-in tab; the importer only reads the file the helper
 
 | File | What it does |
 | --- | --- |
-| `server/scripts/capture-item-defs.browser.js` | Pasted into the DevTools console of the operator's own tab of the original game. Sends only C1663 DefAsk, records S240/S1442 answers, downloads JSON. |
-| `server/scripts/import-item-defs.cjs` | `ids` / `bundle` (fills the helper's id list) / `import` (validate + merge) / `report` (coverage). |
-| `server/src/data/item-def-wire.cjs` | Strict S240 / S1442 readers and the C1663 writer (client build `7c1bebf98598` layout). |
-| `server/src/data/captured-items.cjs` | Loads `resolved-data/captured/item-defs.json`; a missing or malformed file disables the layer. |
+| `server/scripts/items/capture-item-defs.browser.js` | Pasted into the DevTools console of the operator's own tab of the original game. Sends only C1663 DefAsk, records S240/S1442 answers, downloads JSON. |
+| `server/scripts/items/import-item-defs.cjs` | `ids` / `bundle` (fills the helper's id list) / `import` (validate + merge) / `report` (coverage). |
+| `server/src/catalog/item-def-wire.cjs` | Strict S240 / S1442 readers and the C1663 writer (client build `7c1bebf98598` layout). |
+| `server/src/catalog/captured-items.cjs` | Loads `resolved-data/captured/item-defs.json`; a missing or malformed file disables the layer. |
 | `resolved-data/captured/item-defs.json` | The imported definitions (`items[]`, S240 fields + `optMax` + optional `grade`/`quality`/presets). Ships empty. |
 
 ## How the helper stays read-only and out of the game's way
@@ -56,7 +56,7 @@ browser, in their own logged-in tab; the importer only reads the file the helper
 ## Steps (English)
 
 1. On your machine, in `mongchiton-runtime/`:
-   `node server/scripts/import-item-defs.cjs bundle --out capture-paste.js`
+   `node server/scripts/items/import-item-defs.cjs bundle --out capture-paste.js`
    (default list: the 2036 equipment ids of the publisher catalog; `--zero-only` limits it to the ids
    that still have no stats here, `--all-kinds` asks for every publisher id, ~4500).
    `capture-paste.js` and the downloaded `item-def-capture-*.json` are gitignored scratch files; only
@@ -67,10 +67,10 @@ browser, in their own logged-in tab; the importer only reads the file the helper
    `__itemDefCapture.status()` shows progress; `__itemDefCapture.stop()` pauses; `start()` resumes.
 4. When it logs `done`, a file `item-def-capture-<date>.json` downloads (or call
    `__itemDefCapture.download()` at any time).
-5. Import it: `node server/scripts/import-item-defs.cjs import ~/Downloads/item-def-capture-<date>.json`
+5. Import it: `node server/scripts/items/import-item-defs.cjs import ~/Downloads/item-def-capture-<date>.json`
    The raw frames are re-parsed strictly; if the original runs a client build whose S240 layout differs,
    every frame is refused and nothing is written. New rows win per id; `--replace` starts from empty.
-6. `node server/scripts/import-item-defs.cjs report` shows how many equipment rows now have stats and
+6. `node server/scripts/items/import-item-defs.cjs report` shows how many equipment rows now have stats and
    from which layer. Restart the server; commit `resolved-data/captured/item-defs.json` if you want it
    in the repository.
 
@@ -95,7 +95,7 @@ The project's LOCAL items (`localDefs`: 900xxx, 1209, 2011, 2012, the VIP set) a
 `equip-upgrade.cjs starBonus(d, level)`: when the definition has any base stat > 0, each positive stat
 gains `trunc(base × level × 0.291)`, the client tooltip's formula, so the tooltip and combat agree.
 A definition whose base stats are all 0 (not captured yet) keeps the LOCAL curves of
-`server/data/equip-upgrade.json` by slot: weapons (1-2) the attack track, clothing (3-6) the defence
+`server/data/equipment/equip-upgrade.json` by slot: weapons (1-2) the attack track, clothing (3-6) the defence
 track, every piece the HP track. Thiên sinh, Thăng cấp, opts and gems are unchanged (LOCAL).
 
 ## Bows and Động Tiêu
@@ -115,7 +115,7 @@ tài khoản của bạn, **chỉ đọc**. Công cụ chỉ gửi gói "hỏi �
 tự gửi mỗi khi gặp vật phẩm lạ — không di chuyển, không mua bán, không chat, không dùng đồ.
 
 1. Trong thư mục `mongchiton-runtime/`, chạy:
-   `node server/scripts/import-item-defs.cjs bundle --out capture-paste.js`
+   `node server/scripts/items/import-item-defs.cjs bundle --out capture-paste.js`
    (file `capture-paste.js` và file `item-def-capture-*.json` tải về đã nằm trong `.gitignore`, không bị commit.)
 2. Đăng nhập game gốc bằng trình duyệt như bình thường, chờ nhân vật vào bản đồ.
 3. Bấm F12 → tab **Console**, dán toàn bộ nội dung file `capture-paste.js`, nhấn Enter, rồi gõ
@@ -124,8 +124,8 @@ tự gửi mỗi khi gặp vật phẩm lạ — không di chuyển, không mua 
    - Xem tiến độ: `__itemDefCapture.status()` · Tạm dừng: `__itemDefCapture.stop()` · Chạy tiếp: `__itemDefCapture.start()`
 4. Khi Console báo `done`, trình duyệt tải về file `item-def-capture-<ngày>.json`
    (muốn tải sớm: `__itemDefCapture.download()`).
-5. Nhập vào server: `node server/scripts/import-item-defs.cjs import <đường-dẫn-file-vừa-tải>`
-   rồi kiểm tra: `node server/scripts/import-item-defs.cjs report`. Khởi động lại server là chỉ số mới có
+5. Nhập vào server: `node server/scripts/items/import-item-defs.cjs import <đường-dẫn-file-vừa-tải>`
+   rồi kiểm tra: `node server/scripts/items/import-item-defs.cjs report`. Khởi động lại server là chỉ số mới có
    hiệu lực (tooltip, chiến đấu, cường hóa).
 
 Lưu ý: file tải về không chứa tên máy chủ, tài khoản hay nhân vật. Nếu game gốc đã đổi định dạng gói

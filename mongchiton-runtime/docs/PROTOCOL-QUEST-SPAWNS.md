@@ -1,6 +1,6 @@
 # Quái & đồ rơi theo nhiệm vụ — quest spawns & quest drops
 
-Server module: `server/src/gameplay/quest-spawns.cjs`. There is **no client packet** for this: the
+Server module: `server/src/gameplay/quests/quest-spawns.cjs`. There is **no client packet** for this: the
 client has no quest-spawn message. A quest spawn is an ordinary monster actor — the same S103 AOI row
 and combat path `gameplay.dummy` produces — so nothing new rides the wire and nothing new is added to
 the kill path.
@@ -14,10 +14,10 @@ quest ends (count met, hand-in, abandon), the player leaves the scene, or logs o
 
 - **Scene gate.** A spawn is only created when the player stands on the objective's `sceneId` (where a
   kill or collect actually counts — `tasks.cjs event()` ignores kills on the wrong scene). For the
-  shipped `server/data/tasks.json` this never fires: `story-tasks.test.cjs` asserts every kill/collect
+  shipped `server/data/quests/tasks.json` this never fires: `story-tasks.test.cjs` asserts every kill/collect
   target is already a monster of its own scene, so the monster is already there. The feature is the
   safety net for a quest whose target is missing from its scene; it is proven with synthetic quests in
-  `server/tests/quest-spawns.test.cjs`.
+  `server/tests/quests/quest-spawns.test.cjs`.
 - **Data fidelity.** Only monsters with captured data (name / model / maxHp, from
   `resolved-data/original-monsters.json`) are ever spawned, through `monsters.rewards` for the local
   EXP/coin formula. A target with no verified data is skipped — never invented.
@@ -36,7 +36,7 @@ quest ends (count met, hand-in, abandon), the player leaves the scene, or logs o
 
 ## Quest drops
 
-Quest drops already exist in the project and are driven entirely by `server/data/tasks.json`'s
+Quest drops already exist in the project and are driven entirely by `server/data/quests/tasks.json`'s
 objective `drop` field (`{ "monsters": [cfgId…], "chance": 0..1 }`). `tasks.cjs event()` rolls the
 collect item for the player who lands the kill of a named monster, at the configured chance, on the
 objective's scene — see `tasks.cjs` and the `story-tasks.test.cjs` end-to-end case. A quest spawn

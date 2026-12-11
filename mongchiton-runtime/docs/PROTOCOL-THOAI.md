@@ -2,7 +2,7 @@
 
 Read out of the original client, build `7c1bebf98598`. "Tin nhắn thoại" is **recorded push-to-talk
 audio** sent over the chat channels and relayed by the server. The audio is opaque to the server,
-which only stores and relays the bytes. Implemented in `server/src/gameplay/voice.cjs`.
+which only stores and relays the bytes. Implemented in `server/src/gameplay/social/voice.cjs`.
 
 ## What the client supports (decoded)
 
@@ -46,7 +46,7 @@ simply clear the "sending" state. `flags` bit 1 = whisper.
 Inbound sizes in `validate()`: 2322 → 4, 2323 → 5 (exported as `voice.cjs packets.sizes`). 2320 and
 2321 are variable and length-checked inside the module.
 
-## Server behaviour (`server/src/gameplay/voice.cjs`)
+## Server behaviour (`server/src/gameplay/social/voice.cjs`)
 
 - **Upload**: `Begin` validates enabled / channel ∈ {0..4} / `minMs ≤ durMs ≤ maxMs` / `1 ≤ size ≤
   maxClipBytes` and the anti-spam cooldown, then opens a per-socket reassembly buffer. `Chunk`
@@ -63,7 +63,7 @@ Inbound sizes in `validate()`: 2322 → 4, 2323 → 5 (exported as `voice.cjs pa
 - **Clip store**: in-memory only (never persisted on the role — too large), bounded by count, total
   bytes and TTL; the oldest clips are evicted.
 
-## Local rules (`server/data/voice-rules.json`)
+## Local rules (`server/data/social/voice-rules.json`)
 
 - `enabled` true — **LOCAL** switch (the client honours S2340.enabled).
 - `maxMs` 15000, `minMs` 500 — **captured** client defaults (`al7.maxMs=0x3a98`, `al7.minMs=0x1f4`).

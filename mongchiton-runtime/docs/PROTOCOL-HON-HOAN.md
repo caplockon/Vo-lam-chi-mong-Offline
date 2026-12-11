@@ -2,7 +2,7 @@
 
 Fresh packet range **3160–3166 (0xc58–0xc5e)**. ADD-SAFE: the mirrored build `7c1bebf98598` ships no
 Hồn Hoàn panel, never sends these, and ignores S 3161 — dormant for it. Server module:
-`server/src/gameplay/hon-hoan.cjs`. LOCAL rules: `server/data/hon-hoan.json`. Capture:
+`server/src/gameplay/newer-build/hon-hoan.cjs`. LOCAL rules: `server/data/newer-build/hon-hoan.json`. Capture:
 `resolved-data/client-data-29ee050459b0/ported-modules.json`.
 
 ## Where it was read
@@ -41,7 +41,7 @@ S→C
   is known (it is `inventory.writeItem`, build-identical) and recorded in the capture file, so it can be
   wired later without guessing.
 
-## Local numbers (server/data/hon-hoan.json)
+## Local numbers (server/data/newer-build/hon-hoan.json)
 Max level, break interval, per-op material counts, breakthrough rate (per-10000), the four display-stat
 coefficients, the cell-unlock tiers, and the five material ids. 741513 (upgrade) and 741514 (break) are
 confirmed from the client; the guard/unsocket/cell-unlock ids are best-effort and marked LOCAL.
@@ -51,5 +51,5 @@ confirmed from the client; the guard/unsocket/cell-unlock ids are best-effort an
 clears the progress (live).
 
 ## Tests
-`server/tests/hon-hoan.test.cjs` — codec sizes, dormant login, the State round-trip, Up + the ×10 gate,
+`server/tests/newer-build/hon-hoan.test.cjs` — codec sizes, dormant login, the State round-trip, Up + the ×10 gate,
 guarded Break, cell Unlock, skill Pick + the socket no-op, and persistence.

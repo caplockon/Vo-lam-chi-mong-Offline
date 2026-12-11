@@ -17,62 +17,97 @@
 // (u32 id, i16 x, i16 y, u8 dir), the client's forced reposition: it drops its route and snaps to the tile.
 // Knockback, jumps and teleports move the player server-side; the trail is dropped when that happens.
 const TRAIL = 360; // three full chunks of route tiles
-const DX = [-1, 0, 1, 1, 1, 0, -1, -1], DY = [-1, -1, -1, 0, 1, 1, 1, 0];
+const STEP_X = [-1, 0, 1, 1, 1, 0, -1, -1],
+  STEP_Y = [-1, -1, -1, 0, 1, 1, 1, 0];
 
 function canStep(grid, x, y, nx, ny) {
-  return Math.abs(nx - x) <= 1 && Math.abs(ny - y) <= 1 && (nx !== x || ny !== y) && !grid.solid(nx, ny)
-    && (nx === x || ny === y || (!grid.solid(x, ny) && !grid.solid(nx, y)));
+  return (
+    Math.abs(nx - x) <= 1 &&
+    Math.abs(ny - y) <= 1 &&
+    (nx !== x || ny !== y) &&
+    !grid.solid(nx, ny) &&
+    (nx === x || ny === y || (!grid.solid(x, ny) && !grid.solid(nx, y)))
+  );
 }
 // Tiles of a Walk body, start included. Throws on a malformed body (validate() already checked it).
-function route(b) {
-  let x = b.readInt16BE(0), y = b.readInt16BE(2);
-  const n = b[4], tiles = [[x, y]];
-  for (let i = 0; i < n; i++) {
-    const d = (b[5 + (i >> 1)] >> (i % 2 ? 0 : 4)) & 15;
-    if (d > 7) throw Error("direction");
-    x += DX[d]; y += DY[d]; tiles.push([x, y]);
+function route(body) {
+  let x = body.readInt16BE(0),
+    y = body.readInt16BE(2);
+  const stepCount = body[4],
+    tiles = [[x, y]];
+  for (let i = 0; i < stepCount; i++) {
+    const direction = (body[5 + (i >> 1)] >> (i % 2 ? 0 : 4)) & 15;
+    if (direction > 7) throw Error('direction');
+    x += STEP_X[direction];
+    y += STEP_Y[direction];
+    tiles.push([x, y]);
   }
   return tiles;
 }
 
 function createWalkGuard({ collision, send, speedGuard }) {
-  const key = (x, y) => x + "," + y;
+  const key = (x, y) => x + ',' + y;
   function trail(ws) {
-    const r = ws.role, t = ws.walkTrail;
+    const role = ws.role,
+      walkTrail = ws.walkTrail;
     // Anything other than walking (knockback, jump landing, teleport, scene change) breaks the chain.
-    if (t && t.scene === r.scene && t.x === r.x && t.y === r.y) return t;
-    return (ws.walkTrail = { scene: r.scene, x: r.x, y: r.y, tiles: [], set: new Map() });
+    if (
+      walkTrail &&
+      walkTrail.scene === role.scene &&
+      walkTrail.x === role.x &&
+      walkTrail.y === role.y
+    )
+      return walkTrail;
+    return (ws.walkTrail = { scene: role.scene, x: role.x, y: role.y, tiles: [], set: new Map() });
   }
   function known(ws, x, y) {
-    const r = ws.role;
-    return (x === r.x && y === r.y) || trail(ws).set.has(key(x, y));
+    const role = ws.role;
+    return (x === role.x && y === role.y) || trail(ws).set.has(key(x, y));
   }
   function remember(ws, tiles) {
-    const t = trail(ws);
+    const playerTrail = trail(ws);
     for (const [x, y] of tiles) {
-      const k = key(x, y);
-      t.tiles.push(k); t.set.set(k, (t.set.get(k) || 0) + 1);
+      const entryKey = key(x, y);
+      playerTrail.tiles.push(entryKey);
+      playerTrail.set.set(entryKey, (playerTrail.set.get(entryKey) || 0) + 1);
     }
-    while (t.tiles.length > TRAIL) {
-      const k = t.tiles.shift(), n = t.set.get(k) - 1;
-      if (n) t.set.set(k, n); else t.set.delete(k);
+    while (playerTrail.tiles.length > TRAIL) {
+      const tile = playerTrail.tiles.shift(),
+        stepCount = playerTrail.set.get(tile) - 1;
+      if (stepCount) playerTrail.set.set(tile, stepCount);
+      else playerTrail.set.delete(tile);
     }
   }
-  function settle(ws, x, y) { const t = trail(ws); ws.role.x = t.x = x; ws.role.y = t.y = y; }
+  function settle(ws, x, y) {
+    const playerTrail = trail(ws);
+    ws.role.x = playerTrail.x = x;
+    ws.role.y = playerTrail.y = y;
+  }
   function correct(ws) {
-    const r = ws.role;
-    send(ws, 107, w => w.u32(r.id).i16(r.x).i16(r.y).u8(8)); // dir 8: keep the facing (client applies dir < 8 only)
+    const role = ws.role;
+    send(ws, 107, (writer) => writer.u32(role.id).i16(role.x).i16(role.y).u8(8)); // dir 8: keep the facing (client applies dir < 8 only)
   }
   // Returns the destination tile, or null after correcting the client.
-  function walk(ws, b) {
-    const grid = collision?.maps?.get(ws.role.scene), tiles = route(b);
-    if (!grid) { const [x, y] = tiles[tiles.length - 1]; return { x, y }; } // no terrain: bounds only, as before
+  function walk(ws, body) {
+    const grid = collision?.maps?.get(ws.role.scene),
+      tiles = route(body);
+    if (!grid) {
+      const [x, y] = tiles[tiles.length - 1];
+      return { x, y };
+    } // no terrain: bounds only, as before
     const [sx, sy] = tiles[0];
     let ok = known(ws, sx, sy);
-    for (let i = 1; ok && i < tiles.length; i++) ok = canStep(grid, tiles[i - 1][0], tiles[i - 1][1], tiles[i][0], tiles[i][1]);
-    if (!ok) { correct(ws); return null; }
+    for (let i = 1; ok && i < tiles.length; i++)
+      ok = canStep(grid, tiles[i - 1][0], tiles[i - 1][1], tiles[i][0], tiles[i][1]);
+    if (!ok) {
+      correct(ws);
+      return null;
+    }
     // Timing/rate check (move-speed-guard.cjs): reject a route faster than the player's move speed.
-    if (speedGuard && !speedGuard.charge(ws, tiles)) { correct(ws); return null; }
+    if (speedGuard && !speedGuard.charge(ws, tiles)) {
+      correct(ws);
+      return null;
+    }
     remember(ws, tiles);
     const end = tiles[tiles.length - 1];
     settle(ws, end[0], end[1]);
@@ -81,7 +116,10 @@ function createWalkGuard({ collision, send, speedGuard }) {
   // Stop: the tile must be the server position or one already walked on an accepted route.
   function stop(ws, x, y) {
     if (!collision?.maps?.get(ws.role.scene)) return true;
-    if (!known(ws, x, y)) { correct(ws); return false; }
+    if (!known(ws, x, y)) {
+      correct(ws);
+      return false;
+    }
     settle(ws, x, y);
     return true;
   }
@@ -96,27 +134,44 @@ function createWalkGuard({ collision, send, speedGuard }) {
 // that tile. A start or Stop tile that is solid is refused (S107 to the server position) unless it is the
 // tile the server already has the player on (a spawn or landing tile may itself be solid).
 function createTerrainGuard({ collision, send }) {
-  const correct = (ws, x, y) => send(ws, 107, w => w.u32(ws.role.id).i16(x).i16(y).u8(8));
+  const correct = (ws, x, y) =>
+    send(ws, 107, (writer) => writer.u32(ws.role.id).i16(x).i16(y).u8(8));
   const here = (ws, x, y) => ws.role.x === x && ws.role.y === y;
-  function walk(ws, b) {
-    const grid = collision?.maps?.get(ws.role.scene), tiles = route(b), n = tiles.length - 1;
-    if (!grid) return { x: tiles[n][0], y: tiles[n][1] };
+  function walk(ws, packet) {
+    const grid = collision?.maps?.get(ws.role.scene),
+      tiles = route(packet),
+      stepCount = tiles.length - 1;
+    if (!grid) return { x: tiles[stepCount][0], y: tiles[stepCount][1] };
     const [sx, sy] = tiles[0];
-    if (grid.solid(sx, sy) && !here(ws, sx, sy)) { correct(ws, ws.role.x, ws.role.y); return null; }
-    let k = 0;
-    while (k < n && canStep(grid, tiles[k][0], tiles[k][1], tiles[k + 1][0], tiles[k + 1][1])) k++;
-    const [x, y] = tiles[k];
-    if (k === n) return { x, y };
+    if (grid.solid(sx, sy) && !here(ws, sx, sy)) {
+      correct(ws, ws.role.x, ws.role.y);
+      return null;
+    }
+    let goodSteps = 0;
+    while (
+      goodSteps < stepCount &&
+      canStep(
+        grid,
+        tiles[goodSteps][0],
+        tiles[goodSteps][1],
+        tiles[goodSteps + 1][0],
+        tiles[goodSteps + 1][1],
+      )
+    )
+      goodSteps++;
+    const [x, y] = tiles[goodSteps];
+    if (goodSteps === stepCount) return { x, y };
     correct(ws, x, y);
     // Observers get only the steps that were taken (same Walk layout: header, k nibbles, drunk byte).
-    const body = Buffer.alloc(5 + Math.ceil(k / 2) + 1);
-    b.copy(body, 0, 0, 4); body[4] = k;
-    for (let i = 0; i < k; i++) {
-      const d = (b[5 + (i >> 1)] >> (i % 2 ? 0 : 4)) & 15;
-      body[5 + (i >> 1)] |= i % 2 ? d : d << 4;
+    const body = Buffer.alloc(5 + Math.ceil(goodSteps / 2) + 1);
+    packet.copy(body, 0, 0, 4);
+    body[4] = goodSteps;
+    for (let i = 0; i < goodSteps; i++) {
+      const direction = (packet[5 + (i >> 1)] >> (i % 2 ? 0 : 4)) & 15;
+      body[5 + (i >> 1)] |= i % 2 ? direction : direction << 4;
     }
-    body[body.length - 1] = b[5 + Math.ceil(n / 2)] || 0;
-    return { x, y, n: k, body, cut: true };
+    body[body.length - 1] = packet[5 + Math.ceil(stepCount / 2)] || 0;
+    return { x, y, n: goodSteps, body, cut: true };
   }
   function stop(ws, x, y) {
     const grid = collision?.maps?.get(ws.role.scene);

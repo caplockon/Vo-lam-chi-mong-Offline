@@ -6,8 +6,8 @@ Read out of the original client, build `7c1bebf98598`. The opcodes come from the
 `chunk-2VQ6R7QO`, `pe`) carrying function `16` (`vU = 0x10`). All integers are big-endian
 (`network/codec.cjs`); `str` is `u16 length` + UTF-8 bytes.
 
-Server side lives in `server/src/gameplay/instances.cjs`; the catalog and every tunable number is
-`server/data/instances.json`. The dungeon list offered to a client is filtered to the dungeons
+Server side lives in `server/src/gameplay/activities/instances.cjs`; the catalog and every tunable number is
+`server/data/activities/instances.json`. The dungeon list offered to a client is filtered to the dungeons
 whose every floor scene is actually loaded, so a chain that lives only in an optional scene layer
 (e.g. Tàng Kinh Các, build `29ee050459b0`) disappears cleanly when the layer is absent.
 
@@ -57,7 +57,7 @@ by its scene id. Monsters inside a dungeon do not respawn.
    `closeAfterClearSecs`. The timer, a disconnect, or leaving by another route (town revive, travel,
    admin) also tear the copy down; a role saved on a dungeon floor wakes up back at the entrance.
 
-## Catalog schema (`server/data/instances.json`)
+## Catalog schema (`server/data/activities/instances.json`)
 
 `npc`, `askSecs`, `countdownSecs`, `closeAfterClearSecs`, then `dungeons[]`. Each dungeon:
 
@@ -70,7 +70,7 @@ by its scene id. Monsters inside a dungeon do not respawn.
   the scene's own `trans`.
 - `levelMin`, `daily`, `lifeMinutes`, `reward {exp,copper}` — LOCAL rules, no original table.
 - `monsters` — source tag for the chain's spawns: `reference-pack` (volamcm `monster-points` +
-  `monster-models`, through the verified `gameplay/monsters.cjs` pipeline) or `local-borrowed` (no
+  `monster-models`, through the verified `gameplay/monsters/monsters.cjs` pipeline) or `local-borrowed` (no
   floor of the chain has data in any source).
 - `floorMonsters` — LOCAL: scene id → `{ source: "local-borrowed", from, rule }` for every floor the
   verified data leaves empty. See below.
@@ -84,7 +84,7 @@ Top level, next to `askSecs`: `borrowRamp { levelsPerFloor, hpPerFloor, countPer
 By user decision, the floors that the dungeon pass left empty (`none-verified`) are filled with
 monsters reused from another floor and gated exactly like verified floors. This relaxes the "no
 monsters on a map without data" rule for these dungeon floors only. What stays verified: every
-borrowed monster is a row the `gameplay/monsters.cjs` pipeline spawns on its source scene, so its
+borrowed monster is a row the `gameplay/monsters/monsters.cjs` pipeline spawns on its source scene, so its
 cfgId, name and model (and base level/HP) are observed data; the source's mix is copied type for
 type, boss included. What is local: the choice of source, the counts, the positions and the ramp.
 

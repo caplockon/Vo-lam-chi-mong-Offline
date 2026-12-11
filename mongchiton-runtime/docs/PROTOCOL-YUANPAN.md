@@ -2,8 +2,8 @@
 
 Fresh packet range **3180–3185 (0xc6c–0xc71)** plus the shared generic channel **74275–74277
 (0x12223–0x12225)**. ADD-SAFE: the mirrored build `7c1bebf98598` ships no spin-wheel panel, never sends
-these, and ignores the S packets — dormant for it. Server module: `server/src/gameplay/yuanpan.cjs`. LOCAL
-rules: `server/data/yuanpan.json`. Capture: `resolved-data/client-data-29ee050459b0/ported-modules.json`.
+these, and ignores the S packets — dormant for it. Server module: `server/src/gameplay/newer-build/yuanpan.cjs`. LOCAL
+rules: `server/data/newer-build/yuanpan.json`. Capture: `resolved-data/client-data-29ee050459b0/ported-modules.json`.
 
 ## Where it was read
 Store/panel chunk `src/chunk-VHO53SYQ.js`. The spin wheel's enums `w`={Open,Spin,Claim}, `C`={Info,Spin,Claim}
@@ -36,7 +36,7 @@ The server **consumes C.Open2 0x12223 (`i32 -1, u8 kind`)** (validated so the so
 dormant — it sends no S.State/S.Cfg. The layouts (`State`: i32 ignored, u8 kind, kind-specific; `Cfg`: u8 kind,
 kind-specific) are recorded in the capture file so a future per-kind port can fill them without guessing.
 
-## Local numbers (server/data/yuanpan.json)
+## Local numbers (server/data/newer-build/yuanpan.json)
 The 12-slot prize wheel (itemId + weight) and the spin/re-spin costs are LOCAL balance. The Tinh/Ma Thạch item
 ids are local placeholders in the newer-build id range. All marked LOCAL.
 
@@ -45,6 +45,6 @@ ids are local placeholders in the newer-build id range. All marked LOCAL.
 prize as won (live).
 
 ## Tests
-`server/tests/yuanpan.test.cjs` (codec sizes incl. Open2, dormant login, Open round-trip, spin+claim grant,
-refusal without currency, the Open2 dormant no-op, persistence) and `server/tests/newbuild-modules.spawn.test.cjs`
+`server/tests/newer-build/yuanpan.test.cjs` (codec sizes incl. Open2, dormant login, Open round-trip, spin+claim grant,
+refusal without currency, the Open2 dormant no-op, persistence) and `server/tests/newer-build/newbuild-modules.spawn.test.cjs`
 (opens Bàn Quay over the wire → S 3181).

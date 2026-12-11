@@ -3,7 +3,7 @@
 Read out of the original client, build `7c1bebf98598`. Outbound opcodes come from the store methods
 in `main.js`; inbound layouts from the reader functions it imports out of `chunk-X7RXBXQZ.js`
 (`xe`, `be`, `ve`, `Te`, `ke`, `ye`, `Oe`, `Be`, `Ae`, `Se`, `Nt`, `Et`). Recover both with
-`node server/scripts/decode-chunk.cjs <chunk.js>`; see `docs/CLIENT-CHUNKS.md` for the method.
+`node server/scripts/client/decode-chunk.cjs <chunk.js>`; see `docs/CLIENT-CHUNKS.md` for the method.
 
 Balance data for all three lives in `resolved-data/client-data/weapon.json`
 (`hidden` 28 grades, `bow` 8 grades, `arrows` 18, `bowSkills` 7, `dongxiao` 28, `xiaoSkills` 7,
@@ -77,7 +77,7 @@ refuse it. All integers are big-endian, like the rest of the protocol (`network/
 - `validate()` in `network/codec.cjs` must learn the fixed inbound sizes, or a mismatch closes the
   socket.
 
-## Corrections and additions (from writing `gameplay/weapon.cjs`)
+## Corrections and additions (from writing `gameplay/equipment/weapon.cjs`)
 
 Everything below was read out of the same build, 7c1bebf98598: the op tables from the store class in
 `main.js` (its method names decode to `requestHidden` / `hiddenUse` / `hiddenTrain` /
@@ -228,7 +228,7 @@ code the same way the EXP and respawn formulas are:
 
 Every material and weapon item now exists in the catalog (`9104`, `9105`, `9107`, `9141`, `9142`,
 `9298`, `9393`, `9654`, the arrows, bí kíp, bow and flute items). Where they come from is LOCAL:
-`server/data/drop-rules.json` drops Đá Ám Khí (9105) from level-14 monsters, Bia Ám Khí (9104) from
+`server/data/items/drop-rules.json` drops Đá Ám Khí (9105) from level-14 monsters, Bia Ám Khí (9104) from
 level 30, and Bia Thần Kỳ (9107, level 40) and Đá Mở Khóa Ám Khí (9654, level 70) from bosses only.
 No original drop table was captured.
 
@@ -279,7 +279,7 @@ Every attack result, the ám khí shot included, is S109 in the order the client
 
 ## Integration checklist
 
-What the coordinator has to wire up for `server/src/gameplay/weapon.cjs`.
+What the coordinator has to wire up for `server/src/gameplay/equipment/weapon.cjs`.
 
 **1. Factory deps** — `require('./weapon.cjs')({ … })`:
 
@@ -344,7 +344,7 @@ three state packets in one go.
 
 The captured table says the first ám khí comes from a quest (`hidden[].method`:
 "Nhiệm vụ ở [Trưởng Lão] nhận được"), and the panel's tips name a level-14 and a level-60 side quest.
-The publisher catalog (`server/data/tasks.json`) has both at Trưởng Lão (NPC 1724, Tương Dương):
+The publisher catalog (`server/data/quests/tasks.json`) has both at Trưởng Lão (NPC 1724, Tương Dương):
 **508 "Sát thủ bóng tối"** (level 14) and **509 "Thần Tiễn Xạ Nhật"** (level 60), each with an empty
 reward list because the reward is the weapon. Handing 508 in grants ám khí 1 (Kim Tiền Tiêu),
 switched on, with notice [70]; 509 grants bow 1 (Long Thiệt Cung). A completed quest found at login

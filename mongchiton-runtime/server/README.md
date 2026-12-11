@@ -4,32 +4,35 @@ Chạy từ thư mục dự án bằng `npm start`; kiểm tra bằng `npm test`
 
 ```text
 server/
-├── index.cjs          # Điểm khởi động cố định
+├── index.cjs            # Điểm khởi động cố định
 ├── src/
-│   ├── app.cjs        # HTTP, WebSocket và vòng đời server
-│   ├── gameplay/     # Combat, thuộc tính, kỹ năng và auto
-│   ├── world/        # Bản đồ và vùng nhìn thấy
-│   ├── network/      # Mã hóa gói tin và giới hạn lưu lượng
-│   ├── auth/         # Tài khoản, portal /lapi, giới hạn đăng nhập
-│   ├── combat/       # Hiệu ứng, kỹ năng, mục tiêu, thời gian hồi
-│   ├── movement/     # Nhảy
-│   ├── map/          # Va chạm địa hình (VMAP)
-│   ├── session/      # Phiên đăng nhập
-│   ├── database/     # MySQL
-│   ├── cache/        # Redis
-│   ├── persistence/  # Lưu trạng thái
-│   ├── monitoring/   # Health và số liệu vận hành
-│   └── config/       # Đọc cấu hình môi trường
-├── data/             # Danh mục kỹ năng, thú cưỡi, kinh mạch, nhiệm vụ, đồ VIP
-├── config/           # Khóa tài nguyên client và cấu hình hiệu ứng kỹ năng (có trong Git)
-├── storage/          # Trạng thái JSON và backups khi chạy không có MySQL (không đưa vào Git)
-├── public/           # Trang đăng ký /dang-ky/
-├── migrations/       # Cấu trúc cơ sở dữ liệu
-├── scripts/          # Migrate, import, backup, đặt mật khẩu, VIP, giải mã dữ liệu client
-└── tests/            # Test đơn vị và tích hợp
+│   ├── app.cjs          # Ghép các phần lại; khởi động và tắt server
+│   ├── services.cjs     # Kết nối MySQL / Redis cho đăng nhập và nhân vật
+│   ├── timers.cjs       # Các vòng lặp định kỳ (tick, ping, danh hiệu)
+│   ├── paths.cjs        # Đường dẫn tới client, dữ liệu, file trạng thái
+│   ├── http/            # Router HTTP, API JSON, phục vụ file client
+│   ├── network/         # Gói tin, socket /ws, đăng nhập, phân phối gói
+│   ├── auth/            # Tài khoản, portal /lapi, giới hạn đăng nhập
+│   ├── admin/           # Trang quản trị /admin/ và các thao tác sửa nhân vật
+│   ├── client-files/    # Vá client lúc phục vụ, mobtalk, client dễ đọc
+│   ├── persistence/     # Nhân vật, checkpoint, MySQL, phiên (bộ nhớ / Redis)
+│   ├── world/           # Bản đồ, va chạm, vùng nhìn thấy, dịch chuyển
+│   ├── movement/        # Đi bộ, nhảy
+│   ├── combat/          # Hiệu ứng, kỹ năng, mục tiêu, PK, tử vong
+│   ├── catalog/         # Dữ liệu vật phẩm (publisher, captured, local)
+│   ├── gameplay/        # Luật chơi: core/, systems/ và một thư mục cho mỗi mảng
+│   ├── monitoring/      # Health và số liệu vận hành
+│   └── config/          # Đọc cấu hình môi trường
+├── data/                # Danh mục theo mảng: combat, items, mounts, quests, ...
+├── config/              # Khóa tài nguyên client và cấu hình hiệu ứng kỹ năng (có trong Git)
+├── storage/             # Trạng thái JSON và backups khi chạy không có MySQL (không đưa vào Git)
+├── public/              # Trang đăng ký /dang-ky/ và trang quản trị
+├── migrations/          # Cấu trúc cơ sở dữ liệu
+├── scripts/             # client/, assets/, database/, accounts/, items/, quests/, volamcm/
+└── tests/               # Test, mỗi thư mục ứng với một mảng của src/
 ```
 
-> Lưu ý: các script `capture-*.cjs`, `smoke-*.cjs`, `download-missing-terrain.cjs` và `report-world-coverage.cjs` nhắc tới bên dưới **không có trong repo này**. Tài nguyên và địa hình thiếu nay tải bằng `scripts/fetch-assets.cjs`.
+> Lưu ý: các script `capture-*.cjs`, `smoke-*.cjs`, `download-missing-terrain.cjs` và `report-world-coverage.cjs` nhắc tới bên dưới **không có trong repo này**. Tài nguyên và địa hình thiếu nay tải bằng `scripts/assets/fetch-assets.cjs`.
 
 `config/resources.json` chứa khóa tài nguyên. `storage/state.json` là đường dẫn mặc định khi chạy bằng JSON; `storage/backups/` giữ các bản sao trước đây. Có thể chỉ định file khác bằng `STATE_FILE`. Khi có `MYSQL_URL`, dữ liệu nhân vật vẫn được đọc/ghi qua MySQL; việc sắp xếp thư mục không đổi cơ sở dữ liệu.
 
