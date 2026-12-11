@@ -1,6 +1,7 @@
 // Wire layout follows the original client ItemStore (chunk-LTSCT4IL).
 const MAX_PAGES = 10;
 const originalMall = require('../../../resolved-data/original-mall.json');
+const merchants = require('./merchants.cjs');
 const gear = [
   {id:900101,name:'Kiếm Tân Thủ (local)',position:1,attack:20,icon:3138,buyPrice:1000},
   {id:900102,name:'Áo Tân Thủ (local)',position:3,defence:12,icon:3312,buyPrice:800},
@@ -281,8 +282,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
       try { scenes.set(r.scene, require('../../../resolved-data/scene/' + r.scene + '.json')); }
       catch { return null; }
     }
-    return scenes.get(r.scene).npcs?.find(n => n.id === id && n.type === 3 &&
-      ['Thuốc', 'Tạp Hóa', 'Thợ Rèn', 'Gấm Vóc', 'Trang Sức', 'Luyện Ngựa', 'Thú Cưỡi'].includes(n.nickname) && Math.max(Math.abs(n.x-r.x),Math.abs(n.y-r.y)) <= 8);
+    return scenes.get(r.scene).npcs?.find(n => n.id === id && merchants.shopType(n) && Math.max(Math.abs(n.x-r.x),Math.abs(n.y-r.y)) <= 8);
   }
   // --- Publisher shops (docs/PUBLISHER-DATA.md). When the layer is present, a scene's merchants sell
   // exactly the ids in shop-items.json for that scene, split among the scene's merchant NPCs by the
@@ -325,14 +325,13 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     const r=ws.role, npc=merchant(r,b.readInt32BE());
     const notice=text=>send(ws,112,w=>w.u8(1).str(text));
     if(!npc) { notice('Hãy đến gần tiệm Thuốc hoặc Tạp Hóa để mua bán.'); return true; }
-    const type=({'Thuốc':4,'Tạp Hóa':5,'Thợ Rèn':1,'Gấm Vóc':3,'Trang Sức':3,'Luyện Ngựa':6,'Thú Cưỡi':6})[npc.nickname];
+    const type=merchants.shopType(npc);
     const petIds=new Set([900020,900021,900022,900023,900024,1007,1008,1009,1011,1227,1230,1218,1224,9120]);
     const pub=publisherScene(r.scene);
     const goods=pub?publisherGoods(r.scene,npc.nickname)
       :type===6?defs.filter(d=>petIds.has(d.id)).map(d=>({...d,buyPrice:d.id===900020?100:1000})):defs.filter(d=>!originalIds.has(d.id) && d.buyPrice && (d.shopType || 4)===(type===5?4:type) && (npc.nickname!=='Gấm Vóc'||d.position===3) && (npc.nickname!=='Trang Sức'||d.position===9));
     if(id===300) {
-      send(ws,320,w=>w.i32(npc.id).i32(npc.icon).i32(type)
-        .u8(1).i32(1).str('Mua bán vật phẩm').u8(1).u8(0).u8(0).u8(1).u8(0));
+      send(ws,320,w=>merchants.writeShopRows(w.i32(npc.id).i32(npc.icon).i32(type),npc).u8(0).u8(0).u8(1).u8(0));
       return true;
     }
     if(id===266) {

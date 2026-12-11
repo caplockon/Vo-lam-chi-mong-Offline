@@ -59,7 +59,7 @@
 //   52, 53       generic condition shown as "name (Hoàn thành/Chưa xong)". Progress through event(),
 //                or with the optional [server] "reach": {"sceneId", "x", "y", "radius"} (tiles) when the
 //                player stands there.
-const fs=require('fs'),path=require('path');
+const fs=require('fs'),path=require('path'),merchants=require('./merchants.cjs');
 const catalogFile=path.join(__dirname,'../../data/tasks.json');
 const KINDS=new Set([1,2,3,8,9,51,52,53]),MAX_ACTIVE=30,NEAR=8;
 const ACT={accept:1,talk:2,complete:3,abandon:4};
@@ -174,10 +174,11 @@ module.exports=function({send,save,scenes,reward,onChange,onComplete=()=>{},inve
   if(id===306){notice(ws,'Không mở lệnh bỏ qua nhiệm vụ.');return true;}
   if(id===300){const npc=near(r,b.readInt32BE());if(!npc)return false;
    const rows=menu(ws,npc);
-   // Let the existing merchant handler keep its shop menu.
-   if(!rows.length&&['Thuốc','Tạp Hóa','Thợ Rèn','Gấm Vóc','Trang Sức','Luyện Ngựa','Thú Cưỡi'].includes(npc.nickname))return false;
+   // A merchant without quests is answered by the shop handler (inventory.cjs). With quests, the shop row
+   // goes in this menu too: quest 4061 needs an item bought from the very NPC that gives it.
+   if(!rows.length&&merchants.shopType(npc))return false;
    for(const [d] of rows)info(ws,d);
-   send(ws,320,w=>{w.i32(npc.id).i32(npc.icon||0).i32(0).u8(0).u8(rows.length);for(const [d,st] of rows)w.i32(d.id).u8(st);w.u8(0).u8(1).u8(0);});return true;
+   send(ws,320,w=>{w.i32(npc.id).i32(npc.icon||0).i32(merchants.shopType(npc));merchants.writeShopRows(w,npc).u8(rows.length);for(const [d,st] of rows)w.i32(d.id).u8(st);w.u8(0).u8(1).u8(0);});return true;
   }
   const npc=id===305?0:b.readInt32BE(),tid=b.readInt32BE(id===305?0:4),d=byId.get(tid);
   const act=({302:ACT.accept,303:ACT.talk,304:ACT.complete,305:ACT.abandon})[id];
