@@ -1,5 +1,7 @@
 // Wire layout follows the original client ItemStore (chunk-LTSCT4IL).
 const MAX_PAGES = 10;
+// About 170-210 bytes per S240 row, so 200 rows stay well inside the 65535-byte frame.
+const DEFS_PER_PACKET = 200;
 const originalMall = require('../../../resolved-data/original-mall.json');
 const merchants = require('./merchants.cjs');
 const gear = [
@@ -103,9 +105,10 @@ const defs=!publisher.present&&!captured.present?coreDefs:layerCatalog(coreDefs,
   publisherCatalog:publisher.present?publisher.catalog:new Map(),capturedCatalog:captured.catalog,localIds,asset:id=>itemAssets.asset(id)});
 const defById=new Map(defs.map(d=>[d.id,d]));
 // The wire frame length is u16-capped (app.cjs send), so the full 4000+ catalog cannot ride one S240.
-// The client merges defs by id (chunk-LTSCT4IL) and lazily asks for the rest with C1663 (DefAsk),
-// answered per id in handle(). The single login S240 carries the project's core catalog (with publisher
-// overrides applied), which keeps the login packet order protocol.test.cjs pins.
+// The client merges defs by id (chunk-LTSCT4IL). The rest reach it through defineItems() before a bag,
+// body or shop packet, or through C1663 (DefAsk) from the windows that ask. The first login S240 carries
+// the project's core catalog (with publisher overrides applied), which keeps the login packet order
+// protocol.test.cjs pins.
 const loginDefs=defs.filter(d=>taken.has(d.id));
 // An instance's colour byte (S241 record): its own quality, else the one the client tables give the item.
 const qualityOf=it=>it.quality??itemAssets.quality(it.id);
@@ -164,7 +167,16 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     r.wallet ??= {gold:1000,locked:0};
     r.inventory ??= { pages: 1, slots: [ { slot: 100, id: 900001, count: 20 }, { slot: 101, id: 900002, count: 20 } ], cooldown: 0, originalCatalogVersion: CATALOG_VERSION };
   }
+  // Sends the definitions (and quality colours) of the items this socket has not been told about yet.
+  // Call it before any packet that names items in the bag, on the body or in a shop: those windows draw
+  // nothing for an undefined id and never ask for it with C1663. docs/PUBLISHER-DATA.md.
+  function defineItems(ws, ids) {
+    const unknown=[...new Set(ids)].filter(id=>!ws.definedItems?.has(id)&&defById.has(id)).map(id=>defById.get(id));
+    for(let i=0;i<unknown.length;i+=DEFS_PER_PACKET){const part=unknown.slice(i,i+DEFS_PER_PACKET);definitions(ws,part);qualities(ws,part);}
+  }
   function definitions(ws, list = loginDefs) {
+    ws.definedItems ??= new Set();
+    for(const d of list) ws.definedItems.add(d.id);
     send(ws, 240, w => {
       w.u16(list.length);
       for (const d of list) {
@@ -193,6 +205,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
   function snapshot(ws) {
     init(ws.role);
     const inv = ws.role.inventory;
+    defineItems(ws, inv.slots.filter(it=>it.slot>=100).map(it=>it.id));
     send(ws, 241, w => {
       w.u8(2).u8(inv.pages).u16(inv.slots.filter(it=>it.slot>=100).length);
       for(const it of inv.slots.filter(it=>it.slot>=100)) { w.i16(it.slot).i32(it.id).i32(it.count).u8(qualityOf(it)).u8(1); writeInstanceTail(w,it); }
@@ -200,6 +213,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
   }
   function body(ws) {
     const worn=ws.role.inventory.slots.filter(it=>it.slot<100);
+    defineItems(ws,worn.map(it=>it.id));
     send(ws,241,w=>{
       w.u8(1).u8(1).u16(worn.length);
       for(const it of worn) { w.i16(it.slot).i32(it.id).i32(1).u8(qualityOf(it)).u8(1); writeInstanceTail(w,it); }
@@ -336,6 +350,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     }
     if(id===266) {
       ws.itemShop={npcId:npc.id,scene:r.scene};
+      defineItems(ws,goods.map(d=>d.id));
       send(ws,246,w=>{w.i32(npc.id).u8(type).u16(goods.length);for(const d of goods)w.i32(d.id).i32(d.buyPrice);});
       return true;
     }

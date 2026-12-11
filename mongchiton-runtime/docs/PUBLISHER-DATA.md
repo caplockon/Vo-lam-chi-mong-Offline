@@ -77,8 +77,10 @@ with **C1663 (DefAsk)** — `u8 n` then `n × i32 id`. So:
 - The single **login S240** carries only the project's core catalog (`loginDefs`, ~230 defs with any
   publisher overrides applied), which keeps the login packet order `protocol.test.cjs` pins.
 - **C1663** is answered with the definitions of exactly the ids the client asked for (from the full
-  catalog), plus their quality colours. This is how the client fills in publisher items it meets in
-  shops, bags, drops and mail. `itemDefinitions` remains the single full catalog the rest of the server
+  catalog), plus their quality colours. Only some windows ask. The bag draws an empty cell and the shop
+  drops the row for an id with no definition, and neither sends C1663.
+- So `inventory.cjs` `defineItems()` sends the definitions a socket has not had yet **before** every bag
+  or body list (S241) and shop list (S246). `itemDefinitions` remains the single full catalog the rest of the server
   reads.
 
 ## Shops
