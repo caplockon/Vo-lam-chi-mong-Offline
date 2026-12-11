@@ -82,7 +82,20 @@ chunk-VQU7IAVJ, chunk-R36NKMCD): 30 fighting-mount horseId, 40-43 meridian core 
 
 Equipment does not reach the look by itself. The client never maps an item to a look kind: the
 server decides the S116 list. The item definition's `model` field is not read by any renderer in this
-build. The only model ids the tables give for items are the eight bows (`weapon.json` `bow[].avatar`,
+build, but the publisher catalog fills it for worn gear, and `server/src/data/gear-looks.cjs` turns it
+into a look:
+
+| Position | Models | Look kind | Why (INFERRED from the art files) |
+| --- | --- | --- | --- |
+| 1 Vũ Khí | 202-225 | 1 | `mid` only, with on-foot animations |
+| 2 Kỳ Binh (骑战武器, mounted weapon) | 276-285 | 9 male, 10 female | `mid` + `midf`, and no death, jump or sit animation, so it is drawn only while riding |
+| 3 Y Phục | 133, 146-157 | 8 | `mid` + `midm`, like the default body 158 |
+
+The level 100 and 120 clothes have model 0 in every source. LOCAL: they borrow their own sect's level 80
+model, and the Chí Tôn (VIP) weapon, Kỳ Binh and clothes follow the wearer's sect (level 120 weapon, level
+120 Kỳ Binh, level 80 clothes). The other local pieces are not drawn, and the other positions have no model.
+
+The only model ids the client tables give for items are the eight bows (`weapon.json` `bow[].avatar`,
 10105-10111 and 10139, each with `mid`, `midm` and `eid` files) and the seven Động Tiêu flutes
 (`dongxiao[].avatar`, 777815-777821, `mid` and `midm`) — items 114101-114801 and 118101-118701.
 Nothing in the client says which kind the original server used, but kind 5 (the riding-aware back
@@ -163,9 +176,9 @@ live build carries, kept in `resolved-data/item-assets-live.json`).
 | Body, `midm` body while riding | S103 body from the class and sex (unchanged) |
 | Mount (kind 2) | yes, from the mount system |
 | Fighting mount and its skin (kinds 30, 56) | yes, from the mount system |
-| Hoa Sơn sword (kind 1) | yes, from `huashan.json` |
+| Hand weapon (kind 1) | yes: the Hoa Sơn sword from `huashan.json`, else the worn weapon's model |
 | Back layer (kind 5) for a cung or ống tiêu | yes: the 15 bow/flute items carry a kind-5 look (inferred), shown while one is in use and visible (`appearance.cjs weaponLooks`) |
-| Whole-body costume (kind 8), riding weapons (kinds 9-12), other back layers (kinds 3, 4), aura and sit effects (kinds 6, 7) | only through a definition `look`. No other catalog item has one, because no source ties those items to a kind |
+| Whole-body costume (kind 8), riding weapons (kinds 9-12), other back layers (kinds 3, 4), aura and sit effects (kinds 6, 7) | clothes (8) and Kỳ Binh (9, 10) from the worn gear's model; the rest only through a definition `look` |
 | Meridian orbs (kinds 40-43) | from the meridian system |
 | Quality colour of names, borders and ground labels | yes: the instance byte, S1442 and the S250 label |
 | Big icon in tooltips | yes, where a table gives one (`iconBig`) |

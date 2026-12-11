@@ -2,6 +2,7 @@
 // Player 503 (opcodes 0x1f4..0x1fb) -> response Catalog 510 / List 511 / Stats 512 / Player 513 /
 // Equip 1780 (0x1fe.., 0x6f4). The List row reader is {id:i32, name:str, value:f64, rank:u16,
 // guild:str}; Lực chiến (combat power) rides that f64 `value` column on its own board.
+const appearance = require('./appearance.cjs');
 module.exports = ({send,roles,clients,writeItem,power=()=>0}) => {
   const boards = [
     {id:6,name:'Đẳng cấp',column:'Cấp',value:r=>r.level||1},
@@ -47,7 +48,7 @@ module.exports = ({send,roles,clients,writeItem,power=()=>0}) => {
       if(!r){notice('Không tìm thấy nhân vật.');return true;}
       send(ws,513,w=>w.i32(r.id).u8([...clients].some(p=>p.role?.id===r.id)?1:0).i32(0).i32(0));
       const items=(r.inventory?.slots||[]).filter(it=>it.slot<100);
-      send(ws,1780,w=>{w.i32(r.id).i32(r.body||158).u8(0).u8(items.length);for(const it of items)writeItem(w,it);w.u8(0);});
+      send(ws,1780,w=>{appearance.write(w.i32(r.id).i32(r.body||158),r).u8(items.length);for(const it of items)writeItem(w,it);w.u8(0);});
     }
     if(id===505)send(ws,515,w=>w.u32(1).u8(0).u16(0).u8(0));
     if(id===504||id===506)notice('Chức năng này chưa có trên server local.');

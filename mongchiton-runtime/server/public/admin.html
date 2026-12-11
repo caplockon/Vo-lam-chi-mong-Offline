@@ -73,6 +73,9 @@
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   td.actions { text-align: right; white-space: nowrap; }
   td.actions button { padding: 2px 8px; font-size: 12px; }
+  th.pick, td.pick { width: 36px; text-align: center; }
+  .pick input { width: 16px; height: 16px; cursor: pointer; vertical-align: middle; }
+  .pick-bar { margin: 0 0 8px; }
   .tbl-wrap { max-height: 420px; overflow-y: auto; }
   input.small { width: 74px; }
 
@@ -301,16 +304,68 @@ function infoTab(r) {
         h('button', { type: 'button', class: 'danger', text: 'Đưa ra khỏi game', disabled: !r.online, onclick: () => act('kick', {}, `Đưa ${r.name} ra khỏi game?`) }))));
 }
 
+// Tick boxes of the bag table: one per row, a select-all box, and the bulk delete button.
+function itemPicker(rows) {
+  const boxes = rows.map(it => h('input', { type: 'checkbox', 'aria-label': `Chọn ${it.name}, ô ${it.slot - 99}`, onchange: sync }));
+  const all = h('input', { type: 'checkbox', 'aria-label': 'Chọn tất cả', onchange: () => { for (const box of boxes) box.checked = all.checked; sync(); } });
+  const button = h('button', { type: 'button', class: 'danger', onclick: () => {
+    const items = picked();
+    act('item-remove-many', { items: items.map(({ slot, id }) => ({ slot, id })) }, `Xóa hẳn ${items.length} ô vật phẩm đã chọn? Không thể hoàn tác.`);
+  } });
+  const picked = () => rows.filter((_, i) => boxes[i].checked);
+  function sync() {
+    const n = picked().length;
+    all.checked = n === rows.length; all.indeterminate = n > 0 && n < rows.length;
+    button.disabled = !n; button.textContent = `Xóa đã chọn (${n})`;
+  }
+  sync();
+  return { boxes, all, button };
+}
+
 function itemTable(rows, worn) {
   if (!rows.length) return h('p', { class: 'muted', text: worn ? 'Chưa mặc trang bị nào.' : 'Túi trống.' });
-  return h('div', { class: 'tbl-wrap' }, h('table', {},
-    h('thead', {}, h('tr', {}, h('th', { text: worn ? 'Vị trí' : 'Ô' }), h('th', { text: 'Vật phẩm' }), h('th', { class: 'num', text: 'Số lượng' }), h('th', { class: 'num', text: 'Mã' }), h('th'))),
-    h('tbody', {}, rows.map(it => h('tr', {},
-      h('td', { text: worn ? slotName(it.slot) : String(it.slot - 99) }), h('td', {}, itemIcon(it), itemName(it)),
+  const picker = worn ? null : itemPicker(rows);
+  const table = h('div', { class: 'tbl-wrap' }, h('table', {},
+    h('thead', {}, h('tr', {}, h('th', { text: worn ? 'Vị trí' : 'Ô' }), picker && h('th', { class: 'pick' }, picker.all), h('th', { text: 'Vật phẩm' }), h('th', { class: 'num', text: 'Số lượng' }), h('th', { class: 'num', text: 'Mã' }), h('th'))),
+    h('tbody', {}, rows.map((it, i) => h('tr', {},
+      h('td', { text: worn ? slotName(it.slot) : String(it.slot - 99) }), picker && h('td', { class: 'pick' }, picker.boxes[i]), h('td', {}, itemIcon(it), itemName(it)),
       h('td', { class: 'num', text: fmt(it.count) }), h('td', { class: 'num muted', text: String(it.id) }),
       h('td', { class: 'actions' },
         !worn && it.count > 1 ? h('button', { type: 'button', text: 'Bớt 1', onclick: () => act('item-remove', { slot: it.slot, count: 1 }) }) : null,
         h('button', { type: 'button', class: 'danger', text: worn ? 'Xóa' : 'Xóa hết', onclick: () => act('item-remove', { slot: it.slot }, `Xóa ${it.count} × ${it.name}?`) })))))));
+  return picker ? [h('div', { class: 'row pick-bar' }, picker.button), table] : table;
+}
+
+// Adds a whole combo to the bag. The choices are kept across the redraw that follows every action.
+let comboChoice = { type: '', level: '', quality: '', stars: '' };
+function comboCard() {
+  const picker = (key, placeholder, options) => {
+    const el = h('select', { 'aria-label': placeholder }, h('option', { value: '', text: placeholder }), options.map(([value, text]) => h('option', { value: String(value), text })));
+    el.value = comboChoice[key];
+    el.addEventListener('change', () => { comboChoice = { ...comboChoice, [key]: el.value }; draw(); });
+    return el;
+  };
+  const row = h('div', { class: 'row' });
+  function draw() {
+    const combo = catalog.gearCombos.find(c => c.key === comboChoice.type);
+    const ready = combo && comboChoice.level && comboChoice.quality && comboChoice.stars;
+    row.replaceChildren(...[
+      h('span', { text: 'Loại' }), picker('type', 'Chọn loại…', catalog.gearCombos.map(c => [c.key, c.name])),
+      ...(combo ? [
+        h('span', { text: 'Cấp' }), picker('level', 'Chọn cấp…', combo.levels.map(n => [n, String(n)])),
+        h('span', { text: 'Chất lượng' }), picker('quality', 'Chọn chất lượng…', combo.qualities.map(q => [q.value, q.name])),
+        h('span', { text: 'Cấp cường hóa' }), picker('stars', 'Chọn số sao…', Array.from({ length: combo.maxStars + 1 }, (_, n) => [n, n ? `${n} sao` : 'Không'])),
+      ] : []),
+      h('button', {
+        type: 'button', class: 'primary', text: 'Thêm vào túi', disabled: !ready,
+        onclick: () => act('gear-combo', { type: comboChoice.type, level: Number(comboChoice.level), quality: Number(comboChoice.quality), stars: Number(comboChoice.stars) }),
+      }),
+    ]);
+  }
+  draw();
+  return h('div', { class: 'card' }, h('h2', { text: 'Thêm combo vật phẩm' }),
+    h('p', { class: 'muted', text: 'Đồ Môn Phái: 12 món cơ bản (ô 1–12) của cấp đã chọn, theo môn phái của nhân vật. Túi cần 12 ô trống. Chất lượng quyết định màu và số dòng thuộc tính cộng thêm: Trắng 0, Xanh dương 3, Xanh lá 4, Tím 5, Vàng 6. Mỗi dòng là chỉ số chính của ô đó, ở mức tối đa.' }),
+    row);
 }
 
 function itemsTab(r) {
@@ -360,6 +415,7 @@ function itemsTab(r) {
         }))),
       h('div', { class: 'row' },
         h('button', { type: 'button', class: 'danger', text: 'Cởi hết trang bị vào túi', disabled: !r.worn.length, onclick: () => act('gear-set', { clear: true }, `Cởi toàn bộ ${r.worn.length} trang bị của ${r.name} vào túi?`) }))),
+    comboCard(),
     h('div', { class: 'card' }, h('h2', { text: `Vật phẩm nâng cấp (${catalog.upgradeItems.length} loại)` }),
       h('p', { class: 'muted', text: 'Toàn bộ nguyên liệu mà server local thật sự tiêu hao khi nâng cấp: kinh mạch (Kinh Mạch Đồng Nhân, Long Châu, Chân Long, Bế Quan), thú cưỡi (Tư Chất Đơn, Luyện Cốt Đơn, Tiến Cấp Phù, Đá May Mắn, Kỹ Năng Đơn, Mộng Huyễn Đơn, Thông Linh Đơn…), bùa mở rương, Đá Mài, lệnh bài bang hội, Ấn Lăng Ba và thuốc hồi phục. Thêm vào túi rồi tự nâng cấp trong game.' }),
       h('div', { class: 'row' }, h('span', { text: 'Số lượng mỗi loại' }), packCount,

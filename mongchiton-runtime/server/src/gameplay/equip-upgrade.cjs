@@ -13,7 +13,8 @@
 // inventory.cjs `writeInstanceTail` now emits. Balance lives in server/data/equip-upgrade.json and
 // is LOCAL (the original formulas are server-side and were not captured).
 const cfg = require("../../data/equip-upgrade.json");
-const defsList = require("./inventory.cjs").itemDefinitions;
+const inventoryModule = require("./inventory.cjs");
+const defsList = inventoryModule.itemDefinitions;
 const defsById = new Map(defsList.map((d) => [d.id, d]));
 
 // Equip packet family (chunk-XO7GRDPU `e`), shared with tuteng.cjs (engrave op 14).
@@ -45,8 +46,9 @@ const SIZES = {
   // C_INFO (700) and C_AGREE (708) are already registered by the Đồ Đằng block in codec.cjs.
 };
 
-// opt / gem attribute type (1-7) -> the stat key this server adds in combat.
-const TYPE_STAT = { 1: "atk", 2: "def", 3: "crit", 4: "dodge", 5: "hp", 6: "mp", 7: "pp" };
+// opt / gem attribute type (the client's codes) -> the stat key this server adds in combat.
+const { ATTRIBUTES, ROWS_BY_QUALITY, rowMax } = require("../data/gear-options.cjs");
+const TYPE_STAT = Object.fromEntries(ATTRIBUTES.map((a) => [a.type, a.stat]));
 
 const clampInt = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(Number(n) || 0)));
 const cum = (arr, n) => { let s = 0; for (let i = 0; i < n && i < arr.length; i++) s += arr[i] || 0; return s; };
@@ -54,7 +56,6 @@ const cum = (arr, n) => { let s = 0; for (let i = 0; i < n && i < arr.length; i+
 // a client that counts stars and one that sums their values both read the same level.
 const starLevel = (it) => (Array.isArray(it?.stars) ? it.stars.length : 0);
 const setStarLevel = (it, level) => { if (level > 0) it.stars = Array(level).fill(1); else delete it.stars; };
-const gradeOf = (d) => d?.limitGrade || d?.grade || 1;
 
 // Bows and Động Tiêu carry position 19 in the original S240 but are the weapon panel's items, used up by
 // weapon.use (inventory.cjs routes their C261 there); they are never worn, so never forged here.
@@ -139,8 +140,8 @@ function setOpts(it, lines) {
   if (lines.length > 8) return "Tối đa 8 dòng thuộc tính.";
   const out = [];
   for (const l of lines) {
-    const type = clampInt(l?.type, 1, 7);
-    if (!TYPE_STAT[type]) return "Loại thuộc tính không hợp lệ (1-7).";
+    const type = Number(l?.type);
+    if (!TYPE_STAT[type]) return `Loại thuộc tính không hợp lệ (${Object.keys(TYPE_STAT).join(", ")}).`;
     out.push({ type, val: clampInt(l?.val, 0, 1_000_000) });
   }
   if (out.length) it.opts = out; else delete it.opts;
@@ -248,23 +249,22 @@ module.exports = function createEquipUpgrade({
   const upgradeName = (op) => op === OP_STRENGTHEN ? "Cường hóa" : op === OP_INNATE ? "Thiên sinh" : op === OP_ASCEND ? "Thăng cấp" : "Nâng cấp";
 
   // ---- Tẩy luyện (reroll opts): roll -> S723 Confirm -> C708 Agree ------------------------------
-  function rollOpts(d) {
-    const rr = cfg.reroll, grade = gradeOf(d), scale = 1 + grade * rr.gradeScale;
-    const n = rr.lines.min + Math.floor(random() * (rr.lines.max - rr.lines.min + 1));
-    const types = rr.types.slice(), out = [];
-    for (let i = 0; i < n && types.length; i++) {
+  // A coloured piece keeps the row count of its quality; one without a colour rolls rr.lines. Only stats
+  // the piece can carry (its optMax) are drawn. A stat repeats only once every other one is used.
+  function rollOpts(d, quality) {
+    const rr = cfg.reroll, allowed = rr.types.filter((type) => rowMax(d, type) > 0), out = [];
+    const n = ROWS_BY_QUALITY[quality] || rr.lines.min + Math.floor(random() * (rr.lines.max - rr.lines.min + 1));
+    let types = [];
+    while (out.length < n && allowed.length) {
+      if (!types.length) types = allowed.slice();
       const type = types.splice(Math.floor(random() * types.length), 1)[0];
-      const [lo, hi] = rr.valueByType[type] || [1, 1];
-      out.push({ type, val: Math.max(1, Math.round((lo + random() * (hi - lo)) * scale)) });
+      const [lo, hi] = rr.valueByType[type], max = rowMax(d, type);
+      out.push({ type, val: Math.max(1, Math.round(max * (lo + random() * (hi - lo)) / hi)) });
     }
     return out;
   }
-  function optMax(type) {
-    const rr = cfg.reroll, [, hi] = rr.valueByType[type] || [1, 1];
-    return Math.round(hi * (1 + rr.gradeScale));
-  }
-  function confirm(ws, slot, oldOpts, newOpts) {
-    const list = (w, opts) => { w.u8(opts.length); for (const o of opts) w.u8(o.type).i32(o.val).i32(optMax(o.type)); };
+  function confirm(ws, slot, d, oldOpts, newOpts) {
+    const list = (w, opts) => { w.u8(opts.length); for (const o of opts) w.u8(o.type).i32(o.val).i32(rowMax(d, o.type)); };
     send(ws, S_CONFIRM, (w) => { w.u8(OP_REROLL).i16(slot); list(w, oldOpts); list(w, newOpts); });
   }
   function reroll(ws, slot) {
@@ -276,10 +276,10 @@ module.exports = function createEquipUpgrade({
     if ((r.copper || 0) < rr.copper) { notice(ws, `Không đủ đồng (cần ${rr.copper.toLocaleString("vi-VN")}).`); result(ws, OP_REROLL, 0, slot); return; }
     r.copper -= rr.copper;
     spend(r, rr.material, rr.materialCount);
-    const fresh = rollOpts(defsById.get(it.id));
+    const d = defsById.get(it.id), fresh = rollOpts(d, inventoryModule.qualityOf(it));
     ws.equipReroll = { slot, id: it.id, opts: fresh };
     save();
-    confirm(ws, slot, it.opts || [], fresh);
+    confirm(ws, slot, d, it.opts || [], fresh);
   }
   function agree(ws, slot, yes) {
     const p = ws.equipReroll;

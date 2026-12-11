@@ -97,8 +97,10 @@ u8  ascend
 [flags & 0x02] amulet block (i32 skill · u8 level · u8 n · n×(…))   -- a separate system
 ```
 
-`opts`/`gems` carry a 1-byte attribute `type`; types **1-7** are atk, def, crit, dodge, hp, mp, pp
-(the same seven the sheet shows). `inventory.cjs` previously wrote the three count bytes as `0`
+`opts`/`gems` carry a 1-byte attribute `type`; the client's codes are 1 atk, 2 def, 3 crit,
+4 dodge, 5 attack speed (not modelled here), 7 hp, 8 mp, 9 pp (chunk-QG56HPWB; the tooltip skips a row whose
+type it does not know). Until inventory version 3 this server wrote 5-7 for hp, mp, pp; `init` converts
+old saves. The code and the maximum per row are in `server/src/data/gear-options.cjs`. `inventory.cjs` previously wrote the three count bytes as `0`
 (so stars/opts/gems never reached the client). It now emits the variable-length blocks through the
 shared helper `writeInstanceTail(w, it)`, used by `snapshot` (S241 bag), `body` (S241 worn) and
 `writeItem` (trade/mail/stall/ranking). For an item with no upgrades the bytes are **identical** to
@@ -176,7 +178,10 @@ Failure scheme: below `safeLevel 6` a failure keeps the level; from +6 up a fail
 unless a **Hồn Phù (1006)** is held, which is consumed to hold the level. **Đá May Mắn (1011)** raises
 the rate by +500 per crystal (C701 `extra` = how many to spend, capped at 10).
 
-**Tẩy luyện**: Đá Tinh Luyện (1003) + 50 000 đồng; rolls 2-5 lines of random types (5 so Bùa May Mắn, which needs five lines of one type, can be reached; see luckycard.cjs) with values scaled
+**Rows per quality**: white 0, blue 3, green 4, purple 5, gold 6. Green is original (`prestige.json`: "trang
+bị Lục thêm 4 dòng"), and so is white having none; purple and gold are the operator's rule, blue is inferred.
+
+**Tẩy luyện**: Đá Tinh Luyện (1003) + 50 000 đồng; a coloured piece rolls the rows of its quality, any other 2-5 lines of random types (5 so Bùa May Mắn, which needs five lines of one type, can be reached; see luckycard.cjs) with values scaled
 by the item's `limitGrade`. 100% produces a result (no destroy); the player keeps new or old via the
 Confirm.
 

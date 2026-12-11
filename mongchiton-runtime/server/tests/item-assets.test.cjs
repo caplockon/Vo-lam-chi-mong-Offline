@@ -187,7 +187,7 @@ test('worn gear with a catalog look fills its look kind, and equipping it re-sen
 // never says which look kind draws them, so the kind is inferred 5 (the one back-layer kind whose
 // file signature, clothes/mid<n> + clothes/midm<n>, these items match; a kind-1 hand weapon ships
 // mid only). See docs/ITEM-ASSETS.md §2.
-test('the cung and ống tiêu are the only items with a model, each a sourced kind-5 look', () => {
+test('the cung and ống tiêu are the only items the client tables give a model, each a sourced kind-5 look', () => {
   const weapon = require('../../resolved-data/client-data/weapon.json');
   const modelItems = new Map([...weapon.bow, ...weapon.dongxiao].map(r => [r.itemId, r.avatar]));
   const withModel = doc.items.filter(i => i.model);
@@ -198,9 +198,11 @@ test('the cung and ống tiêu are the only items with a model, each a sourced k
     assert.ok((it.inferred || []).includes('look'), `${it.id} look is marked inferred`);
     assert.ok(it.sources.includes(it.src.look), `${it.id} look cites a source`);
   }
-  // The merged catalog carries the look, and no non-model item invents one.
+  // The merged catalog carries the look. Besides these, only worn weapons, Kỳ Binh and clothes have
+  // one, from the publisher's model (gear-looks.test.cjs).
   const defs = createInventory.itemDefinitions;
-  assert.equal(defs.filter(d => d.look).length, withModel.length, 'only sourced-model items gain a look');
+  assert.deepEqual(defs.filter(d => d.look?.kind === 5).map(d => d.id).sort(), withModel.map(d => d.id).sort());
+  assert.ok(defs.filter(d => d.look && d.look.kind !== 5).every(d => d.kind === 2 && d.position <= 3));
   assert.equal(defs.find(d => d.id === 2014).look, undefined, 'a plain consumable stays label-only');
 });
 

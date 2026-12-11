@@ -12,7 +12,7 @@ const gear = [
   {id:2012,name:'Áo Tinh Luyện (local)',position:3,defence:25,icon:3312,mallPrice:80},
 ].map(d=>({...d,kind:2,stack:1,drugType:0,value:0,salePrice:100,shopType:d.position===1?1:3}));
 const vipGear = require('../../data/vip-gear.json').items.map(d=>({...d,kind:2,stack:1,party:0,limitGrade:1,durability:0,drugType:0,value:0,salePrice:0,flags:0}));
-const localDefs = [...gear,...vipGear,
+const localDefs = [...gear,...vipGear,...require('./newbie-bags.cjs').definitions,
  ...[[900021,21,'Yên Ngựa'],[900022,22,'Giáp Ngựa'],[900023,23,'Móng Ngựa'],[900024,24,'Dây Cương']].map(([id,position,name])=>({id,position,name:name+' (local)',icon:4003,kind:2,stack:1,attack:position===21?10:0,defence:position===22?10:0,hp:position===24?50:0,moveSpeed:position===23?5:0,drugType:0,value:0})),
   {id:900025,name:'Sữa Ngựa (local)',icon:4003,kind:1,stack:99,drugType:16,value:300},
   {id:900020,name:'Cỏ Thú Cưỡi (local)',icon:4003,kind:1,stack:99,buyPrice:100,shopType:6,drugType:0,value:100},
@@ -52,7 +52,7 @@ const coreDefs=itemAssets.merge([...base,...systemItems.filter(d=>!taken.has(d.i
 // goods.json > existing. A publisher definition overrides the project's fields for that id, and the
 // 4299 ids the project lacked are added. item-assets fills the visual fields (quality/look/ground) the
 // publisher does not carry, as the lowest layer. EXCEPTION: the project's own authored LOCAL items
-// (`localDefs`: 900xxx plus the reused ids 1209/2011/2012) are the local economy/gameplay layer and
+// (`localDefs`: 900xxx plus the reused ids 1209/2011/2012/50719) are the local economy/gameplay layer and
 // are NOT overridden — otherwise the publisher's buyPrice:0 on the guild token (1209) would make a
 // guild impossible to found. When the layer is absent (a fresh clone) the project catalog is used as-is.
 const publisher=require('../data/publisher.cjs');
@@ -60,6 +60,9 @@ const publisher=require('../data/publisher.cjs');
 // from the original server with their own account. It sits above the publisher: captured > publisher >
 // the project's own definitions.
 const captured=require('../data/captured-items.cjs');
+const {fillLocalStats}=require('../data/gear-tiers.cjs');
+const {withGearLooks}=require('../data/gear-looks.cjs');
+const {fillLocalOptMax,migrateAttributeTypes}=require('../data/gear-options.cjs');
 const localIds=new Set(localDefs.map(d=>d.id));
 // The publisher's goods.json carries 0 in every stat column and no optMax for all of its 4492 rows (its
 // dump was zeroed), and 0/'' for some icons/models/descs. A zero or empty there is "not supplied", never
@@ -101,8 +104,11 @@ function layerCatalog(core,{publisherCatalog=new Map(),capturedCatalog=new Map()
   }
   return [...byId.values()];
 }
-const defs=!publisher.present&&!captured.present?coreDefs:layerCatalog(coreDefs,{
+const layeredDefs=!publisher.present&&!captured.present?coreDefs:layerCatalog(coreDefs,{
   publisherCatalog:publisher.present?publisher.catalog:new Map(),capturedCatalog:captured.catalog,localIds,asset:id=>itemAssets.asset(id)});
+// Level 20-120 gear has no real stats in any source: LOCAL ones fill the gap (data/local-gear-stats.json).
+// Weapon, Kỳ Binh and clothes are drawn on the character from their model (data/gear-looks.cjs).
+const defs=withGearLooks(fillLocalOptMax(fillLocalStats(layeredDefs,captured.catalog),captured.catalog));
 const defById=new Map(defs.map(d=>[d.id,d]));
 // The wire frame length is u16-capped (app.cjs send), so the full 4000+ catalog cannot ride one S240.
 // The client merges defs by id (chunk-LTSCT4IL). The rest reach it through defineItems() before a bag,
@@ -145,11 +151,12 @@ function writeInstanceTail(w,it){
   const gems=Array.isArray(it.gems)?it.gems:[];w.u8(gems.length);for(const g of gems)w.i32(g.id||0).u8((g.type||0)&0xff).i32(g.val||0);
   w.u8((it.cvType||0)&0x3f).u8(it.cvVal||0).u8(it.ascend||0);
 }
-module.exports = function inventory({ send, save, stats, mana, self, sheet, useBuff, useMount, useWeapon, transfer, resources, look, publisherShops }) {
+module.exports = function inventory({ send, save, stats, mana, self, sheet, useBuff, useMount, useWeapon, transfer, resources, look, publisherShops, contribution, onLearn }) {
+  const itemUse = require('./item-use.cjs')({send,stats,mana,contribution,onLearn,defs,fits});
   const valid = (r, slot) => Number.isInteger(slot) && slot >= 100 && slot < 100 + r.inventory.pages * 30;
   // Ids the local catalog once used and later had to give back to the originals. Each bump remaps
   // what a saved character is carrying, or the item silently becomes whatever now owns that id.
-  const CATALOG_VERSION = 2;
+  const CATALOG_VERSION = 3;
   const remaps = {
     1: { 1001: 900001, 1002: 900002, 1013: 900013 },
     // mentor.json's shop sells Sơ/Trung/Cao Tu Đơn on 2001-2003; the starter gear moved aside.
@@ -161,6 +168,8 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
       for (let v = from + 1; v <= CATALOG_VERSION; v++) {
         const map = remaps[v];
         if (map) for (const it of r.inventory.slots) if (map[it.id]) it.id = map[it.id];
+        // 3: attribute rows and gems move to the client's type codes (data/gear-options.cjs).
+        if (v === 3) r.inventory.slots = r.inventory.slots.map(it => migrateAttributeTypes(it, defById.get(it.id)));
       }
       r.inventory.originalCatalogVersion = CATALOG_VERSION;
     }
@@ -480,14 +489,9 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
         item.count--;inv.slots=slots.filter(it=>it.count>0);save();snapshot(ws);return true;
       }
       if(originalIds.has(item.id)){notice('Vật phẩm gốc đã có trong túi; hiệu ứng sử dụng này chưa được triển khai trên server local.');return true;}
-      if(!d || ![900001,900002].includes(d.id) || !d.drugType || b.readInt32BE(0)!==item.id || count<1 || count>item.count) return true;
-      if(inv.cooldown>Date.now()) return true;
-      const max=stats(r), key=d.drugType===16?'hp':'mp';
-      const current=key==='mp'?mana(ws):Math.min(max.hp,r.combat.hp??max.hp);
-      if(current>=max[key]) { notice('Sinh lực/nội lực đã đầy.'); return true; }
-      const used=Math.min(count,Math.ceil((max[key]-current)/d.value));
-      r.combat[key]=Math.min(max[key],current+d.value*used);item.count-=used;inv.cooldown=Date.now()+1000;
-      send(ws,245,w=>w.u8(2).i32(900001).i32(1000).i32(900002).i32(1000));
+      const useItem=itemUse.handlerOf(d);
+      if(!useItem){notice('Vật phẩm này chưa dùng được từ túi trên server local.');return true;}
+      if(!useItem(ws,item,d,count,{notice,receive}))return true;
       self(ws);sheet(ws);resources?.(ws);
     }
     inv.slots=inv.slots.filter(it=>it.count>0);

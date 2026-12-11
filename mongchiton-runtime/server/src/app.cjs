@@ -107,7 +107,7 @@ const checkpoint = new Checkpoint(store, () => db, {
   onError: (error) => { console.error("checkpoint", error.code || "failed"); },
 });
 function save() { checkpoint.dirty(); }
-// The one place a character is born, shared by /api/role/create and the admin panel.
+// The one place a character is born, shared by createPlayer (players) and the solo stand-ins.
 function createRole({ account, name, party, head, sex }) {
   const role = {
     id: db.next++,
@@ -277,7 +277,7 @@ const server = http.createServer(async (req, res) => {
       if (p.endsWith("/random-name"))
         return json({ ok: true, name: "Thiếu Hiệp" + db.next });
       if (p.endsWith("/role/create")) {
-        const role = createRole({ account: a || "local", name: b.name, party: b.party, head: b.head, sex: b.sex });
+        const role = createPlayer({ account: a || "local", name: b.name, party: b.party, head: b.head, sex: b.sex });
         save();
         await checkpoint.flush();
         return json({
@@ -423,7 +423,15 @@ const walkGuard = speedGuard || process.env.WALK_GUARD === "1"
   : require("./movement/walk-guard.cjs").createTerrainGuard({ collision, send });
 // Dead-actor packet policy: while a player is dead, gameplay mutations are rejected. docs/PROTOCOL-DEAD-ACTOR.md.
 const deadPolicy = require("./gameplay/dead-policy.cjs")({ send });
+const { STARTER_BAG } = require("./gameplay/newbie-bags.cjs");
 const gameplay = require("./gameplay/gameplay.cjs")({ send, clients, save, world, collision, scenes, roles:()=>db.roles, trainingDummy: process.env.TRAINING_DUMMY === "1", transfer: transferScene, landing: landingPoint, createRole });
+// A character a person will play (the game's create screen, the admin panel): born with the starter bag.
+// The solo stand-ins go through createRole and get none.
+function createPlayer(fields) {
+  const role = createRole(fields);
+  gameplay.inventory.grant(role, STARTER_BAG, 1);
+  return role;
+}
 // Walkable tile nearest the scene's first NPC (or its centre): where transfers and town revives land.
 function landingPoint(sceneId) {
   const dest=scenes.get(sceneId),map=collision.maps.get(sceneId);
@@ -480,7 +488,7 @@ const admin = require("./admin/http.cjs")({
   notice: (ws, text) => send(ws, 112, w => w.u8(1).str(text)),
   kick: ws => ws.close(4000, "Admin update"),
   transfer: transferScene, landing: landingPoint, accounts: () => accounts,
-  createRole, removeRole,
+  createRole: createPlayer, removeRole,
 });
 if (config.adminToken && !admin.enabled) console.warn("ADMIN_TOKEN ngắn hơn 16 ký tự: trang quản trị bị tắt");
 if (config.adminLocal && config.adminRemote) console.warn("ADMIN_LOCAL=1 bị bỏ qua khi có ADMIN_REMOTE=1: trang quản trị cần ADMIN_TOKEN");

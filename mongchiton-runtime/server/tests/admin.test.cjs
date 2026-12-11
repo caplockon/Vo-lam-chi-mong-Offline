@@ -71,6 +71,28 @@ test('admin items: equip swaps the worn piece into the bag; non-gear cannot be w
   assert.throws(() => run('item-remove', r, { slot: 150 }), /trống/);
 });
 
+test('admin items: bulk remove deletes exactly the picked bag slots', () => {
+  const slots = () => [{ slot: 1, id: 900101, count: 1 }, { slot: 100, id: 900001, count: 20 }, { slot: 101, id: 900002, count: 5 }, { slot: 105, id: 900001, count: 3 }];
+  const bag = () => role({ inventory: { pages: 1, slots: slots(), cooldown: 0, originalCatalogVersion: 1 } });
+  const r = bag();
+  const message = run('item-remove-many', r, { items: [{ slot: 100, id: 900001 }, { slot: 101, id: 900002 }] });
+  assert.deepEqual(r.inventory.slots, [slots()[0], slots()[3]]);
+  assert.match(message, /2 ô/);
+
+  // All or nothing: the bag changed since the page was drawn, or the request is malformed.
+  const refuse = (items, reason) => {
+    const same = bag();
+    assert.throws(() => run('item-remove-many', same, { items }), error => error instanceof AdminError && reason.test(error.message));
+    assert.deepEqual(same.inventory.slots, slots());
+  };
+  refuse([{ slot: 100, id: 900001 }, { slot: 101, id: 900001 }], /thay đổi/);
+  refuse([{ slot: 100, id: 900001 }, { slot: 102, id: 900001 }], /thay đổi/);
+  refuse([{ slot: 1, id: 900101 }], /Ô/);
+  refuse([], /Chọn/);
+  refuse(undefined, /Chọn/);
+  refuse([null], /Ô/);
+});
+
 test('admin items: a full bag refuses additions and equip swaps', () => {
   const r = role();
   for (let s = 100; s < 130; s++) r.inventory.slots.push({ slot: s, id: 900001, count: 99 });
@@ -143,6 +165,54 @@ test('admin gear: the Chí Tôn set fills every worn slot and can be stripped ba
   full.inventory.slots.push({ slot: 1, id: 900101, count: 1 });
   assert.throws(() => run('gear-set', full, {}), /ô trống/);
   assert.equal(full.inventory.slots.find(it => it.slot === 1).id, 900101);
+});
+
+test('admin combo: sect gear lands in the bag at the asked level and quality', () => {
+  const { gearCombos } = require('../src/admin/actions.cjs');
+  const { itemDefinitions } = require('../src/gameplay/inventory.cjs');
+  const defs = new Map(itemDefinitions.map(d => [d.id, d]));
+  const [sect] = gearCombos;
+  assert.deepEqual(sect.levels, [20, 40, 60, 80, 100, 120]);
+  assert.deepEqual(sect.qualities.map(q => q.value), [1, 2, 3, 4, 5]);
+  assert.equal(sect.maxStars, 10);
+  for (const party of [1, 2, 3, 4]) for (const level of sect.levels) for (const { value: quality } of sect.qualities) {
+    const stars = quality * 2; // 2..10
+    const worn = { slot: 1, id: 900101, count: 1 };
+    const r = role({ party, inventory: { pages: 1, slots: [{ ...worn }], cooldown: 0, originalCatalogVersion: 2 } });
+    const message = run('gear-combo', r, { type: 'sect', level, quality, stars });
+    assert.match(message, new RegExp(`12 món.*cấp ${level}`));
+    // What the character wears is left alone; the pieces take the first free bag slots.
+    assert.deepEqual(r.inventory.slots[0], worn);
+    const bag = r.inventory.slots.slice(1);
+    assert.deepEqual(bag.map(it => it.slot), Array.from({ length: 12 }, (_, i) => 100 + i));
+    assert.deepEqual(bag.map(it => defs.get(it.id).position), Array.from({ length: 12 }, (_, i) => i + 1));
+    for (const it of bag) {
+      const d = defs.get(it.id);
+      assert.equal(d.limitGrade, level);
+      assert.ok(!d.party || d.party === party, `${d.name} belongs to sect ${d.party}, not ${party}`);
+      assert.equal(it.quality, quality);
+      assert.equal((it.opts || []).length, [0, 0, 3, 4, 5, 6][quality], `${d.name} rows`);
+      assert.deepEqual(it.stars, Array(stars).fill(1));
+      assert.equal(it.count, 1);
+    }
+  }
+});
+
+test('admin combo: bad choices and a bag without 12 free slots change nothing', () => {
+  const refuse = (r, body, reason) => {
+    const before = structuredClone(r.inventory.slots);
+    assert.throws(() => run('gear-combo', r, body), error => error instanceof AdminError && reason.test(error.message));
+    assert.deepEqual(r.inventory.slots, before);
+  };
+  const good = { type: 'sect', level: 80, quality: 4, stars: 10 };
+  refuse(role(), { ...good, type: 'nope' }, /Loại/);
+  refuse(role(), { level: 80, quality: 4 }, /Loại/);
+  for (const level of [1, 30, 140, undefined]) refuse(role(), { ...good, level }, /Cấp/);
+  for (const quality of [0, 6, 'Tím', undefined]) refuse(role(), { ...good, quality }, /Chất lượng/);
+  for (const stars of [-1, 11, 1.5, undefined]) refuse(role(), { ...good, stars }, /Cường hóa/);
+  const filled = count => role({ inventory: { pages: 1, slots: Array.from({ length: count }, (_, i) => ({ slot: 100 + i, id: 900001, count: 99 })), cooldown: 0, originalCatalogVersion: 2 } });
+  refuse(filled(19), good, /12 ô trống/);
+  run('gear-combo', filled(18), good);
 });
 
 test('admin mounts: max one or all, stable size, mount gear fitted and removed', () => {
@@ -552,6 +622,14 @@ test('admin HTTP: auth, loopback only, edits persist, online player refreshed or
     assert.equal((await admin(`roles/${role.id}/item-add`, { itemId: 900001, count: 7 })).status, 200);
     await until(() => packets.some(p => p.readInt32BE(2) === 241));
     assert.equal(ws.readyState, WebSocket.OPEN);
+
+    // A combo piece is listed in its own colour, not the catalog's: 102301 is green there, purple here.
+    const combo = await admin(`roles/${role.id}/gear-combo`, { type: 'sect', level: 40, quality: 4, stars: 7 });
+    assert.equal(combo.status, 200, combo.body.error);
+    assert.equal(combo.body.role.bag.find(it => it.id === 102301).color, '#9933fa');
+    const white = await admin(`roles/${role.id}/gear-combo`, { type: 'sect', level: 40, quality: 1, stars: 0 });
+    assert.equal(white.status, 200, white.body.error);
+    assert.deepEqual(white.body.role.bag.filter(it => it.id === 102301).map(it => it.color), ['#9933fa', '']);
 
     // A structural edit now lands live too: refresh() re-pushes the skill list (211/1212) instead of
     // kicking, so the socket has to stay open.

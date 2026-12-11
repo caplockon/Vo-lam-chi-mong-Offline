@@ -81,7 +81,7 @@ test("codec accepts each start packet at its client size and rejects a wrong siz
 });
 
 test("instance record tail round-trips stars/opts/gems/innate/ascend", () => {
-  const it = { slot: 1, id: WEAPON, count: 1, dur: 3, durMax: 10, innate: 2, ascend: 1, stars: [1, 1, 1], opts: [{ type: 1, val: 50 }, { type: 5, val: 200 }], gems: [{ id: 6101, type: 1, val: 30 }], cvType: 3, cvVal: 4 };
+  const it = { slot: 1, id: WEAPON, count: 1, dur: 3, durMax: 10, innate: 2, ascend: 1, stars: [1, 1, 1], opts: [{ type: 1, val: 50 }, { type: 7, val: 200 }], gems: [{ id: 6101, type: 1, val: 30 }], cvType: 3, cvVal: 4 };
   const w = new Writer(); inventory.writeInstanceTail(w, it); const b = w.bytes();
   let o = 0;
   assert.equal(b.readInt32BE(o), 3); o += 4;          // dur
@@ -90,7 +90,7 @@ test("instance record tail round-trips stars/opts/gems/innate/ascend", () => {
   for (let i = 0; i < 3; i++) assert.equal(b[o++], 1);
   assert.equal(b[o++], 2);                            // nOpts
   assert.equal(b[o], 1); assert.equal(b.readInt32BE(o + 1), 50); o += 5;
-  assert.equal(b[o], 5); assert.equal(b.readInt32BE(o + 1), 200); o += 5;
+  assert.equal(b[o], 7); assert.equal(b.readInt32BE(o + 1), 200); o += 5;
   assert.equal(b.readInt32BE(o), 10); o += 4;         // durMax
   assert.equal(b[o++], 1);                            // nGems
   assert.equal(b.readInt32BE(o), 6101); assert.equal(b[o + 4], 1); assert.equal(b.readInt32BE(o + 5), 30); o += 9;

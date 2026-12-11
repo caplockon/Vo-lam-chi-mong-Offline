@@ -1,4 +1,5 @@
 // Original client: LOOK_REALM=52, thresholds from chunk-YK442HTZ; EntityLook=116.
+const {wornLook}=require('../data/gear-looks.cjs');
 const thresholds=[100,250,450,700,1000,1400,1900];
 function realm(role){const total=Object.values(role.known||{}).reduce((sum,k)=>sum+(Number.isSafeInteger(k.level)&&k.level>0?k.level:0),0);return thresholds.filter(n=>total>=n).length}
 function entries(role){const look=(role.look||[]).filter(e=>e.kind!==52&&e.kind!==7);const level=realm(role);if(level)look.push({kind:52,avatar:level});
@@ -22,7 +23,7 @@ const wi=look.findIndex(e=>e.kind===1);if(wi>=0)look.splice(wi,1);if(carried)loo
 for(const e of [...gearLooks(role),...weaponLooks(role)])if(!look.some(v=>v.kind===e.kind))look.push(e);
 if(role.meditating)look.push({kind:7,avatar:1});
 return look}
-function gearLooks(role){const defs=gearDefs();return (role.inventory?.slots||[]).filter(it=>it.slot<100).map(it=>defs.get(it.id)).filter(d=>d?.look?.kind>0&&d.look.avatar>0).map(d=>({kind:d.look.kind,avatar:d.look.avatar}))}
+function gearLooks(role){const defs=gearDefs();return (role.inventory?.slots||[]).filter(it=>it.slot<100).map(it=>defs.get(it.id)).filter(d=>d?.look?.kind>0&&d.look.avatar>0).map(d=>wornLook(d.look,role))}
 // A cung (bow) or ống tiêu (flute) lives in role.weapon (gameplay/weapon.cjs), not an equip slot.
 // When the player has one active and set visible, the client should wear its avatar: the bow/flute
 // item's catalog look (kind 5, see item-assets.json). The bow takes the one kind-5 back slot when

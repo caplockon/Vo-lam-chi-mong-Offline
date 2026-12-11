@@ -34,6 +34,8 @@ const { loadCatalog: loadAchievementCatalog } = require('../gameplay/achievement
 const skills = require('../../data/skills.json');
 const mountModels = require('../../data/mount-models.json');
 const { itemDefinitions, presetTail, fits, bodyPosition } = require('../gameplay/inventory.cjs');
+const { TIERS, tierPieces, bySlot } = require('../data/gear-tiers.cjs');
+const { qualityRows } = require('../data/gear-options.cjs');
 const equipUpgrade = require('../gameplay/equip-upgrade.cjs');
 const { makeVip, maxMeridian, growMount, learnable, grantable, SKILL_GROUPS, VIP_GEAR } = require('./vip.cjs');
 
@@ -70,25 +72,9 @@ const mountSet = vipSet(p => p >= CHAR_SLOTS && p <= MOUNT_SLOT_MAX);
 // Character body gear (positions 1-19, inventory.cjs bodyPosition). Bows and Động Tiêu also sit in 19 but
 // are the weapon panel's items (equip-upgrade wearable() leaves them out), so no set wears them.
 const wearable = d => d.kind === 2 && bodyPosition(d.position) && equipUpgrade.wearable({ id: d.id });
-const power = d => (d.attack || 0) + (d.defence || 0) + (d.hp || 0) + (d.crit || 0) + (d.dodge || 0);
-function bySlot(rows) {
-  const best = new Map();
-  // One piece per slot, the strongest. Forge-based gear (e.g. publisher prestige equipment) can carry
-  // zero base power — its strength is in preset stars/opts — so keep the first seen for a slot and only
-  // replace it when a strictly stronger piece appears, rather than requiring power > 0.
-  for (const d of rows) { const prev = best.get(d.position); if (!prev || power(d) > power(prev)) best.set(d.position, d); }
-  return [...best.values()].sort((a, b) => a.position - b.position);
-}
 // Danh vọng gear: exactly the character pieces the prestige shop sells (client-data/prestige.json,
 // cấp 40). Its mount pieces 121301-124301 sit in 21-24 and belong to the mount tab.
 const prestigeIds = new Set(require('../../../resolved-data/client-data/prestige.json').shop.map(row => row.item));
-// The base gear tiers (positions 1-12: weapon, second weapon, clothes, wrists, belt, shoes, hat,
-// necklace, ring, bracelet, amulet, cloak; ids 1PP T S x). Weapons and clothes are sect-bound, so a tier
-// set is picked per character with the client's own wear rule (inventory.cjs fits) on its sect/gender.
-const TIERS = [1, 20, 40, 60, 80, 100, 120];
-// The id spells the slot and the tier: 1 PP T xx, e.g. 101511 = position 01, tier 5 (cấp 80).
-const tierPieces = tier => itemDefinitions.filter(d => wearable(d) && d.position <= 12 && d.limitGrade === tier &&
-  Math.floor(d.id / 1000) === 100 + d.position && Math.floor(d.id / 100) % 10 === TIERS.indexOf(tier) + 1);
 const GEAR_SETS = [
   { key: 'vip', name: 'Chí Tôn', pick: () => charSet },
   { key: 'prestige', name: 'Danh vọng (cấp 40)', pick: defs => bySlot(defs.filter(d => wearable(d) && prestigeIds.has(d.id))) },
@@ -96,14 +82,28 @@ const GEAR_SETS = [
   { key: 'jade', name: 'Ngọc bội phu thê', pick: defs => bySlot(defs.filter(d => d.kind === 2 && [15, 16].includes(d.position))) },
   { key: 'starter', name: 'Tân thủ (local)', pick: defs => bySlot(defs.filter(d => wearable(d) && /\(local\)$/.test(d.name))) },
   // A tier the catalog has no pieces for (no publisher layer) is left out.
-  ...TIERS.filter(tier => tierPieces(tier).length).map(tier => {
-    const pieces = tierPieces(tier);
+  ...TIERS.filter(tier => tierPieces(itemDefinitions, tier).length).map(tier => {
+    const pieces = tierPieces(itemDefinitions, tier);
     // `rows` (the catalog summary) is the set as a Thiếu Lâm (party 1) character sees it.
     const forRole = r => bySlot(pieces.filter(d => fits(d, { level: Infinity, party: r.party || 0, sex: r.sex || 0 })));
     return { key: `tier-${tier}`, name: `Trang bị cấp ${tier} (theo phái)`, pick: () => forRole({ party: 1 }), forRole };
   }),
 ];
 const gearSets = new Map(GEAR_SETS.map(s => [s.key, { ...s, rows: s.pick(itemDefinitions) }]));
+
+// The client's quality byte (S241 instance, chunk-JDZN5XQZ `I`); 0 also draws white and 6 also draws gold.
+const GEAR_QUALITIES = [
+  { value: 1, name: 'Trắng' }, { value: 2, name: 'Xanh dương' }, { value: 3, name: 'Xanh lá' },
+  { value: 4, name: 'Tím' }, { value: 5, name: 'Vàng' },
+];
+const STARTER_TIER = 1;
+const COMBO_MAX_STARS = 10; // what the client calls full (chunk-JDZN5XQZ: 10 stars, "đầy sao")
+// Item combos handed to the bag. Đồ Môn Phái: the same 12 pieces as the "theo phái" set of that tier.
+const gearCombos = [{
+  key: 'sect', name: 'Đồ Môn Phái', qualities: GEAR_QUALITIES, maxStars: COMBO_MAX_STARS,
+  levels: TIERS.filter(tier => tier !== STARTER_TIER && gearSets.has(`tier-${tier}`)),
+  pick: (r, level) => gearSets.get(`tier-${level}`).forRole(r),
+}];
 
 // Vật phẩm nâng cấp: exactly the items this server consumes when a player upgrades by hand. Taken
 // from the live configs, so the list cannot drift away from what gameplay actually accepts.
@@ -373,6 +373,27 @@ function addItem(r, b, { grant }) {
   return `Đã thêm ${count} × ${d.name} vào túi.`;
 }
 
+// A whole combo into the bag at one level, quality and Cường hóa level. The quality is the instance's own
+// colour and sets its attribute rows (data/gear-options.cjs); base stats stay the definition's. Admin
+// override: the character's level is not checked.
+function addGearCombo(r, b) {
+  const combo = gearCombos.find(c => c.key === b.type);
+  if (!combo) throw new AdminError('Loại combo không hợp lệ.');
+  if (!combo.levels.includes(b.level)) throw new AdminError(`Cấp: chọn một trong ${combo.levels.join(', ')}.`);
+  const quality = combo.qualities.find(q => q.value === b.quality);
+  if (!quality) throw new AdminError(`Chất lượng: chọn một trong ${combo.qualities.map(q => q.name).join(', ')}.`);
+  const stars = int(b.stars, 0, combo.maxStars, 'Cường hóa');
+  const rows = combo.pick(r, b.level);
+  if (room(r) < rows.length) throw new AdminError(`Túi cần ${rows.length} ô trống, hiện còn ${room(r)}.`);
+  for (const d of rows) {
+    const it = toBag(r, { id: d.id, count: 1, ...presetTail(d), quality: quality.value });
+    equipUpgrade.setStars(it, stars);
+    equipUpgrade.setOpts(it, qualityRows(d, quality.value));
+    r.inventory.slots.push(it);
+  }
+  return `Đã thêm ${rows.length} món ${combo.name} cấp ${b.level} (${quality.name}, +${stars}) vào túi.`;
+}
+
 // Fills the bag with every upgrade material, so the player can do the upgrading by hand in game.
 function addMaterials(r, b, { grant }) {
   const asked = b.count === undefined ? 0 : int(b.count, 1, MAX_COUNT, 'Số lượng');
@@ -395,6 +416,17 @@ function removeItem(r, b) {
   it.count -= count;
   if (it.count <= 0) r.inventory.slots = r.inventory.slots.filter(v => v !== it);
   return `Đã xóa ${count} × ${itemName(it.id)}.`;
+}
+
+// Remove several whole bag slots at once: `items` is [{slot, id}]. The id must still match, because the
+// player may have moved things since the page was drawn; if any slot differs, nothing is removed.
+function removeItems(r, b) {
+  if (!Array.isArray(b.items) || !b.items.length) throw new AdminError('Chọn ít nhất một vật phẩm trong túi.');
+  const picked = new Map(b.items.map(v => [int(v?.slot, 100, bagEnd(r) - 1, 'Ô'), v.id]));
+  const found = r.inventory.slots.filter(it => picked.has(it.slot) && picked.get(it.slot) === it.id);
+  if (found.length !== picked.size) throw new AdminError('Túi đồ đã thay đổi, chưa xóa gì. Hãy mở lại nhân vật rồi chọn lại.');
+  r.inventory.slots = r.inventory.slots.filter(it => !found.includes(it));
+  return `Đã xóa vật phẩm ở ${found.length} ô.`;
 }
 
 // One whole group of skills at one level (default: every group but phu thê), one skill's level, or
@@ -678,7 +710,7 @@ function equipForge(r, b) {
   }
   if (b.opts !== undefined) {
     if (!Array.isArray(b.opts)) throw new AdminError('Danh sách thuộc tính không hợp lệ.');
-    const lines = b.opts.map((o, i) => ({ type: int(o?.type, 1, 7, `Loại thuộc tính ${i + 1}`), val: int(o?.val, 0, 1_000_000, `Giá trị thuộc tính ${i + 1}`) }));
+    const lines = b.opts.map((o, i) => ({ type: int(o?.type, 1, 9, `Loại thuộc tính ${i + 1}`), val: int(o?.val, 0, 1_000_000, `Giá trị thuộc tính ${i + 1}`) }));
     apply(equipUpgrade.setOpts(it, lines), lines.length ? `${lines.length} dòng tẩy luyện` : 'xóa thuộc tính tẩy luyện');
   }
   if (!done.length) throw new AdminError('Không có thay đổi nào (cần stars, innate, ascend, gems hoặc opts).');
@@ -972,9 +1004,11 @@ const ACTIONS = {
   points: { run: setPoints, live: true },
   'item-add': { run: addItem, live: true },
   'item-remove': { run: removeItem, live: true },
+  'item-remove-many': { run: removeItems, live: true },
   'equip-forge': { run: equipForge, live: true },
   'material-pack': { run: addMaterials, live: true },
   'gear-set': { run: charGear, live: true },
+  'gear-combo': { run: addGearCombo, live: true },
   buffs: { run: buffs, live: true },
   'mall-reset': { run: resetMall, live: true },
   skills: { run: setSkills, live: true },
@@ -1000,5 +1034,5 @@ const ACTIONS = {
 
 module.exports = {
   ACTIONS, AdminError, int, MONEY_MAX, MAX_COUNT, TRAINING_STANCES, upgradeItems, kungfuSummary, amuletSummary, weaponSummary,
-  POINT_NAMES, HEAD_MIN, HEAD_MAX, GUILD_RANKS, taskDefinitions, gearSets,
+  POINT_NAMES, HEAD_MIN, HEAD_MAX, GUILD_RANKS, taskDefinitions, gearSets, gearCombos,
 };

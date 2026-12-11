@@ -21,7 +21,7 @@ const growth = require('../gameplay/mount-growth.cjs');
 const { definitions: titleDefinitions, holders: titleHolders } = require('../gameplay/titles.cjs');
 const meridianCfg = require('../../data/meridian.json');
 const itemBuffRules = require('../gameplay/item-buffs.cjs');
-const { ACTIONS, AdminError, int, TRAINING_STANCES, upgradeItems, kungfuSummary, weaponSummary, POINT_NAMES, HEAD_MIN, HEAD_MAX, GUILD_RANKS, taskDefinitions, gearSets } = require('./actions.cjs');
+const { ACTIONS, AdminError, int, TRAINING_STANCES, upgradeItems, kungfuSummary, weaponSummary, POINT_NAMES, HEAD_MIN, HEAD_MAX, GUILD_RANKS, taskDefinitions, gearSets, gearCombos } = require('./actions.cjs');
 const { grantable, SKILL_GROUPS } = require('./vip.cjs');
 
 const PAGE = path.join(__dirname, '../../public/admin.html');
@@ -35,7 +35,8 @@ const skillById = new Map(skills.map(s => [s.id, s]));
 const itemById = new Map(itemDefinitions.map(d => [d.id, d]));
 // Icon URL (every catalog item has its small icon in the mirror) and the client's quality colour.
 const itemAssets = require('../data/items.cjs');
-const itemLook = d => ({ iconUrl: itemAssets.iconUrl(d), color: d?.quality ? itemAssets.assets.qualityColors[d.quality] : '' });
+// White (0 and 1) is left out: it would not be readable on this page's light background.
+const itemLook = (d, quality = d?.quality) => ({ iconUrl: itemAssets.iconUrl(d), color: quality > 1 ? itemAssets.assets.qualityColors[quality] : '' });
 
 module.exports = function createAdmin({
   token, allowRemote = false, local = false, roles, save, flush, init, grant, online, refresh, kick, notice,
@@ -54,6 +55,7 @@ module.exports = function createAdmin({
     skillGroups: SKILL_GROUPS.map(g => ({ key: g.key, name: g.name, tabs: g.tabs })),
     upgradeItems: upgradeItems.map(d => d.id),
     gearSets: [...gearSets.values()].map(s => ({ key: s.key, name: s.name, slots: s.rows.length })),
+    gearCombos: gearCombos.map(({ key, name, levels, qualities, maxStars }) => ({ key, name, levels, qualities, maxStars })),
     titles: titleDefinitions.map(d => ({ id: d.id, name: d.name, kind: d.value ? 'ranked' : d.earned ? 'earned' : 'granted' })),
     pointNames: POINT_NAMES,
     head: { min: HEAD_MIN, max: HEAD_MAX },
@@ -75,7 +77,7 @@ module.exports = function createAdmin({
   }
   function itemRow(it) {
     const d = itemById.get(it.id);
-    return { slot: it.slot, id: it.id, count: it.count || 1, name: d?.name || `#${it.id}`, kind: d?.kind ?? 1, position: d?.position || 0, icon: d ? d.iconBig ?? d.icon : 0, ...itemLook(d) };
+    return { slot: it.slot, id: it.id, count: it.count || 1, name: d?.name || `#${it.id}`, kind: d?.kind ?? 1, position: d?.position || 0, icon: d ? d.iconBig ?? d.icon : 0, ...itemLook(d, it.quality ?? d?.quality) };
   }
   // The guild this character belongs to, read the same way guild.cjs reads it.
   function guildOf(r) {

@@ -171,6 +171,9 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     // Publisher-authoritative per-scene shop lists when the optional layer is present, plus the LOCAL
     // level 80-120 rows (server/data/local-shop-items.json; docs/PUBLISHER-DATA.md).
     publisherShops: require("../data/shops.cjs").shops,
+    // Skill books (item-use.cjs): guild skills need contribution; a new skill changes the 211/1212 list.
+    contribution: r => guild.contribution(r),
+    onLearn: ws => state(ws),
   });
   const meridian = require("./meridian.cjs")({
     send,
@@ -288,7 +291,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const equipSets = require("./equip-sets.cjs")({send});
   // Newer-build 29ee050459b0 ADD-SAFE modules (fresh packet ranges). Each is dormant for the mirrored
   // build 7c1bebf98598, which ships none of these panels. See docs/BUILD-29ee050459b0.md + PROTOCOL-*.md.
-  const doiPhai = require("./doi-phai.cjs")({send,save,onChange:ws=>{self(ws);sheet(ws);}});
+  // The Chí Tôn set is drawn in the wearer's sect art, so a sect change re-sends the S116 look too.
+  const doiPhai = require("./doi-phai.cjs")({send,save,onChange:ws=>{self(ws);sheet(ws);if(ws.entity)for(const peer of world.observers(ws.entity))send(peer,116,w=>{w.u32(ws.role.id);require("./appearance.cjs").write(w,ws.role)});}});
   const honHoan = require("./hon-hoan.cjs")({send,save,onChange:ws=>{self(ws);sheet(ws);}});
   const lucLong = require("./luc-long.cjs")({send,save});
   const thienPhu = require("./thien-phu.cjs")({send,save});
