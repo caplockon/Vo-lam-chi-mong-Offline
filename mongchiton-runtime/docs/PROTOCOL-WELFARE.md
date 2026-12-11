@@ -38,7 +38,7 @@ list** is `u8 n` followed by `n` rewards.
 
 | id | name | body |
 |----|------|------|
-| 550 | Sign | `u8 open`; if 1: `u8 month`, `u8 days`, `u8 today`, `u8 firstWeekday` (Mon=1), `u32 mask` (bit `1<<day` = signed), `u8 focus`, `u8 nTiers × { u8 day, u8 state (0 locked / 1 claimable / 2 claimed), rewardList }` |
+| 550 | Sign | `u8 open`; if 1: `u8 month`, `u8 days`, `u8 today`, `u8 firstWeekday` (Sun=1 … Sat=7; the calendar columns start on CN), `u32 mask` (bit `1<<day` = signed), `u8 focus`, `u8 nTiers × { u8 day, u8 state (0 locked / 1 claimable / 2 claimed), rewardList }` |
 | 551 | Online | `i32 seconds`, `u8 nTiers × { u16 minutes, rewardList }`, `u8 loginDays`, `u8 nLogins × { u8 day, u8 state, rewardList }` |
 | 552 | Box | `u8 has`, `i32 cooldownSeconds` |
 | 553 | Active | `i32 score`, `i32 max`, `u8 vip`, `u8 checked`, `u8 week`, `u16 nTasks × { str name, str tip, u16 done, u16 max, u16 score }`, `u8 nChests × { reward, i32 need, u8 state }` |

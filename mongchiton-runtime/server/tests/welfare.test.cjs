@@ -56,6 +56,17 @@ test('điểm danh grants once per server-local day and the Sign packet parses',
   assert.equal(granted.length, 2, 'a second check-in the same day grants nothing');
 });
 
+test('the check-in calendar puts each date under its weekday (the client columns start on CN, Sunday)', () => {
+  // Months starting on a Sunday, a Tuesday and a Saturday.
+  for (const [year, month] of [[2026, 10], [2026, 11], [2026, 7]]) {
+    const { w, ws, packets } = setup({ clock: new Date(year, month, 12, 8).getTime() });
+    w.handle(ws, w.C.SignInfo, Buffer.alloc(0));
+    const sign = parseSign(last(packets, w.S.Sign).b);
+    const column = (sign.firstWeekday - 1 + sign.today - 1) % 7; // the client's renderDays
+    assert.equal(column, new Date(year, month, 12).getDay(), `12/${month + 1}/${year}`);
+  }
+});
+
 test('điểm danh resets on the server-local month, and tiers unlock by accumulated days', () => {
   const { w, ws, packets, granted, state } = setup();
   // Check in on three distinct days of June.

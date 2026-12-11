@@ -38,8 +38,8 @@ const codesFile = path.join(__dirname, '../../data/giftcodes.json');
 
 function monthKey(t) { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}`; }
 function dayKey(t) { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
-// Monday-first weekday (1..7) of day 1 of the month, matching the client's renderDays offset.
-function firstWeekday(t) { const d = new Date(t); const j = new Date(d.getFullYear(), d.getMonth(), 1).getDay(); return ((j + 6) % 7) + 1; }
+// Weekday of day 1 of the month, Sunday = 1 .. Saturday = 7: the client's calendar columns start on CN.
+function firstWeekday(t) { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), 1).getDay() + 1; }
 function daysInMonth(t) { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); }
 function popcount(mask) { let n = 0; for (let i = 1; i <= 31; i++) if (mask & (1 << i)) n++; return n; }
 
