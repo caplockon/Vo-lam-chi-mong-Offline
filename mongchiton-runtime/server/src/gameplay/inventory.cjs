@@ -61,6 +61,7 @@ const publisher=require('../data/publisher.cjs');
 // the project's own definitions.
 const captured=require('../data/captured-items.cjs');
 const {fillLocalStats}=require('../data/gear-tiers.cjs');
+const {fillLocalPotions}=require('../data/potions.cjs');
 const {withGearLooks}=require('../data/gear-looks.cjs');
 const {fillLocalOptMax,migrateAttributeTypes}=require('../data/gear-options.cjs');
 const localIds=new Set(localDefs.map(d=>d.id));
@@ -107,8 +108,9 @@ function layerCatalog(core,{publisherCatalog=new Map(),capturedCatalog=new Map()
 const layeredDefs=!publisher.present&&!captured.present?coreDefs:layerCatalog(coreDefs,{
   publisherCatalog:publisher.present?publisher.catalog:new Map(),capturedCatalog:captured.catalog,localIds,asset:id=>itemAssets.asset(id)});
 // Level 20-120 gear has no real stats in any source: LOCAL ones fill the gap (data/local-gear-stats.json).
+// So do the recovery potions above level 1 (data/local-potions.json).
 // Weapon, Kỳ Binh and clothes are drawn on the character from their model (data/gear-looks.cjs).
-const defs=withGearLooks(fillLocalOptMax(fillLocalStats(layeredDefs,captured.catalog),captured.catalog));
+const defs=withGearLooks(fillLocalOptMax(fillLocalStats(fillLocalPotions(layeredDefs,captured.catalog),captured.catalog),captured.catalog));
 const defById=new Map(defs.map(d=>[d.id,d]));
 // The wire frame length is u16-capped (app.cjs send), so the full 4000+ catalog cannot ride one S240.
 // The client merges defs by id (chunk-LTSCT4IL). The rest reach it through defineItems() before a bag,

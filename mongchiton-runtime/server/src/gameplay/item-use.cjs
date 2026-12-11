@@ -2,9 +2,10 @@
 // after the panel items (mounts, weapon, ...) and the timed buffs (item-buffs.cjs).
 //
 // Sourced: potion kind and amount (drugType / drugValue) and cooldown (coolingTime) from the item
-// definition; which book teaches which skill, its level, sect and guild contribution from skills.json
-// (book, needLevel, party, bangGong). What the Túi Tân Thủ bags give is LOCAL (newbie-bags.cjs). Refusal
-// texts marked [n] are Võ Lâm Chi Mệnh notice-table entries (the closest original source); the rest are LOCAL.
+// definition (the potions above level 1 have LOCAL amounts, data/potions.cjs); which book teaches which
+// skill, its level, sect and guild contribution from skills.json (book, needLevel, party, bangGong).
+// What the Túi Tân Thủ bags give is LOCAL (newbie-bags.cjs). Refusal texts marked [n] are Võ Lâm Chi Mệnh
+// notice-table entries (the closest original source); the rest are LOCAL.
 const skills = require('../../data/skills.json');
 const newbieBags = require('./newbie-bags.cjs');
 
@@ -27,6 +28,7 @@ module.exports = ({ send, stats, mana, defs = [], fits = () => false, contributi
   function usePotion(ws, item, def, count, { notice }) {
     const r = ws.role, max = stats(r), { stat, label } = potionOf(def);
     if ((r.combat.hp ?? max.hp) <= 0) { notice('Không thể dùng thuốc khi đã tử vong.'); return false; }
+    if ((r.level || 1) < (def.limitGrade || 0)) { notice(`Cấp ${def.limitGrade} mới có thể dùng thuốc này.`); return false; }
     ws.potionReadyAt ??= {};
     if ((ws.potionReadyAt[stat] || 0) > now()) return false;
     const current = stat === 'mp' ? mana(ws) : Math.min(max[stat], r.combat[stat] ?? max[stat]);

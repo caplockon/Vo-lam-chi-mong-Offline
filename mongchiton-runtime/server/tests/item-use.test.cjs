@@ -67,6 +67,31 @@ test('a potion waits for its cooldown, and is kept when full or dead', options, 
   assert.equal(count(HP_POTION), 4);
 });
 
+test('higher-tier potions restore HP, MP and stamina', options, (t) => {
+  for (const [id, stat] of [[30104, 'hp'], [30204, 'mp'], [30304, 'pp'], [30107, 'hp'], [30402, 'hp']]) {
+    const { role, give, count, use } = setup(t, { level: 80 });
+    Object.assign(role.combat, { hp: 10, mp: 5, mpAt: Date.now(), pp: 10 });
+    give(id, 3);
+
+    use(id);
+
+    assert.ok(role.combat[stat] > 10, `${id} raises ${stat}`);
+    assert.equal(count(id), 2);
+  }
+});
+
+test('a potion above the character level is kept, with the reason', options, (t) => {
+  const { role, give, count, use, notices } = setup(t, { level: 59 });
+  role.combat.pp = 10;
+  give(30304);
+
+  use(30304);
+
+  assert.equal(count(30304), 1);
+  assert.equal(role.combat.pp, 10);
+  assert.match(notices().at(-1), /Cấp 60/);
+});
+
 test('horse milk restores HP', (t) => {
   const { role, give, count, use } = setup(t);
   role.combat.hp = 1;
