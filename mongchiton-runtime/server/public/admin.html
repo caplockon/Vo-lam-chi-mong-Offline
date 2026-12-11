@@ -386,7 +386,6 @@ function itemsTab(r) {
   const count = h('input', { type: 'number', class: 'small', value: '1', min: '1', max: '9999' });
   const wear = h('button', { type: 'button', text: 'Mặc ngay' });
   const add = h('button', { type: 'button', class: 'primary', text: 'Thêm vào túi' });
-  const packCount = h('input', { type: 'number', class: 'small', placeholder: 'đầy ô', min: '1', max: '9999' });
   function fill() {
     const q = search.value.trim().toLowerCase();
     const test = FILTERS.find(([v]) => v === kind.value)[2];
@@ -406,21 +405,7 @@ function itemsTab(r) {
   wear.addEventListener('click', () => act('item-add', { itemId: Number(pick.value), equip: true }));
   fill();
   return h('div', {},
-    h('div', { class: 'card' }, h('h2', { text: 'Mặc nguyên bộ' }),
-      h('p', { class: 'muted', text: 'Mỗi bộ lấy ra từ chính danh mục vật phẩm, một món cho mỗi ô, trùng ô thì chọn món mạnh hơn — nên trang bị mới thêm vào danh mục sẽ tự vào bộ của nó. Bộ "Trang bị cấp N (theo phái)" là 12 món cơ bản (ô 1–12) cấp đó, vũ khí và y phục chọn theo môn phái của nhân vật (số ô hiển thị theo Thiếu Lâm). Món đang mặc ở cùng ô chuyển vào túi, nên túi cần đủ ô trống.' }),
-      h('div', { class: 'row' }, catalog.gearSets.map(s =>
-        h('button', {
-          type: 'button', class: s.key === 'vip' ? 'primary' : '', disabled: !s.slots,
-          text: `${s.name} (${s.slots} ô)`, onclick: () => act('gear-set', { set: s.key }),
-        }))),
-      h('div', { class: 'row' },
-        h('button', { type: 'button', class: 'danger', text: 'Cởi hết trang bị vào túi', disabled: !r.worn.length, onclick: () => act('gear-set', { clear: true }, `Cởi toàn bộ ${r.worn.length} trang bị của ${r.name} vào túi?`) }))),
     comboCard(),
-    h('div', { class: 'card' }, h('h2', { text: `Vật phẩm nâng cấp (${catalog.upgradeItems.length} loại)` }),
-      h('p', { class: 'muted', text: 'Toàn bộ nguyên liệu mà server local thật sự tiêu hao khi nâng cấp: kinh mạch (Kinh Mạch Đồng Nhân, Long Châu, Chân Long, Bế Quan), thú cưỡi (Tư Chất Đơn, Luyện Cốt Đơn, Tiến Cấp Phù, Đá May Mắn, Kỹ Năng Đơn, Mộng Huyễn Đơn, Thông Linh Đơn…), bùa mở rương, Đá Mài, lệnh bài bang hội, Ấn Lăng Ba và thuốc hồi phục. Thêm vào túi rồi tự nâng cấp trong game.' }),
-      h('div', { class: 'row' }, h('span', { text: 'Số lượng mỗi loại' }), packCount,
-        h('button', { type: 'button', class: 'primary', text: 'Thêm toàn bộ vật phẩm nâng cấp', onclick: () => act('material-pack', packCount.value ? { count: Number(packCount.value) } : {}) }),
-        h('span', { class: 'muted', text: 'Để trống là xếp đầy một ô mỗi loại.' }))),
     h('div', { class: 'card' }, h('h2', { text: 'Thêm trang bị / vật phẩm' }),
       h('div', { class: 'row' }, kind, search, found), h('div', { class: 'row' }, pick), h('div', { class: 'row' }, preview),
       h('div', { class: 'row' }, h('span', { text: 'Số lượng' }), count, add, wear,
