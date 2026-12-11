@@ -67,9 +67,6 @@ They never become arena bots. Delete them from the save (or set `enabled:false`)
 
 ### Pre-existing issues found on the way (not changed)
 
-- `/api/role/create` (`app.cjs`) does not pass `sex` to `createRole`, so every player-made
-  character is sex 0. Because of this the stand-in partner is always the sex-1 one, and two
-  player characters can only reach Cầu hôn through the friend-list name menu.
 - PvP protects players below level 30 (`pvp.cjs`), but the arena admits players from level 20.
   Two humans of level 20–29 can't hurt each other there. Bots are unaffected, since their damage
   doesn't go through the PvP gate.

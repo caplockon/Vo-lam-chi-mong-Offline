@@ -108,14 +108,15 @@ const checkpoint = new Checkpoint(store, () => db, {
 });
 function save() { checkpoint.dirty(); }
 // The one place a character is born, shared by createPlayer (players) and the solo stand-ins.
-function createRole({ account, name, party, head, sex }) {
+// The client sends no `sex`: the sect decides it. A caller that names one (admin, stand-ins) is obeyed.
+function createRole({ account, name, party, head, sex = sexOfSect(party || 1) }) {
   const role = {
     id: db.next++,
     name: String(name || "Thiếu Hiệp").slice(0, 24),
     party: party || 1,
-    head: head || 10,
-    sex: sex || 0,
-    body: 158,
+    head: head || defaultHead(sex),
+    sex,
+    body: defaultBody(sex),
     level: 1,
     scene: 20001,
     x: 85,
@@ -277,7 +278,7 @@ const server = http.createServer(async (req, res) => {
       if (p.endsWith("/random-name"))
         return json({ ok: true, name: "Thiếu Hiệp" + db.next });
       if (p.endsWith("/role/create")) {
-        const role = createPlayer({ account: a || "local", name: b.name, party: b.party, head: b.head, sex: b.sex });
+        const role = createPlayer({ account: a || "local", name: b.name, party: b.party, head: b.head });
         save();
         await checkpoint.flush();
         return json({
@@ -423,6 +424,7 @@ const walkGuard = speedGuard || process.env.WALK_GUARD === "1"
   : require("./movement/walk-guard.cjs").createTerrainGuard({ collision, send });
 // Dead-actor packet policy: while a player is dead, gameplay mutations are rejected. docs/PROTOCOL-DEAD-ACTOR.md.
 const deadPolicy = require("./gameplay/dead-policy.cjs")({ send });
+const { sexOfSect, defaultHead, defaultBody, repairedLook } = require("./data/gender.cjs");
 const { STARTER_BAG } = require("./gameplay/newbie-bags.cjs");
 const gameplay = require("./gameplay/gameplay.cjs")({ send, clients, save, world, collision, scenes, roles:()=>db.roles, trainingDummy: process.env.TRAINING_DUMMY === "1", transfer: transferScene, landing: landingPoint, createRole });
 // A character a person will play (the game's create screen, the admin panel): born with the starter bag.
@@ -611,7 +613,6 @@ wss.on("connection", (ws) => {
           owners.set(r.id, ws);
           ws.sessionToken = token;
           ws.sessionExpires = expires;
-          if (r.body === 1) r.body = 158;
           ws.role = r;
           send(ws, 101, (w) =>
             w.u32(r.id).str(r.name).u8(r.sex).i32(r.body).f64(Date.now()).u8(0),
@@ -820,6 +821,8 @@ async function bootstrap() {
     db = await sqlStore.load();
     checkpoint.write = snapshot => sqlStore.write(snapshot);
   }
+  // Offline characters too: rankings, arena bots and the solo stand-ins draw them.
+  for (const role of db.roles) Object.assign(role, repairedLook(role));
   if (process.env.REDIS_URL) {
     sessions = await require("./cache/redis-sessions.cjs").RedisSessions.connect(process.env.REDIS_URL, config.sessionTtlMs);
     portalSessions = sessions.scope("mct:portal:", config.sessionTtlMs, 32);

@@ -135,7 +135,7 @@ Mọi request phải là POST, body JSON dạng object, tối đa 64 KiB. Token 
 | `/random-name` | không | `Thiếu Hiệp<next>` |
 | `/ticket` | có | Cấp một token mới làm ticket |
 | `/role/list` | có | Nhân vật của tài khoản |
-| `/role/create` | có | Tạo nhân vật ở scene 20001 (85,92), cấp 1, body 158. Flush checkpoint ngay |
+| `/role/create` | có | Tạo nhân vật ở scene 20001 (85,92), cấp 1; phái quyết định giới tính (client không gửi `sex`): nam body 158, nữ body 151 (`src/data/gender.cjs`). Flush checkpoint ngay |
 | `/channel/select`, `/session/resume` | có | Trả lại token, kênh và danh sách nhân vật |
 
 ### 3.2 Phục vụ tĩnh và CDN

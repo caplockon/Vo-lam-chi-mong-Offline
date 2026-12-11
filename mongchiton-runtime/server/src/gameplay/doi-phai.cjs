@@ -17,6 +17,7 @@
 // exposed for the NPC hook / admin preview. See docs/PROTOCOL-DOI-PHAI.md.
 const rules = require('../../data/party-change.json');
 const skills = require('../../data/skills.json');
+const { sexOfSect, lookAs } = require('../data/gender.cjs');
 
 const C_CHANGE = 0xbcd;       // 3021
 const C_EQUIP_INFO = 0xbcf;   // 3023
@@ -96,6 +97,7 @@ module.exports = function createDoiPhai({ send, save = () => {}, onChange = () =
     if (r.inventory) r.inventory.slots = r.inventory.slots.filter((it) => it.count > 0);
     const from = r.party | 0;
     r.party = party;
+    Object.assign(r, lookAs(r, sexOfSect(party))); // the client shows a new gender from the next login
     convertSkills(r, from, party); // level unchanged; skills converted free, per the panel text
     save();
     send(ws, S_RESULT, (w) => w.u8(1).u8(party));

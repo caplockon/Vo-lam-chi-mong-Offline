@@ -132,11 +132,11 @@ function presetTail(d){
 // The client's own "can this role wear it" rule, Ut() in chunk-JDZN5XQZ (it greys out unfit gear but
 // still sends C261): too high a limitGrade fails; a sect-bound piece (party > 0) needs the same sect,
 // and a role without a sect falls back to at(): parties 1, 2, 6, 7, 8 are wearable when sex !== 1.
-const MALE_PARTIES=new Set([1,2,6,7,8]);
+const {isMaleSect}=require('../data/gender.cjs');
 function fits(d,role){
   if((d.limitGrade||0)>(role.level||1)) return false;
   if(!(d.party>0)) return true;
-  return (role.party||0)>0?d.party===role.party:MALE_PARTIES.has(d.party)===(role.sex!==1);
+  return (role.party||0)>0?d.party===role.party:isMaleSect(d.party)===(role.sex!==1);
 }
 // Character body positions (client et[]: 1-12 base gear, 13 特殊, 14 神器, 15/16 玉佩, 17 游龙之刃,
 // 18 轩辕剑, 19 弓). 0 is "not equipment" and 20 has no slot; 21-24 are mount gear (mountGear()).
@@ -325,18 +325,20 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     return 'jewelry';                       // 7..20 trang sức / dây chuyền / nhẫn / thủ trạc / ngọc bội / phi phong
   }
   const shopAssign=new Map();               // scene -> Map(nickname -> Set(itemId))
-  function sceneMerchantNicks(scene){
-    try { return (require('../../../resolved-data/scene/'+scene+'.json').npcs||[]).filter(n=>n.type===3&&MERCHANT_CATS[n.nickname]).map(n=>n.nickname); }
+  function sceneNpcs(scene){
+    try { return require('../../../resolved-data/scene/'+scene+'.json').npcs||[]; }
     catch { return []; }
   }
   function publisherAssignment(scene){
     if(shopAssign.has(scene)) return shopAssign.get(scene);
-    const ids=publisherShops.get(scene)||[], nicks=sceneMerchantNicks(scene), byNick=new Map(nicks.map(n=>[n,new Set()]));
+    const ids=publisherShops.get(scene)||[], npcs=sceneNpcs(scene);
+    const nicks=npcs.filter(n=>n.type===3&&MERCHANT_CATS[n.nickname]).map(n=>n.nickname), byNick=new Map(nicks.map(n=>[n,new Set()]));
     const present=cat=>nicks.find(n=>MERCHANT_CATS[n].includes(cat));
     const firstEquip=nicks.find(n=>['Thợ Rèn','Gấm Vóc','Trang Sức'].includes(n));
     const firstConsum=nicks.find(n=>['Tạp Hóa','Thuốc'].includes(n));
     const firstMount=nicks.find(n=>['Luyện Ngựa','Thú Cưỡi'].includes(n));
-    for(const id of ids){ const d=defById.get(id); if(!d) continue; const cat=shopCategory(d);
+    const reserved=new Set(npcs.flatMap(n=>merchants.ownItems(n)||[])); // sold by one NPC only (merchants.cjs)
+    for(const id of ids){ const d=defById.get(id); if(!d||reserved.has(id)) continue; const cat=shopCategory(d);
       let nick=present(cat) || (cat==='consumable'?firstConsum:cat==='mount'?firstMount:firstEquip) || nicks[0];
       if(nick) byNick.get(nick).add(id);
     }
@@ -353,7 +355,8 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     const type=merchants.shopType(npc);
     const petIds=new Set([900020,900021,900022,900023,900024,1007,1008,1009,1011,1227,1230,1218,1224,9120]);
     const pub=publisherScene(r.scene);
-    const goods=pub?publisherGoods(r.scene,npc.nickname)
+    const own=merchants.ownItems(npc);
+    const goods=own?own.map(itemId=>defById.get(itemId)).filter(Boolean):pub?publisherGoods(r.scene,npc.nickname)
       :type===6?defs.filter(d=>petIds.has(d.id)).map(d=>({...d,buyPrice:d.id===900020?100:1000})):defs.filter(d=>!originalIds.has(d.id) && d.buyPrice && (d.shopType || 4)===(type===5?4:type) && (npc.nickname!=='Gấm Vóc'||d.position===3) && (npc.nickname!=='Trang Sức'||d.position===9));
     if(id===300) {
       send(ws,320,w=>merchants.writeShopRows(w.i32(npc.id).i32(npc.icon).i32(type),npc).u8(0).u8(0).u8(1).u8(0));

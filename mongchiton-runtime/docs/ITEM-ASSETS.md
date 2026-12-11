@@ -91,6 +91,9 @@ into a look:
 | 2 Kỳ Binh (骑战武器, mounted weapon) | 276-285 | 9 male, 10 female | `mid` + `midf`, and no death, jump or sit animation, so it is drawn only while riding |
 | 3 Y Phục | 133, 146-157 | 8 | `mid` + `midm`, like the default body 158 |
 
+The default body is 158 for a man and 151 for a woman (INFERRED: 151 draws the matching plain-clothed woman
+and no item uses it). The sect decides the gender; see `server/src/data/gender.cjs`.
+
 The level 100 and 120 clothes have model 0 in every source. LOCAL: they borrow their own sect's level 80
 model, and the Chí Tôn (VIP) weapon, Kỳ Binh and clothes follow the wearer's sect (level 120 weapon, level
 120 Kỳ Binh, level 80 clothes). The other local pieces are not drawn, and the other positions have no model.

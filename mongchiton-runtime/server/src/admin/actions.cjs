@@ -26,6 +26,7 @@ const voiceState = require('../gameplay/voice.cjs');
 // Ám khí / cung (quest 508 / 509 in-game) and the Đan Điền quest gate (quest 510).
 const weaponState = require('../gameplay/weapon.cjs');
 const dantianState = require('../gameplay/dantian.cjs');
+const { sexOfSect, lookAs } = require('../data/gender.cjs');
 const partyChangeRules = require('../../data/party-change.json');
 const kungfuTable = require('../../../resolved-data/client-data/kungfu.json');
 const itemBuffRules = require('../gameplay/item-buffs.cjs');
@@ -218,12 +219,19 @@ function setPoints(r, b) {
 }
 
 // Ngoại hình: the head avatar the client accepts (packet 1200) and the character's sex.
-function appearance(r, b) {
+// The client learns its own gender only at login, so a change sends an online player back in.
+function setGender(r, sex, ctx) {
+  if (sex === (r.sex || 0)) return false;
+  Object.assign(r, lookAs(r, sex));
+  if (ctx) ctx.relogin = true;
+  return true;
+}
+function appearance(r, b, ctx) {
   const done = [];
   if (b.head !== undefined) { r.head = int(b.head, HEAD_MIN, HEAD_MAX, 'Kiểu đầu'); done.push(`kiểu đầu → ${r.head}`); }
   if (b.sex !== undefined) {
     const sex = int(b.sex, 0, 1, 'Giới tính');
-    if (sex !== r.sex) { r.sex = sex; done.push(`giới tính → ${sex === 0 ? 'nam' : 'nữ'}`); }
+    if (setGender(r, sex, ctx)) { done.push(`giới tính → ${sex === 0 ? 'nam' : 'nữ'}`); }
   }
   if (!done.length) throw new AdminError('Không có thay đổi nào.');
   return 'Đã cập nhật ngoại hình: ' + done.join(', ') + '.';
@@ -858,11 +866,12 @@ function feast(r, b) {
 
 // Đổi phái (newer build m-doi-phai): set the character's môn phái. The sect skill conversion is the
 // same the in-game change does; refresh() re-pushes the skill sheet so a running client updates.
-function sect(r, b) {
+function sect(r, b, ctx) {
   const party = int(b.party, 1, 6, 'Môn phái');
   const rule = partyChangeRules.parties.find((p) => p.party === party);
   if (!rule) throw new AdminError('Không có môn phái này.');
   r.party = party;
+  setGender(r, sexOfSect(party), ctx);
   return `Đã đổi môn phái → ${rule.name} (${party}).`;
 }
 // Hồn Hoàn (newer build m-hon-hoan): set the level (broken milestones follow it) or clear the progress.

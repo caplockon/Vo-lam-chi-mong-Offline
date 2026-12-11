@@ -102,6 +102,11 @@ A scene missing a category's dedicated merchant (e.g. 20002 has weapons but no T
 items to a present merchant (orphan-category fallback), so the **union across a scene's merchants equals
 the full publisher list**.
 
+An item that belongs to one NPC is listed by NPC id in `NPC_SHOPS` (`server/src/gameplay/merchants.cjs`)
+and no other merchant in the scene sells it. Giả Ý Bính (1090), the innkeeper of Tương Dương, is the only
+entry: the scene data gives him NPC type 2, not 3, but quest 5400 has the player buy the Đùi Gà Thơm Phức
+(20005) from him.
+
 **LOCAL extension: level 80/100/120 base gear.** The publisher lists sell the base gear (positions 1-12)
 of levels 1-60 only, so the 84 pieces of levels 80, 100 and 120 could not be obtained at all.
 `server/data/local-shop-items.json` (LOCAL, not original data) appends them to Tương Dương (20002), the

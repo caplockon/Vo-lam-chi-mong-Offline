@@ -34,7 +34,6 @@ module.exports = function solo({ clients, roles, save, createRole = null, init =
       let a = roles().find(x => isStandIn(x) && x.name === row.name);
       if (!a) {
         a = createRole({ account: cfg.account, name: row.name, party: row.party, head: row.head, sex: row.sex });
-        a.sex = row.sex || 0;                      // createRole only keeps a truthy sex
         a.level = Math.max(1, level);
         init(a);
         save();
