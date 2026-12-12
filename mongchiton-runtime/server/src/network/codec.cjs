@@ -134,7 +134,7 @@ function validate(id, body) {
     700: 7,
     707: 7,
     708: 4, // Đồ Đằng khắc thuộc tính (shared equip family)
-    ...equipUpgradeSizes, // Rèn trang bị C 701/703/704/710/711/717
+    ...equipUpgradeSizes, // Rèn trang bị C 701/702/703/704/710/711/717
     2160: 6,
     2161: 6, // Danh vọng
     880: 4,

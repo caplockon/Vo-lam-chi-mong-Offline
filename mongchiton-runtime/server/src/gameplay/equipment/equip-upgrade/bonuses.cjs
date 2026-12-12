@@ -18,9 +18,16 @@ const cum = (arr, value) => {
   for (let i = 0; i < value && i < arr.length; i++) sum += arr[i] || 0;
   return sum;
 };
-// Enhancement level is encoded as an array of that many 1-bytes (LOCAL, see the data file comment):
-// a client that counts stars and one that sums their values both read the same level.
-const starLevel = (item) => (Array.isArray(item?.stars) ? item.stars.length : 0);
+// Cường hóa stars: one byte per attempt, as the client reads them (item-descriptions `At`, the tooltip
+// star row): a byte > 0 is a full star, 0 an empty star (`it-star-fail`) left by a failed attempt.
+// Every star, full or empty, uses one of the item's maxLevel places and sets the next attempt's rate;
+// only full stars raise the attributes.
+const starSlots = (item) => (Array.isArray(item?.stars) ? item.stars.length : 0);
+const litStars = (item) =>
+  Array.isArray(item?.stars) ? item.stars.filter((star) => star > 0).length : 0;
+// Index of the highest empty star, or -1 when the item has none.
+const highestEmpty = (item) => (Array.isArray(item?.stars) ? item.stars.lastIndexOf(0) : -1);
+// `level` full stars and no empty one (admin edits, generated gear).
 const setStarLevel = (item, level) => {
   if (level > 0) item.stars = Array(level).fill(1);
   else delete item.stars;
@@ -78,13 +85,14 @@ function starBonus(definition, level) {
     out.def = cum(strengthen.defInc, level);
   return out;
 }
-function innateBonus(level) {
-  const innate = cfg.innate;
-  return {
-    crit: cum(innate.critInc, level),
-    dodge: cum(innate.dodgeInc, level),
-    hp: cum(innate.hpInc, level),
-  };
+// Thiên sinh is a percent of the base stats: the client tooltip's ceil(base x innate / 100) for each
+// base stat > 0, so what the tooltip shows is what combat uses. Gear with no base stats gains nothing.
+function innateBonus(definition, percent) {
+  const out = { atk: 0, def: 0, hp: 0, crit: 0, dodge: 0, mp: 0, pp: 0 };
+  if (percent <= 0) return out;
+  for (const [key, stat] of BASE_KEYS)
+    if ((definition?.[key] || 0) > 0) out[stat] = Math.ceil((definition[key] * percent) / 100);
+  return out;
 }
 function ascendBonus(level) {
   const ascend = cfg.ascend;
@@ -104,7 +112,7 @@ function bonuses(role) {
     if (item.slot >= 100) continue; // worn gear only
     const definition = defsById.get(item.id);
     if (!definition || definition.kind !== 2) continue;
-    const level = Math.min(starLevel(item), cfg.strengthen.maxLevel);
+    const level = Math.min(litStars(item), cfg.strengthen.maxLevel);
     if (level > 0) {
       const gain = starBonus(definition, level);
       for (const key of Object.keys(gain)) out[key] += gain[key];
@@ -113,10 +121,8 @@ function bonuses(role) {
     for (const gem of item.gems || []) add(gem.type, gem.val);
     const inn = Math.min(item.innate || 0, cfg.innate.maxLevel);
     if (inn > 0) {
-      const gain = innateBonus(inn);
-      out.crit += gain.crit;
-      out.dodge += gain.dodge;
-      out.hp += gain.hp;
+      const gain = innateBonus(definition, inn);
+      for (const key of Object.keys(gain)) out[key] += gain[key];
     }
     const asc = Math.min(item.ascend || 0, cfg.ascend.maxLevel);
     if (asc > 0) {
@@ -186,7 +192,9 @@ module.exports = {
   ROWS_BY_QUALITY,
   rowMax,
   TYPE_STAT,
-  starLevel,
+  starSlots,
+  litStars,
+  highestEmpty,
   setStarLevel,
   wearable,
   starBonus,

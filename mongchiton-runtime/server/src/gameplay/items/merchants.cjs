@@ -28,16 +28,25 @@ const shopType = (npc) =>
   (npc.type === MERCHANT_NPC_TYPE && SHOP_TYPE_BY_NICKNAME[npc.nickname]) ||
   0;
 
-// The storekeepers of Tương Dương, by nickname (Lý Thủ Tài, 1080) or name (1732). Function 8 is the
-// client's own storage function (chunk-E7EFUOWM); the storage itself is depot.cjs.
-const STOREKEEPER = 'Thủ Khố';
-const DEPOT_FUNCTION = 8;
-const isStorekeeper = (npc) => npc.nickname === STOREKEEPER || npc.name === STOREKEEPER;
+// NPC function rows that open one of the client's own windows, matched by the NPC's nickname or name.
+// Function ids are the client's (main.js dispatches C320 rows through `npc:function`):
+//   8  storage (chunk-E7EFUOWM), handled by depot.cjs. Lý Thủ Tài (1080, nickname) and 1732 (name).
+//   6  the forge window "eq-forge-one" (equipment-packets `Forge`): tabs Cường hóa, Tẩy luyện and
+//      Thiên sinh, served by equip-upgrade.cjs. Phạm Xảo Tượng (1709). Thăng cấp opens from the bag's
+//      item menu of a grade-100 piece, not from the NPC.
+// The row names are LOCAL: the original S320 menus were not captured.
+const NPC_FUNCTIONS = Object.freeze([
+  { title: 'Thủ Khố', id: 8, name: 'Mở kho đồ' },
+  { title: 'Cường Hóa', id: 6, name: 'Cường hóa trang bị' },
+]);
+const npcFunction = (npc) =>
+  NPC_FUNCTIONS.find((entry) => npc.nickname === entry.title || npc.name === entry.title);
 
 // The menu's function list: u8 n×{i32 id, str name, u8 kind (1 shop, 0 other)}. Empty for an NPC with
-// neither a shop nor the storage.
+// neither a shop nor a function window.
 function writeShopRows(writer, npc) {
-  if (isStorekeeper(npc)) return writer.u8(1).i32(DEPOT_FUNCTION).str('Mở kho đồ').u8(0);
+  const entry = npcFunction(npc);
+  if (entry) return writer.u8(1).i32(entry.id).str(entry.name).u8(0);
   if (!shopType(npc)) return writer.u8(0);
   return writer.u8(1).i32(1).str('Mua bán vật phẩm').u8(1);
 }

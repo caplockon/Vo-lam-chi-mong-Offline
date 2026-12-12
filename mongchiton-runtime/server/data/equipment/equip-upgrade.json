@@ -7,27 +7,34 @@
   },
 
   "strengthen": {
-    "_comment": "Cường hóa (op 1, start packet C701). Raises the item's enhancement level, stored in the instance `stars` array (LOCAL: the level is encoded as an array of that many 1-bytes, so a client that counts stars and one that sums them both read the same level). Material = Đá Thăng Cấp (1004). Optional Đá May Mắn (1011) crystals raise the success rate (C701 `extra` byte = how many to spend). At/above safeLevel a failure drops one level unless a Hồn Phù (1006) is held (then it is consumed to hold the level). Arrays are indexed by the CURRENT level (0 = unenhanced); index L governs the L -> L+1 attempt.",
-    "op": 1, "infoPacket": 700, "startPacket": 701, "maxLevel": 15,
-    "material": 1004, "materialName": "Đá Thăng Cấp",
-    "luckyItem": 1011, "luckyName": "Đá May Mắn", "luckyBoost": 500, "luckyMax": 10,
-    "protectItem": 1006, "protectName": "Hồn Phù", "safeLevel": 6,
-    "rate":          [10000, 9500, 9000, 8200, 7400, 6500, 5600, 4700, 3800, 3000, 2300, 1700, 1200, 800, 500],
-    "copper":        [2000, 5000, 10000, 18000, 30000, 48000, 74000, 110000, 160000, 230000, 330000, 470000, 660000, 920000, 1300000],
-    "materialCount": [1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22, 27],
-    "atkInc":        [4, 5, 6, 8, 10, 13, 16, 20, 25, 31, 38, 46, 55, 66, 80],
-    "defInc":        [3, 4, 5, 6, 8, 10, 12, 15, 19, 24, 30, 37, 45, 54, 65],
-    "hpInc":         [20, 25, 32, 42, 55, 70, 88, 110, 135, 165, 200, 245, 300, 365, 440]
+    "_comment": "Cường hóa (op 1, start packet C701). At most 10 stars, full or empty (the client calls 10 \"đầy sao\": item-descriptions buildLv `VALUE_10`; the quest text of Phạm Xảo Tượng: \"mỗi trang bị chỉ được cường hóa 10 lần\"). Every attempt adds one star to the instance `stars` array, read by the client one byte per star: 1 = full star (success), 0 = empty star (failure, `it-star-fail`). Full and empty stars both use one of the maxLevel places; only full stars raise the attributes (bonuses.cjs, the client tooltip formula). Material = Đá Kim Cương (1001), the client tab's own `material` (equipment-packets x.Diamond) and the catalog's \"nguyên liệu cường hóa trang bị\". `rate` is a PERCENT, as the client reads S720 (it shows rate + lucky x 3, capped at 100). Đá May Mắn (1011) adds luckyBoost percent each, at most luckyMax = 9 (the client picker offers 1-9; C701 `extra` byte = how many to spend). The arrays are indexed by the stars already on the item, full or empty (0 = none); index N governs the attempt that adds star N+1. LOCAL: the rates, costs and curves are not captured, edit them freely.",
+    "op": 1, "infoPacket": 700, "startPacket": 701, "maxLevel": 10,
+    "material": 1001, "materialName": "Đá Kim Cương",
+    "luckyItem": 1011, "luckyName": "Đá May Mắn", "luckyBoost": 3, "luckyMax": 9,
+    "rate":          [95, 88, 80, 70, 60, 50, 40, 30, 20, 12],
+    "copper":        [2000, 5000, 10000, 18000, 30000, 48000, 74000, 110000, 160000, 230000],
+    "materialCount": [1, 1, 2, 2, 3, 4, 5, 6, 8, 10],
+    "atkInc":        [4, 5, 6, 8, 10, 13, 16, 20, 25, 31],
+    "defInc":        [3, 4, 5, 6, 8, 10, 12, 15, 19, 24],
+    "hpInc":         [20, 25, 32, 42, 55, 70, 88, 110, 135, 165]
+  },
+
+  "restar": {
+    "_comment": "Tái tạo cường hóa (op 2, start packet C702: i16 slot · i32 itemId · u8 lucky). Removes the HIGHEST empty star (the last 0 byte of `stars`), which frees one of the strengthen maxLevel places; full stars and their attributes stay. A failure changes nothing but spends the stones and copper. Material = Đá Tẩy Luyện (1002), the client tab's own `material` (equipment-packets x.Wash). Đá May Mắn uses strengthen.luckyItem / luckyBoost / luckyMax (+3 percent each, at most 9). `rate` is a PERCENT. The arrays are indexed by the position of that highest empty star (0 = the first star): the higher it sits, the more stones and the lower the rate. LOCAL: not captured, edit freely.",
+    "op": 2, "infoPacket": 700, "startPacket": 702,
+    "material": 1002, "materialName": "Đá Tẩy Luyện",
+    "rate":          [90, 84, 78, 71, 64, 56, 48, 40, 32, 24],
+    "copper":        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "materialCount": [1, 1, 2, 2, 3, 4, 5, 6, 8, 10]
   },
 
   "reroll": {
-    "_comment": "Tẩy luyện (op 3, start packet C703, confirm C708). Re-rolls the item's random attribute lines (`opts`). A roll makes a fresh set of lines; the client shows old vs new through S723 Confirm and the player keeps the new set with C708 yes or the old set with C708 no (materials spent either way, as with Đồ Đằng engrave). Material = Đá Tinh Luyện (1003) — the captured reroll material Tẩy Luyện Thạch (x.Wash 1002) is NOT in the local catalog, so 1003 substitutes. Each line's value scales with the item's limitGrade. 100% produces a result; there is no destroy.",
+    "_comment": "Tái tạo thuộc tính (Tẩy luyện, op 3, start packet C703: i16 slot · i32 itemId · u8 lucky, confirm C708). A coloured piece (blue to gold) rolls a PERCENT `rateByQuality` (the instance colour byte: 2 blue, 3 green, 4 purple, 5/6 gold; a higher quality has a lower rate) plus Đá May Mắn (strengthen.luckyItem / luckyBoost / luckyMax: +3 each, at most 9). Success: every row is rebuilt; below purple, `addRowChance` percent also wins one row and one quality step (green to purple; purple and gold never gain). The client shows old vs new through S723 and C708 keeps one (yes also takes the new quality). Failure, applied at once: above blue the last row and one quality step are lost (gold to purple, purple to green, green to blue); blue keeps everything. White gear has no rows and is refused. Material = Đá Tinh Luyện (1003). The row count of each quality is ROWS_BY_QUALITY in src/catalog/gear-options.cjs; each row value scales with the item's limitGrade. LOCAL: not captured, edit freely.",
     "op": 3, "infoPacket": 700, "startPacket": 703, "agreePacket": 708,
     "material": 1003, "materialName": "Đá Tinh Luyện",
-    "materialNote": "thay cho Tẩy Luyện Thạch (x.Wash 1002) không có trong catalog local",
-    "copper": 50000, "materialCount": 1,
-    "linesComment": "Only for gear without a colour; blue and better keep the row count of their quality (src/catalog/gear-options.cjs).",
-    "lines": { "min": 2, "max": 5 },
+        "copper": 50000,
+    "rateByQuality": { "2": 80, "3": 60, "4": 45, "5": 30, "6": 30 },
+    "addRowChance": 50, "materialCount": 1,
     "types": [1, 2, 3, 4, 7, 8, 9],
     "valueByType": {
       "1": [20, 80], "2": [15, 60], "3": [8, 30], "4": [8, 30],
@@ -50,15 +57,13 @@
   },
 
   "innate": {
-    "_comment": "Thiên sinh (op 15, start packet C704). Raises the instance `innate` byte. Material = Đá Dưỡng Thiên (1021). LOCAL: innate gives crit, dodge and hp per level. A failure keeps the level (no drop); materials are spent. Arrays indexed by current level.",
-    "op": 15, "infoPacket": 700, "startPacket": 704, "maxLevel": 10,
+    "_comment": "Thiên sinh (op 15, start packet C704). The instance `innate` byte is a PERCENT of the item's base attributes, as the client tooltip reads it (item-descriptions $t: each base stat gains ceil(base x innate / 100)), so 100 doubles the base, the panel's \"tối đa tăng 100%\". The panel shows the current percent from S720 `extra`. Material = Đá Dưỡng Thiên (1021). A success adds a random gainMin..gainMax percent, capped at maxLevel; a failure keeps the percent (đồng and stones are spent). `rate` is a PERCENT. The arrays are priced by band = floor(innate / bandSize): the higher the current percent, the more đồng and stones and the lower the rate. LOCAL: not captured, edit freely.",
+    "op": 15, "infoPacket": 700, "startPacket": 704, "maxLevel": 100,
     "material": 1021, "materialName": "Đá Dưỡng Thiên",
-    "rate":          [10000, 9000, 8000, 7000, 6000, 5000, 4200, 3400, 2600, 1800],
+    "gainMin": 1, "gainMax": 10, "bandSize": 10,
+    "rate":          [95, 88, 80, 72, 64, 55, 46, 37, 28, 20],
     "copper":        [5000, 12000, 22000, 36000, 55000, 80000, 115000, 160000, 220000, 300000],
-    "materialCount": [1, 1, 2, 2, 3, 3, 4, 5, 6, 8],
-    "critInc":       [2, 2, 3, 3, 4, 4, 5, 6, 7, 8],
-    "dodgeInc":      [2, 2, 3, 3, 4, 4, 5, 6, 7, 8],
-    "hpInc":         [30, 40, 55, 70, 90, 115, 145, 180, 225, 280]
+    "materialCount": [1, 1, 2, 2, 3, 3, 4, 5, 6, 8]
   },
 
   "ascend": {

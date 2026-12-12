@@ -5,6 +5,7 @@ const cfg = require('../../../../data/equipment/equip-upgrade.json');
 // Equip packet family (chunk-XO7GRDPU `e`), shared with tuteng.cjs (engrave op 14).
 const C_INFO = 700; // u8 op · i16 slot · i32 extra
 const C_STRENGTHEN = 701; // i16 slot · i32 material · u8 extra(lucky count)
+const C_RESTAR = 702; // i16 slot · i32 itemId · u8 lucky count (the store's start(), as strengthen)
 const C_REROLL = 703; // i16 slot · i32 material · u8 extra
 const C_INNATE = 704; // i16 slot · i32 itemId (main.js innate(): 6 B, no extra byte)
 const C_AGREE = 708; // u8 op · i16 slot · u8 yes
@@ -17,6 +18,7 @@ const S_CONFIRM = 723; // u8 op · i16 slot · old · fresh (each: u8 n · n×(u
 
 // op numbers (chunk-XO7GRDPU `r`).
 const OP_STRENGTHEN = cfg.strengthen.op; // 1
+const OP_RESTAR = cfg.restar.op; // 2
 const OP_REROLL = cfg.reroll.op; // 3
 const OP_INNATE = cfg.innate.op; // 15
 const OP_ASCEND = cfg.ascend.op; // 17
@@ -27,6 +29,7 @@ const OP_GEM_INLAY = 11; // chunk-XO7GRDPU r.GemInlay
 // both the readable and the obfuscated build 7c1bebf98598 main.js.
 const SIZES = {
   [C_STRENGTHEN]: 7,
+  [C_RESTAR]: 7,
   [C_REROLL]: 7,
   [C_INNATE]: 6,
   [C_GEM_INLAY]: 12,
@@ -39,6 +42,7 @@ module.exports = {
   cfg,
   C_INFO,
   C_STRENGTHEN,
+  C_RESTAR,
   C_REROLL,
   C_INNATE,
   C_AGREE,
@@ -49,6 +53,7 @@ module.exports = {
   S_RESULT,
   S_CONFIRM,
   OP_STRENGTHEN,
+  OP_RESTAR,
   OP_REROLL,
   OP_INNATE,
   OP_ASCEND,

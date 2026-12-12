@@ -111,12 +111,12 @@ its own system.
 
 | system | op / packets | status | stored on the instance |
 |---|---|---|---|
-| **Cường hóa** (strengthen) | op 1, C701 | **implemented** | `stars` (array; its length = enhancement level) |
-| **Tẩy luyện** (reroll opts) | op 3, C703 + Agree C708 | **implemented** | `opts` (array of `{type,val}`) |
+| **Cường hóa** (strengthen) | op 1, C701 | **implemented** | `stars` (one byte per star: 1 full, 0 empty) |
+| **Tái tạo thuộc tính** (Tẩy luyện, reroll opts) | op 3, C703 + Agree C708 | **implemented** | `opts` (array of `{type,val}`) and the colour byte `quality` |
 | **Khảm ngọc** (gem inlay/remove) | C710 / C711 | **implemented** | `gems` (array of `{id,type,val}`) |
-| **Thiên sinh** (innate) | op 15, C704 | **implemented** | `innate` (byte) |
+| **Thiên sinh** (innate) | op 15, C704 | **implemented** | `innate` (byte: percent of the base stats, 0-100) |
 | **Thăng cấp** (ascend) | op 17, C717 | **implemented** | `ascend` (byte) |
-| Restar (thăng sao) | op 2, C702 | skipped | the mirror panel's star display is the same `stars` field; no distinct flow was needed, so C702 is left for a future module |
+| **Tái tạo cường hóa** (restar) | op 2, C702 | **implemented** | `stars` (removes the highest empty star) |
 | Synth / GemMerge / GemAdvance | op 5/8/18, C709/712/713 | skipped | no local reward/stat tables were captured |
 | Repair | C714/715 | skipped | durability is already a no-op here (every instance ships `dur 0`, `durMax 0`) |
 | Thần Binh (Hổ Dực 虎翼) wash | own packets 0x730-0x733 / 0x73a-0x73d (`m-than-binh`) | skipped | a separate packet family, not this one |
@@ -125,23 +125,57 @@ its own system.
 All five implemented ops are driven by panels the **mirrored** client ships (`m-cuong-hoa`, `m-da-quy`),
 so none of this is dormant-for-the-mirror code.
 
+### How the panels open
+
+- **Mobile**: `m-cuong-hoa` is in the mobile window list, so it opens from the client's own menu.
+- **Desktop**: through the NPC **Phạm Xảo Tượng** (1709, nickname "Cường Hóa", Tương Dương 39,105). His
+  S320 menu has one function row, id **6** (equipment-packets `Forge`). The client's `npc:function`
+  listener opens window `eq-forge-one` with the tabs Cường hóa (op 1), Restar (op 2), Tẩy luyện (op 3)
+  and Thiên sinh (op 15). `gameplay/items/merchants.cjs` (`NPC_FUNCTIONS`) writes the row. The row's
+  name "Cường hóa trang bị" is LOCAL, because the original menu was not captured.
+- **Thăng cấp** does not open from the NPC. It is the bag item menu entry "装备升阶" of a piece with
+  `limitGrade 100`.
+- Not offered: function 23 (`Refine`, window `eq-forge-two`: ops 12 Rows and 13 Values), because the
+  server does not handle those ops. Function 19 (`Gem`) and 5 (`Synth`) belong
+  to other NPCs.
+
 ## Flows `equip-upgrade.cjs` implements
 
 1. **C700 Info** `u8 op · i16 slot · i32 extra` → **S720** with the op's `rate`, copper `cost`,
-   `material`, `count`, `reward 0` and `extra` = the item's current level. Ops 1/3/15/17 and the gem
+   `material`, `count`, `reward 0` and `extra` = the item's current level. Ops 1/2/3/15/17 and the gem
    op 11 are answered; op 14 belongs to `tuteng.cjs` (which runs first), every other op falls through.
-2. **C701 Strengthen** `i16 slot · i32 material · u8 extra(lucky crystals)` → charge copper + Đá Thăng
-   Cấp (1004), optionally spend Đá May Mắn (1011) to raise the rate, roll, then:
-   - success → `stars` length +1, **S722** `ok 1`;
-   - failure below `safeLevel` → level unchanged; at/above `safeLevel` → level −1 unless a Hồn Phù
-     (1006) is held (then it is consumed to hold the level), **S722** `ok 0`;
+2. **C701 Strengthen** `i16 slot · i32 material · u8 extra(lucky crystals)` → charge copper + Đá Kim
+   Cương (1001), optionally spend up to 9 Đá May Mắn (1011) to raise the rate, roll, then:
+   - success → append a full star (`1`), **S722** `ok 1`;
+   - failure → append an empty star (`0`), **S722** `ok 0`. The attributes do not rise, and the
+     empty star still uses one of the `maxLevel` places;
    - re-send the item records + S720 so the panel refreshes.
-3. **C703 Reroll** `i16 slot · i32 material · u8 extra` → charge copper + Đá Tinh Luyện (1003), roll a
-   fresh `opts` set, **S723 Confirm** (old vs new). **C708 Agree** `u8 3 · i16 slot · u8 yes`: yes writes
-   the new `opts`, no keeps the old (materials spent either way, exactly like Đồ Đằng engrave), then
-   **S722** + S720.
-4. **C704 Innate** / **C717 Ascend**: like strengthen but raise the `innate` / `ascend` byte; a failure
-   keeps the level (no drop).
+2b. **C702 Restar** (Tái tạo cường hóa) `i16 slot · i32 itemId · u8 lucky crystals` (the store's
+   `start()`, same body as C701) → find the **highest empty star** (the last `0` in `stars`); none →
+   refused with a notice. Charge copper + Đá Tẩy Luyện (1002, the tab's own `x.Wash`) by that star's
+   position (`restar.materialCount` / `copper` / `rate`, index 0 = the first star), optionally spend up to
+   9 Đá May Mắn (+3 percent each, the strengthen lucky fields), roll a percent, then:
+   - success → remove that empty star, which frees one of the 10 places for another Cường hóa; full
+     stars and their attributes stay, **S722** `op 2, ok 1`;
+   - failure → nothing changes but the stones and copper are spent, **S722** `ok 0`.
+   S720 for op 2 sends rate/cost/count 0 when the item has no empty star, and `extra` = its stars.
+   LOCAL: the client's note says a restar can also destroy the item; this server never does.
+3. **C703 Reroll** (Tái tạo thuộc tính) `i16 slot · i32 itemId · u8 lucky crystals` → white gear is
+   refused. Charge copper + Đá Tinh Luyện (1003), optionally spend up to 9 Đá May Mắn (+3 percent each),
+   roll a percent from `reroll.rateByQuality` (a higher quality has a lower rate), then:
+   - success → rebuild every row. Below purple, `addRowChance` also wins one row and one quality step
+     (blue → green → purple; purple and gold never gain). **S723 Confirm** shows old vs new. **C708
+     Agree** `u8 3 · i16 slot · u8 yes`: yes writes the new `opts` and quality, no keeps the old
+     (materials spent either way, like Đồ Đằng engrave), then **S722** + S720;
+   - failure → applied at once, with no Confirm: above blue, the last row and one quality step are
+     lost (gold → purple, purple → green, green → blue); blue keeps everything. **S722** `ok 0` + S720.
+4. **C704 Innate** (Thiên sinh) `i16 slot · i32 itemId` → refused at 100%. Charge đồng + Đá Dưỡng Thiên
+   (1021) by the band `floor(innate / 10)`, roll a percent, then:
+   - success → `innate` += a random 1-10, capped at 100, **S722** `ok 1`;
+   - failure → `innate` unchanged (đồng and stones spent), **S722** `ok 0`.
+   S720 `extra` is the current percent, which the panel shows as "Tỷ lệ tăng thuộc tính thiên sinh".
+   No Đá May Mắn: the tab has no lucky box.
+4b. **C717 Ascend**: like the old strengthen, raises the `ascend` byte; a failure keeps the level.
 5. **C710 GemInlay** `i16 slot · i32 equipId · i16 gemBagSlot · i32 gemId` → consume one gem from the bag, append
    `{id,type,val}` to `gems` (next free socket), **S722** `ok 1` (free, 100%, per the captured panel
    text "Khảm/ Tách đá quý không mất đồng và Chân khí"). **C711 GemRemove** `i16 slot · i32 equipId ·
@@ -159,48 +193,72 @@ engrave rules. Rates are per ten-thousand (the unit `weapon.json` upgrade rows u
 **difficulty rises with level** (more material, more copper, lower success) and **the stat gain per
 level rises too**.
 
-**Cường hóa** (max +15), indexed by current level:
+**Cường hóa** (10 stars), indexed by the stars already on the item, **full or empty**:
 
-| level | 0 | 5 | 10 | 14 |
+| stars on the item | 0 | 3 | 6 | 9 |
 |---|---|---|---|---|
-| success | 100% | 65% | 23% | 5% |
-| đồng | 2 000 | 48 000 | 330 000 | 1 300 000 |
-| Đá Thăng Cấp (1004) | 1 | 4 | 12 | 27 |
-| +atk this step (weapon) | 4 | 13 | 38 | 80 |
+| success | 95% | 70% | 40% | 12% |
+| đồng | 2 000 | 18 000 | 74 000 | 230 000 |
+| Đá Kim Cương (1001) | 1 | 2 | 5 | 10 |
+| +atk this step (weapon) | 4 | 8 | 16 | 31 |
 
 **Stat gain of Cường hóa follows the item's base stats.** When the definition has any base stat > 0,
-each positive stat gains `trunc(base × level × 0.291)`: the client tooltip's own formula (chunk-JDZN5XQZ
+each positive stat gains `trunc(base × full stars × 0.291)`: the client tooltip's own formula (chunk-JDZN5XQZ
 `$t`), so what the tooltip shows is what combat uses. The `atkInc`/`defInc`/`hpInc` rows above apply only
 to a definition whose base stats are all 0 (no capture yet), by slot: weapons (1-2) attack, clothing
 (3-6) defence, every piece HP. Real base stats come from the captured layer, docs/ITEM-STATS-CAPTURE.md.
 
-Failure scheme: below `safeLevel 6` a failure keeps the level; from +6 up a failure drops one level,
-unless a **Hồn Phù (1006)** is held, which is consumed to hold the level. **Đá May Mắn (1011)** raises
-the rate by +500 per crystal (C701 `extra` = how many to spend, capped at 10).
+**Stars.** The client reads `stars` one byte per star (item-descriptions `At`, the tooltip star row):
+a byte > 0 is a full star, 0 an empty star (`it-star-fail`). A failure never takes a star away: it adds
+an empty one. So the item gets exactly 10 attempts (the client's "đầy sao" is 10, and Phạm Xảo Tượng's quest text says each piece can be strengthened 10 times), and its rate follows the attempts made, not the
+successes. Only full stars count for the stat gain and for "đầy sao" (S1214 effect 2).
+
+**Rate unit.** `rate` is a **percent**. The client shows `min(rate + lucky × 3, 100)` from S720, so a
+rate in 1/10000 (as this server sent before) always showed 100%. **Đá May Mắn (1011)** adds
+`luckyBoost` = 3 percent per crystal, the client's own figure, at most `luckyMax` = 9, the client
+picker's limit (C701 `extra` = how many to spend). Thiên sinh is a percent too; Thăng cấp still uses 1/10000.
 
 **Rows per quality**: white 0, blue 3, green 4, purple 5, gold 6. Green is original (`prestige.json`: "trang
 bị Lục thêm 4 dòng"), and so is white having none; purple and gold are the operator's rule, blue is inferred.
 
-**Tẩy luyện**: Đá Tinh Luyện (1003) + 50 000 đồng; a coloured piece rolls the rows of its quality, any other 2-5 lines of random types (5 so Bùa May Mắn, which needs five lines of one type, can be reached; see lucky-card.cjs) with values scaled
-by the item's `limitGrade`. 100% produces a result (no destroy); the player keeps new or old via the
-Confirm.
+**Tái tạo thuộc tính**: Đá Tinh Luyện (1003) + 50 000 đồng. A row and a quality step move together,
+because the row count is the quality's (`ROWS_BY_QUALITY`). Values scale with the item's `limitGrade`.
+
+| quality | blue (2) | green (3) | purple (4) | gold (5/6) |
+|---|---|---|---|---|
+| rows | 3 | 4 | 5 | 6 |
+| success | 95% | 80% | 60% | 45% |
+| on success | 50%: → green | 50%: → purple | stays | stays |
+| on failure | stays | → blue, 3 rows | → green, 4 rows | → purple, 5 rows |
 
 **Khảm ngọc**: free, 100%, up to 5 sockets. Gem → stat (LOCAL): 6101 Hồng Ngọc +30 atk, 6102 Mã Não
 +200 hp, 6103 Lam Thủy Tinh +100 mp, 6104 Phỉ Thúy +25 def, 6105 Trân Châu +18 dodge, 6106 Hắc Noãn
 +18 crit.
 
-**Thiên sinh** (max 10): Đá Dưỡng Thiên (1021); gives crit/dodge/hp per level. **Thăng cấp** (max 5):
+**Thiên sinh** (0-100%): `innate` is a percent of the base stats, as the client tooltip reads it
+(item-descriptions `$t`): each base stat > 0 gains `ceil(base × innate / 100)`, so 100% doubles the base
+(the panel's "tối đa tăng 100%"). Gear with no base stats gains nothing. Priced per band of 10 percent:
+
+| current % | 0-9 | 30-39 | 60-69 | 90-99 |
+|---|---|---|---|---|
+| success | 95% | 72% | 46% | 20% |
+| đồng | 5 000 | 36 000 | 115 000 | 300 000 |
+| Đá Dưỡng Thiên (1021) | 1 | 2 | 4 | 8 |
+
+A save from before this change holds a level of 1-10 in `innate`; it now reads as that many percent.
+
+**Thăng cấp** (max 5):
 Đá Huyền Tinh (9109); a large flat atk/def/hp per level.
 
 ### Material substitutions (catalog-honest)
 
-The server consumes only **real catalog item ids**. Two captured ids are **absent** from the local
-catalog and are substituted (named in the data file):
+The server consumes only **real catalog item ids**. These substitutions are named in the data file:
 
-- reroll material **Tẩy Luyện Thạch (x.Wash 1002)** → **Đá Tinh Luyện (1003)**;
+- reroll material **Tẩy Luyện Thạch (x.Wash 1002)** → **Đá Tinh Luyện (1003)**. 1002 (Đá Tẩy Luyện) is
+  now in the catalog and is what Tái tạo cường hóa uses; reroll still uses 1003;
 - ascend irons **Thượng Cổ Huyền Thiết (9354) / Thần Thiết (9356)** → **Đá Huyền Tinh (9109)**.
 
-Everything else (Đá Thăng Cấp 1004, Đá May Mắn 1011, Hồn Phù 1006, Đá Dưỡng Thiên 1021, gems
+Everything else (Đá Kim Cương 1001, the client's own strengthen material `x.Diamond`; Đá May Mắn 1011, Đá Dưỡng Thiên 1021, gems
 6101-6106) is a real catalog id.
 
 ## Trang bị tổ hợp — S1214 Sets (`gameplay/equipment/equip-sets.cjs`)
@@ -214,9 +272,9 @@ The client owns the five texts and their parameters; the server sends only the c
 |---|---|---|---|---|
 | 0 | Hiệu quả trang bị cùng cấp | 12, 5, 5 | largest group of worn pieces sharing one `limitGrade` | Né tránh +5%, thể lực tối đa +5% |
 | 1 | Hiệu quả bộ trang bị Tím | 12, 5, 5 | pieces whose instance colour byte is ≥ 4 (tooltip scale: 4 = #9933fa purple, 5/6 gold) | Bạo kích +5%, Sinh lực +5% |
-| 2 | Hiệu quả trang bị đầy sao | 12, 5, 5 | Cường hóa level = strengthen `maxLevel` (15) | Tấn công +5%, Phòng thủ +5% |
+| 2 | Hiệu quả trang bị đầy sao | 12, 5, 5 | 10 full stars (strengthen `maxLevel`); an empty star breaks it | Tấn công +5%, Phòng thủ +5% |
 | 3 | Hiệu quả trang bị khảm đầy　 | 12, 5, 5 | 5 gems named "(loại N)" with N ≥ 5 | nội lực tối đa +5% |
-| 4 | Hiệu quả trang bị đầy thiên sinh | 12, 10, 5 | Thiên sinh level = innate `maxLevel` (the LOCAL top level stands for 100%) | every stat +5%, Sinh lực +10%; attack and move speed excluded |
+| 4 | Hiệu quả trang bị đầy thiên sinh | 12, 10, 5 | Thiên sinh = 100% (innate `maxLevel`) | every stat +5%, Sinh lực +10%; attack and move speed excluded |
 
 Only pieces worn in their own slot among **positions 1-12** count (12 = the client's `g`); the original
 computes the counts server-side and they were never captured, so the counting rules in the table are

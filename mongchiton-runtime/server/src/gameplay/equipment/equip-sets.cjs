@@ -19,8 +19,7 @@
 //     (chunk-JDZN5XQZ I[]: 4 = #9933fa purple, 5/6 gold); a better-than-purple piece counts too;
 //   • "full stars": the Cường hóa level reached this server's strengthen maxLevel (equip-upgrade.json);
 //   • "full inlay": 5 gems whose item name says "(loại N)" with N >= 5 (the client's own gem naming);
-//   • "100% innate": the Thiên sinh level reached this server's innate maxLevel (the LOCAL top level
-//     stands for the client's 100%);
+//   • "100% innate": Thiên sinh at 100 percent, the innate maxLevel (equip-upgrade.json);
 //   • the percentages apply to the final stat, additively when two effects raise the same stat.
 const upgrade = require('./equip-upgrade.cjs');
 const inventoryModule = require('../items/inventory.cjs');
@@ -63,7 +62,7 @@ function counts(role, { defs = defById, quality = inventoryModule.qualityOf } = 
   const sameTier = Math.max(0, ...tiers.values());
   const purple = worn.filter((item) => (quality(item) || 0) >= QUALITY_PURPLE).length;
   const stars = worn.filter(
-    (item) => upgrade.starLevel(item) >= upgrade.cfg.strengthen.maxLevel,
+    (item) => upgrade.litStars(item) >= upgrade.cfg.strengthen.maxLevel,
   ).length;
   const inlay = worn.filter(
     (item) =>

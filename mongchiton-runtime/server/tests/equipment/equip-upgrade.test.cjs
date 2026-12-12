@@ -14,10 +14,14 @@ const cfg = require('../../data/equipment/equip-upgrade.json');
 
 const WEAPON = 900101; // Kiếm Tân Thủ (local), position 1, attack 20
 const ARMOR = 900102; // Áo Tân Thủ (local), position 3, defence 12
-const STONE = cfg.strengthen.material; // 1004
+const STONE = cfg.strengthen.material; // 1001 Đá Kim Cương
 const LUCKY = cfg.strengthen.luckyItem; // 1011
-const PROTECT = cfg.strengthen.protectItem; // 1006
 const WASH = cfg.reroll.material; // 1003
+const RESTAR_STONE = cfg.restar.material; // 1002 Đá Tẩy Luyện
+const BLUE = 2,
+  GREEN = 3,
+  PURPLE = 4,
+  GOLD = 5;
 const INNATE = cfg.innate.material; // 1021
 const ASCEND = cfg.ascend.material; // 9109
 
@@ -113,6 +117,7 @@ function readConfirm(body) {
 test('codec accepts each start packet at its client size and rejects a wrong size', () => {
   for (const [id, size] of [
     [701, 7],
+    [702, 7],
     [703, 7],
     [704, 6],
     [710, 12],
@@ -188,6 +193,19 @@ test("a plain item's tail is byte-identical to the old fixed 27-byte layout", ()
 });
 
 // ---- Cường hóa (strengthen) ---------------------------------------------------------------------
+test('strengthen asks for Đá Kim Cương (1001), the client tab material, not Đá Thăng Cấp (1004)', () => {
+  // Arrange: equipment-packets x.Diamond = 1001 is the material the client's Cường hóa tab names.
+  const CLIENT_DIAMOND = 1001;
+  const fixture = harness([{ slot: 1, id: WEAPON, count: 1 }]);
+
+  // Act
+  fixture.m.handle(fixture.ws, 700, infoBody(1, 1));
+
+  // Assert
+  assert.equal(readInfo(fixture.last(720).b).material, CLIENT_DIAMOND);
+  assert.equal(cfg.strengthen.materialName, 'Đá Kim Cương');
+});
+
 test('strengthen info: cost rises and success rate falls with level', () => {
   const fixture = harness([{ slot: 1, id: WEAPON, count: 1 }]);
   fixture.m.handle(fixture.ws, 700, infoBody(1, 1));
@@ -215,7 +233,7 @@ test('a successful strengthen raises stars and the stat bonus; cost scales each 
   const before = fixture.role.copper,
     stones0 = fixture.count(STONE);
   fixture.m.handle(fixture.ws, 701, startBody(1, STONE, 0));
-  assert.equal(createEquip.starLevel(fixture.item(1)), 1, 'stars -> 1');
+  assert.deepEqual(fixture.item(1).stars, [1], 'one full star');
   assert.equal(readResult(fixture.last(722).b).ok, 1);
   assert.equal(fixture.role.copper, before - cfg.strengthen.copper[0]);
   assert.equal(fixture.count(STONE), stones0 - cfg.strengthen.materialCount[0]);
@@ -224,7 +242,7 @@ test('a successful strengthen raises stars and the stat bonus; cost scales each 
   assert.equal(atk, Math.trunc(20 * 1 * 0.291), "atk bonus = the tooltip's +1 gain");
   // climb to +5 and confirm the stat bonus follows the same formula
   for (let i = 0; i < 4; i++) fixture.m.handle(fixture.ws, 701, startBody(1, STONE, 0));
-  assert.equal(createEquip.starLevel(fixture.item(1)), 5);
+  assert.equal(createEquip.litStars(fixture.item(1)), 5);
   assert.equal(createEquip.bonuses(fixture.role).atk, Math.trunc(20 * 5 * 0.291));
 });
 
@@ -268,91 +286,229 @@ test('bows and Động Tiêu are weapon-panel items, never forged as worn gear',
   assert.equal(createEquip.wearable({ id: WEAPON }), true);
 });
 
-test('a failed strengthen: keeps the level below safeLevel, drops one at/above it, and a Hồn Phù holds it', () => {
-  // below safeLevel: fail keeps the level
-  const low = harness(
+test('a failed strengthen adds one empty star and no attribute gain', () => {
+  // Arrange: two full stars, a roll that always fails.
+  const fixture = harness(
     [
       { slot: 1, id: WEAPON, count: 1, stars: [1, 1] },
       { slot: 100, id: STONE, count: 100 },
     ],
     { random: () => 0.9999 },
   );
-  low.m.handle(low.ws, 701, startBody(1, STONE, 0));
-  assert.equal(createEquip.starLevel(low.item(1)), 2, 'low-level failure keeps the level');
-  assert.equal(readResult(low.last(722).b).ok, 0);
-  // at safeLevel with no charm: drops one
-  const drop = harness(
-    [
-      { slot: 1, id: WEAPON, count: 1, stars: Array(cfg.strengthen.safeLevel).fill(1) },
-      { slot: 100, id: STONE, count: 100 },
-    ],
-    { random: () => 0.9999 },
-  );
-  drop.m.handle(drop.ws, 701, startBody(1, STONE, 0));
-  assert.equal(
-    createEquip.starLevel(drop.item(1)),
-    cfg.strengthen.safeLevel - 1,
-    'high-level failure drops one',
-  );
-  // at safeLevel with a Hồn Phù: holds the level and spends the charm
-  const held = harness(
-    [
-      { slot: 1, id: WEAPON, count: 1, stars: Array(cfg.strengthen.safeLevel).fill(1) },
-      { slot: 100, id: STONE, count: 100 },
-      { slot: 101, id: PROTECT, count: 1 },
-    ],
-    { random: () => 0.9999 },
-  );
-  held.m.handle(held.ws, 701, startBody(1, STONE, 0));
-  assert.equal(
-    createEquip.starLevel(held.item(1)),
-    cfg.strengthen.safeLevel,
-    'charm holds the level',
-  );
-  assert.equal(held.count(PROTECT), 0, 'the charm is consumed');
+  const atkBefore = createEquip.bonuses(fixture.role).atk;
+
+  // Act
+  fixture.m.handle(fixture.ws, 701, startBody(1, STONE, 0));
+
+  // Assert
+  assert.deepEqual(fixture.item(1).stars, [1, 1, 0], 'one empty star at the end');
+  assert.equal(createEquip.litStars(fixture.item(1)), 2);
+  assert.equal(createEquip.starSlots(fixture.item(1)), 3);
+  assert.equal(createEquip.bonuses(fixture.role).atk, atkBefore, 'the attribute does not rise');
+  assert.equal(readResult(fixture.last(722).b).ok, 0);
+  assert.equal(fixture.count(STONE), 100 - cfg.strengthen.materialCount[2], 'the stones are spent');
 });
 
-test('Đá May Mắn raises the success rate (C701 extra = crystals to spend)', () => {
-  const lvl = 3,
-    roll = 0.85,
-    rollInt = Math.floor(roll * 10000);
-  const base = cfg.strengthen.rate[lvl];
-  assert.ok(rollInt >= base, 'the chosen roll fails at the base rate');
-  const need = Math.ceil((rollInt - base + 1) / cfg.strengthen.luckyBoost);
-  // control: no crystals -> the pessimistic roll fails and the level is unchanged
-  const no = harness(
-    [
-      { slot: 1, id: WEAPON, count: 1, stars: Array(lvl).fill(1) },
-      { slot: 100, id: STONE, count: 100 },
-    ],
-    { random: () => roll },
+test('the success rate follows every star, full or empty, and falls as stars are added', () => {
+  const rates = cfg.strengthen.rate;
+  assert.equal(rates.length, cfg.strengthen.maxLevel);
+  for (let i = 1; i < rates.length; i++) assert.ok(rates[i] < rates[i - 1], `rate falls at ${i}`);
+  assert.ok(
+    rates.every((rate) => rate > 0 && rate <= 100),
+    'rates are percents, as the client reads',
   );
-  no.m.handle(no.ws, 701, startBody(1, STONE, 0));
-  assert.equal(createEquip.starLevel(no.item(1)), lvl, 'no crystals -> fails');
-  // with the crystals the same roll clears the (boosted) rate
+
+  const rateOf = (stars) => {
+    const fixture = harness([{ slot: 1, id: WEAPON, count: 1, stars }]);
+    fixture.m.handle(fixture.ws, 700, infoBody(1, 1));
+    return readInfo(fixture.last(720).b).rate;
+  };
+  assert.equal(rateOf([0, 0, 0]), rates[3], 'three empty stars');
+  assert.equal(rateOf([1, 0, 1]), rates[3], 'mixed stars');
+  assert.equal(rateOf([1, 1, 1]), rates[3], 'three full stars');
+});
+
+test('an item holds at most 10 stars, full or empty, and cannot be strengthened past them', () => {
+  const max = cfg.strengthen.maxLevel;
+  assert.equal(max, 10, 'the client calls 10 stars đầy sao');
+  const stars = Array.from({ length: max }, (_, index) => (index % 2 ? 0 : 1));
   const fixture = harness(
     [
-      { slot: 1, id: WEAPON, count: 1, stars: Array(lvl).fill(1) },
+      { slot: 1, id: WEAPON, count: 1, stars },
       { slot: 100, id: STONE, count: 100 },
-      { slot: 101, id: LUCKY, count: 20 },
     ],
-    { random: () => roll },
+    { random: () => 0 },
   );
-  fixture.m.handle(fixture.ws, 701, startBody(1, STONE, need));
-  assert.equal(
-    createEquip.starLevel(fixture.item(1)),
-    lvl + 1,
-    'lucky crystals pushed the roll over',
+  const copper = fixture.role.copper;
+
+  fixture.m.handle(fixture.ws, 701, startBody(1, STONE, 0));
+
+  assert.deepEqual(fixture.item(1).stars, stars, 'stars unchanged');
+  assert.equal(fixture.role.copper, copper, 'nothing charged');
+  assert.equal(fixture.count(STONE), 100);
+});
+
+test('each Đá May Mắn adds luckyBoost percent, up to 9 crystals (the client picker limit)', () => {
+  assert.equal(cfg.strengthen.luckyItem, 1011);
+  assert.equal(cfg.strengthen.luckyMax, 9);
+  const level = 8,
+    base = cfg.strengthen.rate[level],
+    boost = cfg.strengthen.luckyBoost;
+  // A roll that fails at the base rate and at 8 crystals, but clears it at 9.
+  const roll = (base + 8 * boost + 0.5) / 100;
+  assert.ok(base + 9 * boost > roll * 100 && roll < 1, 'nine crystals clear the roll');
+  const attempt = (crystals) => {
+    const fixture = harness(
+      [
+        { slot: 1, id: WEAPON, count: 1, stars: Array(level).fill(1) },
+        { slot: 100, id: STONE, count: 100 },
+        { slot: 101, id: LUCKY, count: 20 },
+      ],
+      { random: () => roll },
+    );
+    fixture.m.handle(fixture.ws, 701, startBody(1, STONE, crystals));
+    return fixture;
+  };
+
+  const without = attempt(0);
+  assert.deepEqual(without.item(1).stars, [...Array(level).fill(1), 0], 'no crystals: fails');
+  assert.equal(without.count(LUCKY), 20, 'no crystal spent');
+
+  const eight = attempt(8);
+  assert.equal(createEquip.litStars(eight.item(1)), level, 'eight crystals: still fails');
+
+  const asked = attempt(20);
+  assert.deepEqual(
+    asked.item(1).stars,
+    Array(level + 1).fill(1),
+    'nine crystals (capped from 20): succeeds',
   );
-  assert.equal(fixture.count(LUCKY), 20 - need, 'only the crystals needed were spent');
+  assert.equal(asked.count(LUCKY), 20 - 9, 'at most nine crystals are spent');
 });
 
 test('strengthen refuses and consumes nothing without the real stone in the bag', () => {
   const fixture = harness([{ slot: 1, id: WEAPON, count: 1 }], { random: () => 0 });
   const before = fixture.role.copper;
   fixture.m.handle(fixture.ws, 701, startBody(1, STONE, 0));
-  assert.equal(createEquip.starLevel(fixture.item(1)), 0);
+  assert.equal(createEquip.starSlots(fixture.item(1)), 0);
   assert.equal(fixture.role.copper, before, 'no copper spent on a refusal');
+});
+
+// ---- Tái tạo cường hóa (restar, op 2, C702) ---------------------------------------------------
+// The client store's start(code, slot, itemId, lucky): i16 slot · i32 itemId · u8 lucky crystals.
+const restarBody = (slot, itemId, lucky) => new Writer().i16(slot).i32(itemId).u8(lucky).bytes();
+const restarInfo = (stars) => {
+  const fixture = harness([{ slot: 1, id: WEAPON, count: 1, stars }]);
+  fixture.m.handle(fixture.ws, 700, infoBody(2, 1));
+  return readInfo(fixture.last(720).b);
+};
+
+test('restar uses Đá Tẩy Luyện (1002), the client tab material', () => {
+  assert.equal(RESTAR_STONE, 1002, 'equipment-packets x.Wash');
+  assert.equal(cfg.restar.op, 2);
+  assert.equal(restarInfo([1, 0]).material, 1002);
+});
+
+test('restar costs more stones and has a lower rate the higher the highest empty star sits', () => {
+  const { rate, materialCount } = cfg.restar;
+  assert.equal(rate.length, cfg.strengthen.maxLevel);
+  for (let i = 1; i < rate.length; i++) {
+    assert.ok(rate[i] < rate[i - 1], `rate falls at ${i}`);
+    assert.ok(materialCount[i] >= materialCount[i - 1], `stones do not fall at ${i}`);
+  }
+  // The highest empty star decides, not the number of stars.
+  assert.deepEqual(restarInfo([0, 1, 1]), { ...restarInfo([0]), extra: 3 });
+  const low = restarInfo([0, 1, 1]),
+    high = restarInfo([1, 1, 0]);
+  assert.equal(low.rate, rate[0]);
+  assert.equal(high.rate, rate[2]);
+  assert.equal(high.count, materialCount[2]);
+  assert.ok(high.rate < low.rate);
+});
+
+test('restar info offers nothing when the item has no empty star', () => {
+  const info = restarInfo([1, 1, 1]);
+  assert.deepEqual([info.rate, info.cost, info.count], [0, 0, 0]);
+});
+
+test('a successful restar removes the highest empty star and keeps the full ones', () => {
+  // Arrange
+  const fixture = harness(
+    [
+      { slot: 1, id: WEAPON, count: 1, stars: [1, 0, 1, 0, 1] },
+      { slot: 100, id: RESTAR_STONE, count: 100 },
+    ],
+    { random: () => 0 },
+  );
+  const atk = createEquip.bonuses(fixture.role).atk;
+
+  // Act
+  fixture.m.handle(fixture.ws, 702, restarBody(1, WEAPON, 0));
+
+  // Assert
+  assert.deepEqual(fixture.item(1).stars, [1, 0, 1, 1], 'the empty star at index 3 is gone');
+  assert.equal(readResult(fixture.last(722).b).op, 2);
+  assert.equal(readResult(fixture.last(722).b).ok, 1);
+  assert.equal(fixture.count(RESTAR_STONE), 100 - cfg.restar.materialCount[3]);
+  assert.equal(createEquip.bonuses(fixture.role).atk, atk, 'full stars and the attribute stay');
+});
+
+test('a failed restar keeps every star and spends the stones', () => {
+  const fixture = harness(
+    [
+      { slot: 1, id: WEAPON, count: 1, stars: [1, 0] },
+      { slot: 100, id: RESTAR_STONE, count: 100 },
+    ],
+    { random: () => 0.9999 },
+  );
+
+  fixture.m.handle(fixture.ws, 702, restarBody(1, WEAPON, 0));
+
+  assert.deepEqual(fixture.item(1).stars, [1, 0]);
+  assert.equal(readResult(fixture.last(722).b).ok, 0);
+  assert.equal(fixture.count(RESTAR_STONE), 100 - cfg.restar.materialCount[1]);
+});
+
+test('restar refuses, spending nothing, without an empty star or without the stones', () => {
+  const full = harness(
+    [
+      { slot: 1, id: WEAPON, count: 1, stars: [1, 1] },
+      { slot: 100, id: RESTAR_STONE, count: 100 },
+    ],
+    { random: () => 0 },
+  );
+  full.m.handle(full.ws, 702, restarBody(1, WEAPON, 0));
+  assert.deepEqual(full.item(1).stars, [1, 1]);
+  assert.equal(full.count(RESTAR_STONE), 100);
+
+  const poor = harness([{ slot: 1, id: WEAPON, count: 1, stars: [0] }], { random: () => 0 });
+  poor.m.handle(poor.ws, 702, restarBody(1, WEAPON, 0));
+  assert.deepEqual(poor.item(1).stars, [0]);
+});
+
+test('Đá May Mắn raises the restar rate by luckyBoost each, at most 9', () => {
+  const position = 8,
+    base = cfg.restar.rate[position],
+    boost = cfg.strengthen.luckyBoost;
+  const roll = (base + 8 * boost + 0.5) / 100;
+  assert.ok(roll < 1 && base + 9 * boost > roll * 100);
+  const attempt = (crystals) => {
+    const fixture = harness(
+      [
+        { slot: 1, id: WEAPON, count: 1, stars: [...Array(position).fill(1), 0] },
+        { slot: 100, id: RESTAR_STONE, count: 100 },
+        { slot: 101, id: LUCKY, count: 20 },
+      ],
+      { random: () => roll },
+    );
+    fixture.m.handle(fixture.ws, 702, restarBody(1, WEAPON, crystals));
+    return fixture;
+  };
+
+  assert.equal(attempt(8).item(1).stars.length, position + 1, 'eight crystals: fails');
+  const nine = attempt(20);
+  assert.equal(nine.item(1).stars.length, position, 'nine crystals (capped from 20): succeeds');
+  assert.equal(nine.count(LUCKY), 11, 'at most nine crystals are spent');
 });
 
 // ---- Khảm ngọc (gems) ---------------------------------------------------------------------------
@@ -402,7 +558,7 @@ test('gem inlay refuses a non-gem item id and a full item', () => {
 test('reroll offers old vs new opts and the player keeps the new set with C708 yes', () => {
   const fixture = harness(
     [
-      { slot: 3, id: ARMOR, count: 1, opts: [{ type: 7, val: 5 }] },
+      { slot: 3, id: ARMOR, count: 1, quality: GREEN, opts: [{ type: 7, val: 5 }] },
       { slot: 100, id: WASH, count: 10 },
     ],
     { random: () => 0 },
@@ -413,7 +569,7 @@ test('reroll offers old vs new opts and the player keeps the new set with C708 y
   const conf = readConfirm(fixture.last(723).b);
   assert.equal(conf.op, cfg.reroll.op);
   assert.deepEqual(conf.old, [{ type: 7, val: 5, max: conf.old[0]?.max }]);
-  assert.ok(conf.fresh.length >= cfg.reroll.lines.min, 'a fresh set was rolled');
+  assert.ok(conf.fresh.length >= 4, 'a fresh set was rolled');
   assert.equal(fixture.role.copper, before - cfg.reroll.copper, 'copper spent at roll time');
   assert.equal(fixture.count(WASH), stones0 - cfg.reroll.materialCount);
   // keep new
@@ -429,7 +585,7 @@ test('reroll offers old vs new opts and the player keeps the new set with C708 y
 test('reroll keeps the old opts with C708 no (materials still spent)', () => {
   const fixture = harness(
     [
-      { slot: 3, id: ARMOR, count: 1, opts: [{ type: 2, val: 9 }] },
+      { slot: 3, id: ARMOR, count: 1, quality: GREEN, opts: [{ type: 2, val: 9 }] },
       { slot: 100, id: WASH, count: 10 },
     ],
     { random: () => 0 },
@@ -440,19 +596,253 @@ test('reroll keeps the old opts with C708 no (materials still spent)', () => {
   assert.equal(readResult(fixture.last(722).b).ok, 0);
 });
 
-// ---- Thiên sinh / Thăng cấp ---------------------------------------------------------------------
-test('innate and ascend raise their instance bytes and feed the stat sum', () => {
-  const inn = harness(
+// ---- Tái tạo thuộc tính: rate by quality, a row and a quality step won or lost -----------------
+// Random values in call order: the success roll, then the extra-row roll, then the rows themselves.
+const sequence = (...values) => {
+  let index = 0;
+  return () => values[Math.min(index++, values.length - 1)];
+};
+const rerollFixture = (quality, rows, random, extra = []) =>
+  harness(
     [
-      { slot: 3, id: ARMOR, count: 1 },
-      { slot: 100, id: INNATE, count: 10 },
+      {
+        slot: 3,
+        id: ARMOR,
+        count: 1,
+        quality,
+        opts: Array.from({ length: rows }, (_, index) => ({ type: 7, val: 10 + index })),
+      },
+      { slot: 100, id: WASH, count: 10 },
+      ...extra,
     ],
-    { random: () => 0 },
+    { random },
   );
-  inn.m.handle(inn.ws, 704, innateBody(3, ARMOR));
-  assert.equal(inn.item(3).innate, 1);
-  assert.equal(createEquip.bonuses(inn.role).crit, cfg.innate.critInc[0]);
+const rerollInfo = (quality) => {
+  const fixture = rerollFixture(quality, 0, () => 0);
+  fixture.m.handle(fixture.ws, 700, infoBody(3, 3));
+  return readInfo(fixture.last(720).b);
+};
 
+test('Tái tạo thuộc tính uses Đá Tinh Luyện (1003), and a higher quality has a lower rate', () => {
+  assert.equal(WASH, 1003);
+  const rates = [BLUE, GREEN, PURPLE, GOLD].map((quality) => rerollInfo(quality).rate);
+  for (let i = 1; i < rates.length; i++) assert.ok(rates[i] < rates[i - 1], `rate falls at ${i}`);
+  assert.ok(
+    rates.every((rate) => rate > 0 && rate <= 100),
+    'percents, as the client reads',
+  );
+  assert.equal(rerollInfo(GREEN).material, 1003);
+  assert.equal(rerollInfo(1).rate, 0, 'white gear has no rows to rebuild');
+});
+
+test('a success may add one row and raise green to purple, with every row rebuilt', () => {
+  // Arrange: success, then the extra row is won.
+  const fixture = rerollFixture(GREEN, 4, sequence(0, 0, 0.3));
+
+  // Act
+  fixture.m.handle(fixture.ws, 703, startBody(3, WASH, 0));
+  const offer = readConfirm(fixture.last(723).b);
+  fixture.m.handle(fixture.ws, 708, agreeBody(3, 3, 1));
+
+  // Assert
+  assert.equal(offer.fresh.length, 5, 'one row more');
+  assert.equal(fixture.item(3).quality, PURPLE);
+  assert.equal(fixture.item(3).opts.length, 5);
+  assert.equal(readResult(fixture.last(722).b).ok, 1);
+});
+
+test('a success without the extra row keeps the row count and the quality', () => {
+  const fixture = rerollFixture(GREEN, 4, sequence(0, 0.999, 0.3));
+
+  fixture.m.handle(fixture.ws, 703, startBody(3, WASH, 0));
+  fixture.m.handle(fixture.ws, 708, agreeBody(3, 3, 1));
+
+  assert.equal(fixture.item(3).quality, GREEN);
+  assert.equal(fixture.item(3).opts.length, 4);
+  assert.notDeepEqual(
+    fixture.item(3).opts.map((row) => row.val),
+    [10, 11, 12, 13],
+    'the rows are rebuilt',
+  );
+});
+
+test('purple is the top: a success keeps purple and five rows', () => {
+  const fixture = rerollFixture(PURPLE, 5, () => 0);
+
+  fixture.m.handle(fixture.ws, 703, startBody(3, WASH, 0));
+  fixture.m.handle(fixture.ws, 708, agreeBody(3, 3, 1));
+
+  assert.equal(fixture.item(3).quality, PURPLE);
+  assert.equal(fixture.item(3).opts.length, 5);
+});
+
+test('a failure removes one row and lowers the quality a step, with no old-or-new offer', () => {
+  // Arrange
+  const fixture = rerollFixture(PURPLE, 5, () => 0.9999);
+  const copper = fixture.role.copper;
+
+  // Act
+  fixture.m.handle(fixture.ws, 703, startBody(3, WASH, 0));
+
+  // Assert
+  assert.equal(fixture.item(3).quality, GREEN);
+  assert.deepEqual(
+    fixture.item(3).opts.map((row) => row.val),
+    [10, 11, 12, 13],
+    'the last row is gone, the others are kept',
+  );
+  assert.equal(fixture.last(723), undefined, 'nothing to choose after a failure');
+  assert.equal(readResult(fixture.last(722).b).ok, 0);
+  assert.equal(fixture.count(WASH), 10 - cfg.reroll.materialCount);
+  assert.equal(fixture.role.copper, copper - cfg.reroll.copper);
+});
+
+test('a green failure drops to blue with three rows', () => {
+  const fixture = rerollFixture(GREEN, 4, () => 0.9999);
+
+  fixture.m.handle(fixture.ws, 703, startBody(3, WASH, 0));
+
+  assert.equal(fixture.item(3).quality, BLUE);
+  assert.deepEqual(
+    fixture.item(3).opts.map((row) => row.val),
+    [10, 11, 12],
+  );
+  assert.equal(readResult(fixture.last(722).b).ok, 0);
+});
+
+test('blue is the bottom: a failure keeps blue and its three rows', () => {
+  const fixture = rerollFixture(BLUE, 3, () => 0.9999);
+
+  fixture.m.handle(fixture.ws, 703, startBody(3, WASH, 0));
+
+  assert.equal(fixture.item(3).quality, BLUE);
+  assert.equal(fixture.item(3).opts.length, 3);
+  assert.equal(readResult(fixture.last(722).b).ok, 0);
+});
+
+test('white gear is refused and nothing is spent', () => {
+  const fixture = rerollFixture(1, 0, () => 0);
+  const copper = fixture.role.copper;
+
+  fixture.m.handle(fixture.ws, 703, startBody(3, WASH, 0));
+
+  assert.equal(fixture.count(WASH), 10);
+  assert.equal(fixture.role.copper, copper);
+  assert.equal(readResult(fixture.last(722).b).ok, 0);
+});
+
+test('Đá May Mắn raises the Tái tạo thuộc tính rate by luckyBoost each, at most 9', () => {
+  const base = rerollInfo(GOLD).rate,
+    boost = cfg.strengthen.luckyBoost;
+  const roll = (base + 8 * boost + 0.5) / 100;
+  assert.ok(roll < 1 && base + 9 * boost > roll * 100);
+  const attempt = (crystals) => {
+    const fixture = rerollFixture(GOLD, 6, sequence(roll, 0.999, 0.3), [
+      { slot: 101, id: LUCKY, count: 20 },
+    ]);
+    fixture.m.handle(fixture.ws, 703, startBody(3, WASH, crystals));
+    return fixture;
+  };
+
+  const eight = attempt(8);
+  assert.equal(eight.item(3).quality, PURPLE, 'eight crystals: fails, gold drops to purple');
+  assert.equal(eight.item(3).opts.length, 5);
+
+  const nine = attempt(20);
+  assert.ok(nine.last(723), 'nine crystals (capped from 20): succeeds');
+  assert.equal(nine.count(LUCKY), 11, 'at most nine crystals are spent');
+});
+
+// ---- Thiên sinh / Thăng cấp ---------------------------------------------------------------------
+// Random values in call order for Thiên sinh: the success roll, then the gain roll.
+const innateFixture = (innate, random, stones = 100) =>
+  harness(
+    [
+      { slot: 3, id: ARMOR, count: 1, innate }, // Áo Tân Thủ: base defence 12
+      { slot: 100, id: INNATE, count: stones },
+    ],
+    { random },
+  );
+const innateInfo = (innate) => {
+  const fixture = innateFixture(innate, () => 0);
+  fixture.m.handle(fixture.ws, 700, infoBody(15, 3));
+  return readInfo(fixture.last(720).b);
+};
+
+test('Thiên sinh uses Đá Dưỡng Thiên (1021) and tops out at 100 percent', () => {
+  assert.equal(INNATE, 1021);
+  assert.equal(cfg.innate.maxLevel, 100);
+  assert.equal(innateInfo(0).material, 1021);
+  assert.equal(innateInfo(37).extra, 37, 'the panel shows the current percent');
+  const top = innateInfo(100);
+  assert.deepEqual([top.rate, top.cost, top.count], [0, 0, 0], 'nothing more at 100%');
+});
+
+test('a higher Thiên sinh needs more đồng and stones and has a lower rate', () => {
+  const low = innateInfo(5),
+    high = innateInfo(85);
+  assert.ok(high.rate < low.rate, 'rate falls');
+  assert.ok(high.cost > low.cost, 'đồng rises');
+  assert.ok(high.count > low.count, 'stones rise');
+  assert.ok(low.rate > 0 && low.rate <= 100, 'a percent, as the client reads');
+  assert.deepEqual(innateInfo(0), { ...innateInfo(9), extra: 0 }, 'one price per 10 percent');
+});
+
+test('a success adds a random 1 to 10 percent, never above 100', () => {
+  const after = (innate, gainRoll) => {
+    const fixture = innateFixture(innate, sequence(0, gainRoll));
+    fixture.m.handle(fixture.ws, 704, innateBody(3, ARMOR));
+    assert.equal(readResult(fixture.last(722).b).ok, 1);
+    return fixture.item(3).innate;
+  };
+  assert.equal(after(20, 0), 21, 'the lowest gain is 1');
+  assert.equal(after(20, 0.999), 30, 'the highest gain is 10');
+  assert.equal(after(95, 0.999), 100, 'capped at 100');
+});
+
+test('a failure keeps the percent and spends the đồng and stones', () => {
+  const fixture = innateFixture(40, () => 0.9999);
+  const copper = fixture.role.copper,
+    price = innateInfo(40);
+
+  fixture.m.handle(fixture.ws, 704, innateBody(3, ARMOR));
+
+  assert.equal(fixture.item(3).innate, 40);
+  assert.equal(readResult(fixture.last(722).b).ok, 0);
+  assert.equal(fixture.role.copper, copper - price.cost);
+  assert.equal(fixture.count(INNATE), 100 - price.count);
+});
+
+test('Thiên sinh at 100 percent refuses and spends nothing', () => {
+  const fixture = innateFixture(100, () => 0);
+  const copper = fixture.role.copper;
+
+  fixture.m.handle(fixture.ws, 704, innateBody(3, ARMOR));
+
+  assert.equal(fixture.item(3).innate, 100);
+  assert.equal(fixture.role.copper, copper);
+  assert.equal(fixture.count(INNATE), 100);
+});
+
+test('Thiên sinh adds that percent of every base stat, as the client tooltip computes it', () => {
+  // The tooltip (item-descriptions $t): ceil(base x innate / 100) for each base stat > 0.
+  assert.equal(
+    createEquip.bonuses(innateFixture(25, () => 0).role).def,
+    Math.ceil((12 * 25) / 100),
+  );
+  assert.equal(createEquip.bonuses(innateFixture(100, () => 0).role).def, 12, '100% doubles it');
+  assert.deepEqual(createEquip.innateBonus({ attack: 35, hp: 100 }, 10), {
+    atk: 4,
+    def: 0,
+    hp: 10,
+    crit: 0,
+    dodge: 0,
+    mp: 0,
+    pp: 0,
+  });
+});
+
+test('ascend raises its instance byte and feeds the stat sum', () => {
   const asc = harness(
     [
       { slot: 1, id: WEAPON, count: 1 },
@@ -503,7 +893,7 @@ test('admin equip-forge sets stars/opts/gems/innate/ascend on a worn item, valid
   });
   assert.match(msg, /cường hóa/);
   const item = result.inventory.slots[0];
-  assert.equal(createEquip.starLevel(item), 7);
+  assert.equal(createEquip.litStars(item), 7);
   assert.equal(item.innate, 3);
   assert.equal(item.ascend, 2);
   assert.equal(item.gems.length, 2);

@@ -142,6 +142,10 @@ test('S1214 counts: 12 same-level, full-star, full-inlay, full-innate pieces in 
   character.inventory.slots[0].gems = Array(5).fill({ id: 6101, type: 1, val: 1 });
   character.inventory.slots.push({ slot: 105, id: 900102, count: 1, ...full });
   assert.deepEqual(equipSets.counts(character), [3, 0, 3, 2, 3]);
+  // A piece whose stars are all used but one is empty is not full-star.
+  character.inventory.slots[1].stars = [...full.stars.slice(1), 0];
+  assert.equal(equipSets.counts(character)[2], 2, 'an empty star breaks full-star');
+  character.inventory.slots[1].stars = full.stars;
   // Purple: the instance colour byte (tooltip scale, 4 = purple).
   character.inventory.slots[1].quality = 4;
   assert.equal(equipSets.counts(character)[1], 1);

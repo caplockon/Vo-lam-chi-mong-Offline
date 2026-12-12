@@ -31,7 +31,7 @@ test('sets quality, stars and full durability on every piece', () => {
   for (const piece of generateEquipment({ role: ROLE, quality: 5, star: 7, limitGrade: 60 })) {
     assert.equal(piece.count, 1);
     assert.equal(piece.quality, 5);
-    assert.equal(equip.starLevel(piece), 7);
+    assert.equal(equip.litStars(piece), 7);
     assert.equal(piece.dur, piece.durMax);
   }
 });

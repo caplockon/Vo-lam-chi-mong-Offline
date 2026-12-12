@@ -64,13 +64,16 @@ test('a captured or original optMax is kept', () => {
   assert.equal(rowMax(byId.get(101111), 1), 7);
 });
 
-test('rerolling a coloured piece keeps its row count, and no row exceeds the maximum', () => {
+test('a successful reroll without the extra row keeps the row count, and no row exceeds the maximum', () => {
   for (const [id, quality, count] of [
     [101411, 4, 5],
     [103411, 5, 6],
     [101111, 2, 3],
   ])
-    for (const random of [() => 0, () => 0.5, () => 0.999]) {
+    for (const rowRandom of [0, 0.5, 0.999]) {
+      // The success roll, then no extra row, then the rows themselves.
+      const draws = [0, 0.999];
+      const random = () => (draws.length ? draws.shift() : rowRandom);
       const role = {
         level: 200,
         copper: 1e9,
