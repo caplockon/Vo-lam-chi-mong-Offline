@@ -78,6 +78,15 @@
   .pick-bar { margin: 0 0 8px; }
   .tbl-wrap { max-height: 420px; overflow-y: auto; }
   input.small { width: 74px; }
+  .item-list { position: relative; width: 100%; height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .item-list:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .item-list .opt { display: flex; align-items: center; gap: 6px; padding: 2px 6px 2px 8px; cursor: pointer; }
+  .item-list .opt:hover { background: var(--bg); }
+  .item-list .opt.sel { background: var(--accent-soft); }
+  .item-list .opt span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-list .copy { flex: none; padding: 0 6px; font-size: 15px; line-height: 20px; color: var(--muted); border-color: transparent; background: none; }
+  .item-list .opt:hover .copy, .item-list .copy:focus-visible { border-color: var(--line); }
+  .item-list .copy:hover { color: var(--accent); border-color: var(--accent); }
 
   #toast { position: fixed; right: 18px; bottom: 18px; max-width: 460px; display: flex; flex-direction: column; gap: 8px; z-index: 5; }
   #toast div { padding: 10px 14px; border-radius: 8px; border: 1px solid; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
@@ -138,6 +147,28 @@ const partyName = p => p ? `Phái ${p}` : 'Chung';
 const tabName = tab => TAB_NAMES[tab] || `Nhóm ${tab}`;
 const isCharGear = d => d.kind === 2 && d.position >= 1 && d.position < 21;
 const isMountGear = d => d.kind === 2 && d.position >= 21 && d.position <= 31;
+// One lower-case letter without its Vietnamese tone and vowel marks: "ẫ" → "a", "đ" → "d".
+const foldChar = c => c.normalize('NFD').replace(/\p{M}/gu, '').replace('đ', 'd');
+// Search text as NFC lower-case characters, so each Vietnamese letter is one entry.
+const searchChars = s => [...String(s).normalize('NFC').toLowerCase()];
+
+// The async clipboard API needs a secure context and permission; when it is missing or refused
+// (a remote http admin, an embedded browser), fall back to selecting a hidden textarea.
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch { /* fall through to execCommand */ }
+  const back = document.activeElement;
+  const area = h('textarea', { readonly: true, style: 'position:fixed;top:0;left:0;opacity:0' });
+  area.value = text;
+  document.body.append(area);
+  area.select();
+  const ok = document.execCommand('copy');
+  area.remove();
+  back?.focus?.();
+  if (!ok) throw new Error('copy refused');
+}
 
 let token = sessionStorage.getItem(KEY) || '';
 let catalog = null, current = null, tab = 'info', searchTimer = 0;
@@ -368,6 +399,83 @@ function comboCard() {
     row);
 }
 
+// Each name's characters and their unaccented forms, computed once per catalog item.
+const nameChars = new WeakMap();
+function charsOf(d) {
+  if (!nameChars.has(d)) {
+    const exact = searchChars(d.name);
+    nameChars.set(d, { exact, plain: exact.map(foldChar) });
+  }
+  return nameChars.get(d);
+}
+
+// Matches the query character by character: a letter typed without marks matches any accented
+// form ("thu" finds Thủ and Thú), a letter typed with marks matches only itself ("Thủ" skips Thú).
+function nameMatches(d, query) {
+  const { exact, plain } = charsOf(d);
+  const loose = query.map(c => foldChar(c) === c);
+  const at = i => query.every((c, j) => exact[i + j] === c || (loose[j] && plain[i + j] === c));
+  for (let i = 0; i + query.length <= exact.length; i++) if (at(i)) return true;
+  return false;
+}
+
+// A listbox of catalog items, each row with a button that copies the item id. A native <select>
+// can't hold buttons, so this keeps its behaviour by hand: click or arrow keys move the selection.
+function itemListbox(onSelect) {
+  const el = h('div', { class: 'item-list', role: 'listbox', tabindex: '0', 'aria-label': 'Vật phẩm' });
+  let items = [], index = -1;
+  const label = d => `${d.name} · ${d.kind === 2 ? slotName(d.position) : 'tối đa ' + d.stack + '/ô'} · #${d.id}`;
+  function select(i) {
+    el.children[index]?.classList.remove('sel');
+    el.children[index]?.setAttribute('aria-selected', 'false');
+    index = i;
+    const row = el.children[index];
+    if (row) {
+      row.classList.add('sel'); row.setAttribute('aria-selected', 'true');
+      // Scroll the list only, never the page.
+      if (row.offsetTop < el.scrollTop) el.scrollTop = row.offsetTop;
+      else if (row.offsetTop + row.offsetHeight > el.scrollTop + el.clientHeight) el.scrollTop = row.offsetTop + row.offsetHeight - el.clientHeight;
+    }
+    onSelect();
+  }
+  async function copyId(d) {
+    try { await copyText(String(d.id)); toast(`Đã sao chép mã ${d.id} (${d.name}).`); }
+    catch { toast(`Không sao chép được mã ${d.id}.`, false); }
+  }
+  el.addEventListener('click', e => {
+    const row = e.target.closest('.opt');
+    if (!row) return;
+    const i = Number(row.dataset.i);
+    if (e.target.closest('.copy')) copyId(items[i]);
+    else select(i);
+  });
+  el.addEventListener('keydown', e => {
+    const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10 }[e.key];
+    if (!step || !items.length) return;
+    e.preventDefault();
+    select(Math.max(0, Math.min(items.length - 1, index + step)));
+  });
+  return {
+    el,
+    selected: () => items[index] || null,
+    // Shows a new list and selects the item with keepId when it is in it, else the first row.
+    show(list, keepId) {
+      items = list; index = -1;
+      el.replaceChildren(...list.map((d, i) => h('div', { class: 'opt', role: 'option', 'aria-selected': 'false', 'data-i': String(i) },
+        h('span', { text: label(d) }),
+        h('button', { type: 'button', class: 'copy', text: '⧉', title: `Sao chép mã ${d.id}`, 'aria-label': `Sao chép mã ${d.id}`, tabindex: '-1' }))));
+      el.scrollTop = 0;
+      const kept = list.findIndex(d => d.id === keepId);
+      select(kept >= 0 ? kept : list.length ? 0 : -1);
+    },
+  };
+}
+
+// The add-item picker's state. Every action re-renders the tab, so the filter, search, selected
+// item and count live here to survive "Thêm vào túi" and "Mặc ngay"; the list on screen gives the scroll.
+let itemChoice = { kind: 'all', query: '', id: null, count: '1' };
+let liveItemList = null;
+
 function itemsTab(r) {
   const upgrade = new Set(catalog.upgradeItems);
   const FILTERS = [
@@ -379,35 +487,44 @@ function itemsTab(r) {
   ];
   const kind = h('select', {}, FILTERS.map(([v, t, test]) =>
     h('option', { value: v, text: `${t} (${catalog.items.filter(test).length})` })));
-  const search = h('input', { type: 'search', placeholder: 'Lọc theo tên hoặc mã…' });
-  const pick = h('select', { class: 'grow', size: 10, style: 'width:100%' });
+  kind.value = itemChoice.kind;
+  const search = h('input', { type: 'search', placeholder: 'Lọc theo tên hoặc mã…', value: itemChoice.query });
+  const pick = itemListbox(() => sync());
   const found = h('span', { class: 'muted' });
   const preview = h('span');
-  const count = h('input', { type: 'number', class: 'small', value: '1', min: '1', max: '9999' });
+  const count = h('input', { type: 'number', class: 'small', value: itemChoice.count, min: '1', max: '9999' });
   const wear = h('button', { type: 'button', text: 'Mặc ngay' });
   const add = h('button', { type: 'button', class: 'primary', text: 'Thêm vào túi' });
   function fill() {
-    const q = search.value.trim().toLowerCase();
+    const q = searchChars(search.value.trim());
+    const id = q.join('').replace(/^#/, '');
     const test = FILTERS.find(([v]) => v === kind.value)[2];
-    const list = catalog.items.filter(d => test(d) && (!q || d.name.toLowerCase().includes(q) || String(d.id) === q));
-    pick.replaceChildren(...list.map(d => h('option', { value: String(d.id), text: `${d.name} · ${d.kind === 2 ? slotName(d.position) : 'tối đa ' + d.stack + '/ô'} · #${d.id}` })));
-    if (list.length) pick.selectedIndex = 0;
+    const list = catalog.items.filter(d => test(d) && (!q.length || nameMatches(d, q) || String(d.id) === id));
+    pick.show(list, itemChoice.id);
     found.textContent = `${list.length} / ${catalog.items.length} vật phẩm`;
-    sync();
   }
   function sync() {
-    const d = catalog.items.find(d => String(d.id) === pick.value);
+    const d = pick.selected();
+    itemChoice = { ...itemChoice, id: d ? d.id : null };
     add.disabled = !d; wear.disabled = !d || !isCharGear(d);
     preview.replaceChildren(...(d ? [itemIcon(d), itemName(d)] : []));
   }
-  kind.addEventListener('change', fill); search.addEventListener('input', fill); pick.addEventListener('change', sync);
-  add.addEventListener('click', () => act('item-add', { itemId: Number(pick.value), count: Number(count.value) }));
-  wear.addEventListener('click', () => act('item-add', { itemId: Number(pick.value), equip: true }));
+  const remember = changes => { itemChoice = { ...itemChoice, ...changes }; };
+  kind.addEventListener('change', () => { remember({ kind: kind.value }); fill(); });
+  search.addEventListener('input', () => { remember({ query: search.value }); fill(); });
+  count.addEventListener('input', () => remember({ count: count.value }));
+  add.addEventListener('click', () => act('item-add', { itemId: pick.selected().id, count: Number(count.value) }));
+  wear.addEventListener('click', () => act('item-add', { itemId: pick.selected().id, equip: true }));
+  // render() builds the new tab before swapping it in, so the old list still holds its scroll here.
+  const scroll = liveItemList?.isConnected ? liveItemList.scrollTop : 0;
+  liveItemList = pick.el;
   fill();
+  // Scrolling needs layout, so it waits until render() has put the tab in the page.
+  queueMicrotask(() => { pick.el.scrollTop = scroll; });
   return h('div', {},
     comboCard(),
     h('div', { class: 'card' }, h('h2', { text: 'Thêm trang bị / vật phẩm' }),
-      h('div', { class: 'row' }, kind, search, found), h('div', { class: 'row' }, pick), h('div', { class: 'row' }, preview),
+      h('div', { class: 'row' }, kind, search, found), h('div', { class: 'row' }, pick.el), h('div', { class: 'row' }, preview),
       h('div', { class: 'row' }, h('span', { text: 'Số lượng' }), count, add, wear,
         h('span', { class: 'muted', text: '"Mặc ngay" thay trang bị đang mặc ở cùng vị trí; món cũ chuyển vào túi. Trang bị thú cưỡi gắn trực tiếp ở tab Thú cưỡi.' })),
       h('p', { class: 'muted', text: `Danh sách là toàn bộ ${catalog.items.length} vật phẩm server local có định nghĩa (vật phẩm local, toàn bộ Kỳ Trân Các gốc và vật phẩm thú cưỡi). Vật phẩm gốc nào chưa quan sát được thì server chưa có, nên không thể thêm.` })),
