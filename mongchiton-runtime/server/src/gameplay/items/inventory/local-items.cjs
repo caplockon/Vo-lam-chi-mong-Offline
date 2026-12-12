@@ -83,7 +83,7 @@ const localDefs = [
     drugType: 0,
     value: 0,
   })),
-  { id: 900013, name: 'Bùa Mở Rương (local miễn phí)', icon: 4003, drugType: 0, value: 0 },
+  { id: 900013, name: 'Bùa Mở Rương (local, ngừng dùng)', icon: 4003, drugType: 0, value: 0 },
   {
     id: 900001,
     name: 'Kim Sang Dược (local)',

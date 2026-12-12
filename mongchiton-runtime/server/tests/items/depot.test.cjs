@@ -206,10 +206,27 @@ test('money moves both ways and never goes negative or fractional', () => {
   assert.deepEqual([env.role.copper, env.role.depot.copper], [50, 50]);
 });
 
-test('pages open for free up to the client maximum', () => {
+test('pages cost the table charms from the bag, up to the client maximum', () => {
+  const { costOf } = require('../../src/gameplay/items/page-expansion.cjs');
   const env = setup();
+  const state = () => env.last(SERVER_PACKET.State);
+  const advertised = () => [state().readInt32BE(10), state().readInt32BE(14)];
+  env.call(CLIENT_PACKET.Open);
+  assert.deepEqual(advertised(), [costOf('depot', 2).itemId, costOf('depot', 2).count]);
+  // No charms: refused with a notice, nothing opens.
+  env.call(CLIENT_PACKET.Expand);
+  assert.equal(env.role.depot.pages, 1);
+  assert.equal(env.notices(), 1);
+  const owed = new Map();
+  for (let page = 2; page <= MAX_PAGES; page++) {
+    const { itemId, count } = costOf('depot', page);
+    owed.set(itemId, (owed.get(itemId) || 0) + count);
+  }
+  env.role.inventory.slots = [...owed].map(([id, count], i) => ({ slot: 100 + i, id, count }));
   for (let i = 0; i < MAX_PAGES + 2; i++) env.call(CLIENT_PACKET.Expand);
   assert.equal(env.role.depot.pages, MAX_PAGES);
+  assert.equal(env.role.inventory.slots.length, 0);
+  assert.deepEqual(advertised(), [0, 0]);
 });
 
 test('a full storage is sent in several lists, only the first one clearing', () => {

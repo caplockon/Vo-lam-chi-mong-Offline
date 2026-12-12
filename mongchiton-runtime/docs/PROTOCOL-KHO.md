@@ -37,5 +37,9 @@ is sent first.
   character, not to the account.
 - Items move as whole instances. Plain stacks merge up to the stack limit; an item with its own state
   (stars, gems, durability) keeps its slot. A full storage or bag refuses and moves nothing.
-- LOCAL: 1 page at the start, up to 20 (the client's default maximum), each one free like bag pages.
+- LOCAL: 1 page at the start, up to 10, like the bag. Each new page costs charms taken from the bag,
+  per `server/data/items/page-expansion.json` (by default 1013 Bùa Mở Rương for pages 2-7, 9249
+  Bùa Mở Rương-Cao for 8-10, more for each later page). State's `costItem`/`costCount` carry the next
+  page's cost (0/0 once full); the bag's costs go in S 1441 at login. The old free local charm 900013
+  no longer opens anything.
 - Mount storage is not implemented: the list is empty and saving a mount is refused with a notice.

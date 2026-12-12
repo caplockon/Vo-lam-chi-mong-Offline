@@ -37,22 +37,23 @@ function setup() {
   };
   return { ws, inv, use, packets, moved: () => moved };
 }
-test('original bag charms enforce page ranges; honing repairs only worn damaged gear', () => {
+test('bag charms open the next tab at its table cost; honing repairs only worn damaged gear', () => {
+  const { costOf } = require('../../src/gameplay/items/page-expansion.cjs');
   const { ws, use } = setup();
   const charm = use(1013);
   assert.equal(ws.role.inventory.pages, 2);
-  assert.equal(charm.count, 2);
+  assert.equal(charm.count, 3 - costOf('bag', 2).count);
+  ws.role.inventory.pages = 7;
   const high = use(9249);
-  assert.equal(high.count, 3);
-  ws.role.inventory.pages = 5;
+  assert.equal(ws.role.inventory.pages, 8);
+  assert.equal(high.count, 3 - costOf('bag', 8).count);
+  ws.role.inventory.pages = 10;
   use(9249);
-  assert.equal(ws.role.inventory.pages, 6);
-  use(9249);
-  assert.equal(ws.role.inventory.pages, 7);
-  use(9249);
-  assert.equal(high.count, 1);
-  use(1013);
-  assert.equal(charm.count, 2);
+  assert.equal(ws.role.inventory.pages, 10);
+  assert.equal(high.count, 3 - costOf('bag', 8).count);
+  const retired = use(900013);
+  assert.equal(retired.count, 3);
+  assert.equal(ws.role.inventory.pages, 10);
   const stone = use(1018);
   assert.equal(stone.count, 3);
   const worn = { slot: 1, id: 2001, count: 1, dur: 5, durMax: 100 },

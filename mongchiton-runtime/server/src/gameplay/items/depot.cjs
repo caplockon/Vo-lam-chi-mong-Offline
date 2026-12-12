@@ -6,8 +6,10 @@
 //
 // State: role.depot = { pages, copper, slots: [item instance, slot 1000..] }. Items move as whole
 // instances, so forge state survives. An item-id remap in inventory.cjs init() must cover it too.
-// LOCAL: pages are free, like bag pages. Mount storage (ops 1485-1487) is not implemented.
+// LOCAL: each new page costs charms from the bag (page-expansion.cjs, data/items/page-expansion.json),
+// like bag pages. Mount storage (ops 1485-1487) is not implemented.
 const { reader } = require('../economy/economy-wire.cjs');
+const pageExpansion = require('./page-expansion.cjs');
 
 const SERVER_PACKET = { State: 1470, List: 1471, Mounts: 1474 };
 const CLIENT_PACKET = {
@@ -41,10 +43,9 @@ const LIST_RESET = 1; // List flag: clear before adding
 const FIRST_SLOT = 1000,
   LAST_SLOT = 1999,
   PAGE_SIZE = 30,
-  MAX_PAGES = 20;
+  MAX_PAGES = pageExpansion.MAX_PAGES;
 const FIRST_BAG_SLOT = 100;
 const ITEMS_PER_PACKET = 100; // keeps a full storage of forged gear under the u16 frame length
-const PAGE_ITEM = 900013; // shown in the client's expand dialog, which needs an item id; costs 0
 const DEFAULT_STACK = 99;
 
 const isDepotSlot = (slot) => slot >= FIRST_SLOT && slot <= LAST_SLOT;
@@ -95,13 +96,15 @@ module.exports = function depot({
   // --- packets -----------------------------------------------------------------------------------
   function sendState(ws) {
     const state = init(ws.role);
+    // The next page's cost, shown in the client's expand dialog; none once every page is open.
+    const cost = pageExpansion.costOf('depot', state.pages + 1);
     send(ws, SERVER_PACKET.State, (writer) =>
       writer
         .u8(state.pages)
         .u8(MAX_PAGES)
         .f64(state.copper)
-        .i32(PAGE_ITEM)
-        .i32(0)
+        .i32(cost?.itemId || 0)
+        .i32(cost?.count || 0)
         .u8(0)
         .u8(0)
         .i32(0)
@@ -245,10 +248,16 @@ module.exports = function depot({
       notice(ws, `Kho đã mở tối đa ${MAX_PAGES * PAGE_SIZE} ô.`);
       return;
     }
+    const refusal = pageExpansion.pay(ws.role, 'depot', state.pages + 1);
+    if (refusal) {
+      notice(ws, refusal);
+      return;
+    }
     ws.role.depot = { ...state, pages: state.pages + 1 };
     save();
+    inventory.snapshot(ws);
     sendState(ws);
-    notice(ws, `Đã mở rộng kho: ${(state.pages + 1) * PAGE_SIZE} ô (miễn phí trên server local).`);
+    notice(ws, `Đã mở rộng kho: ${(state.pages + 1) * PAGE_SIZE} ô.`);
   }
 
   function move(ws, from, to, target) {

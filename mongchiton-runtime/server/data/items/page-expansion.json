@@ -1,0 +1,25 @@
+{
+  "_comment": "LOCAL rule, not an original table. What opening each tab costs: the bag (Túi đồ, opened from the bag's expand button or by using the charm) and the storage (Kho, Thủ Khố). Keys are the tab number (2-10); each tab needs `count` of `itemId` in the bag, consumed when it opens. 1013 = Bùa Mở Rương, 9249 = Bùa Mở Rương-Cao. Edit freely; server/tests/items/page-expansion.test.cjs checks every tab 2-10 is listed with a real item.",
+  "bag": {
+    "2": { "itemId": 1013, "count": 1 },
+    "3": { "itemId": 1013, "count": 2 },
+    "4": { "itemId": 1013, "count": 3 },
+    "5": { "itemId": 1013, "count": 4 },
+    "6": { "itemId": 1013, "count": 5 },
+    "7": { "itemId": 1013, "count": 6 },
+    "8": { "itemId": 9249, "count": 1 },
+    "9": { "itemId": 9249, "count": 2 },
+    "10": { "itemId": 9249, "count": 3 }
+  },
+  "depot": {
+    "2": { "itemId": 1013, "count": 1 },
+    "3": { "itemId": 1013, "count": 2 },
+    "4": { "itemId": 1013, "count": 3 },
+    "5": { "itemId": 1013, "count": 4 },
+    "6": { "itemId": 1013, "count": 5 },
+    "7": { "itemId": 1013, "count": 6 },
+    "8": { "itemId": 9249, "count": 1 },
+    "9": { "itemId": 9249, "count": 2 },
+    "10": { "itemId": 9249, "count": 3 }
+  }
+}

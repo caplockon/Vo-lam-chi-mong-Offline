@@ -48,7 +48,8 @@ test('inventory conserves stacks, validates use and survives serialization', () 
   assert.throws(() => inv.handle(ws, 260, Buffer.alloc(1)), /length/);
 });
 
-test('expansion unlocks slots, persists pages and stops at 300 slots', () => {
+test('expansion charges each tab its table cost, persists pages and stops at 300 slots', () => {
+  const { costList } = require('../../src/gameplay/items/page-expansion.cjs');
   const ws = { role: {} },
     packets = [];
   let saves = 0;
@@ -61,13 +62,32 @@ test('expansion unlocks slots, persists pages and stops at 300 slots', () => {
     save: () => saves++,
   });
   inv.login(ws);
-  const costs = packets.find((packet) => packet.id === 1441).b;
-  assert.equal(costs[0], 9);
-  assert.equal(costs.readInt32BE(6), 0);
+  // S1441 lists every paid tab with the table's item and count.
+  const costs = packets.find((packet) => packet.id === 1441).b,
+    table = costList('bag');
+  assert.equal(costs[0], table.length);
+  table.forEach(([page, cost], i) => {
+    const at = 1 + i * 9;
+    assert.deepEqual(
+      [costs[at], costs.readInt32BE(at + 1), costs.readInt32BE(at + 5)],
+      [page, cost.itemId, cost.count],
+    );
+  });
+  const notices = () => packets.filter((packet) => packet.id === 112).length;
+  assert.throws(() => inv.handle(ws, 265, Buffer.alloc(1)), /length/);
+  // Without charms nothing opens.
+  inv.handle(ws, 265, Buffer.alloc(0));
+  assert.equal(ws.role.inventory.pages, 1);
+  assert.equal(notices(), 1);
+  const need = (itemId) =>
+    table.reduce((sum, [, cost]) => sum + (cost.itemId === itemId ? cost.count : 0), 0);
+  ws.role.inventory.slots.push(
+    { slot: 102, id: 1013, count: need(1013) },
+    { slot: 103, id: 9249, count: need(9249) },
+  );
   const move = () => new Writer().i16(100).u8(2).i16(130).bytes();
   inv.handle(ws, 261, move());
   assert.equal(ws.role.inventory.slots[0].slot, 100);
-  assert.throws(() => inv.handle(ws, 265, Buffer.alloc(1)), /length/);
   inv.handle(ws, 265, Buffer.alloc(0));
   assert.equal(ws.role.inventory.pages, 2);
   inv.handle(ws, 261, move());
@@ -77,6 +97,8 @@ test('expansion unlocks slots, persists pages and stops at 300 slots', () => {
   assert.equal(ws.role.inventory.pages, 2);
   for (let i = 0; i < 15; i++) inv.handle(ws, 265, Buffer.alloc(0));
   assert.equal(ws.role.inventory.pages, 10);
+  // Exactly the whole table was paid: no charm is left over.
+  assert.ok(!ws.role.inventory.slots.some((item) => item.id === 1013 || item.id === 9249));
   assert.equal(saves, 10);
   assert.equal(packets.filter((packet) => packet.id === 248).length, 9);
 });

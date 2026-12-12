@@ -4,7 +4,12 @@ const { createShop } = require('./inventory/shop.cjs');
 const { createDefinitionPackets } = require('./inventory/definitions.cjs');
 const { createGearStats } = require('./inventory/stats.cjs');
 
-const MAX_PAGES = 10;
+const { MAX_PAGES, costList, pay } = require('./page-expansion.cjs');
+const PAGE_SIZE = 30;
+const { BUA_MO_RUONG, BUA_MO_RUONG_CAO } = require('../../catalog/item-ids.cjs').ITEM;
+const PAGE_CHARMS = [BUA_MO_RUONG, BUA_MO_RUONG_CAO];
+// The old free local charm. Characters may still hold it, so it keeps its definition, but it opens nothing.
+const RETIRED_PAGE_ITEM = 900013;
 // About 170-210 bytes per S240 row, so 200 rows stay well inside the 65535-byte frame.
 const DEFS_PER_PACKET = 200;
 const {
@@ -155,10 +160,11 @@ module.exports = function inventory({
     init(ws.role);
     definitions(ws);
     menus(ws);
-    // Keep expansion free on the local server, including the original paid tiers.
+    // S1441: what each tab costs, shown in the client's expand dialog (page-expansion.cjs).
+    const costs = costList('bag');
     send(ws, 1441, (writer) => {
-      writer.u8(MAX_PAGES - 1);
-      for (let page = 2; page <= MAX_PAGES; page++) writer.u8(page).i32(900013).i32(0);
+      writer.u8(costs.length);
+      for (const [page, cost] of costs) writer.u8(page).i32(cost.itemId).i32(cost.count);
     });
     snapshot(ws);
     body(ws);
@@ -175,6 +181,26 @@ module.exports = function inventory({
     snapshot,
     add,
   });
+
+  // Opens the next bag tab after paying its cost from the bag (C265, or using a charm).
+  function expandBag(ws, notice) {
+    const inv = ws.role.inventory,
+      page = inv.pages + 1;
+    if (inv.pages >= MAX_PAGES) {
+      notice(`Túi đã mở tối đa ${MAX_PAGES * PAGE_SIZE} ô.`);
+      return;
+    }
+    const refusal = pay(ws.role, 'bag', page);
+    if (refusal) {
+      notice(refusal);
+      return;
+    }
+    inv.pages = page;
+    save();
+    send(ws, 248, (writer) => writer.u8(inv.pages));
+    snapshot(ws);
+    notice(`Đã mở rộng túi: ${inv.pages * PAGE_SIZE} ô.`);
+  }
 
   function handle(ws, id, packet) {
     if (
@@ -215,15 +241,7 @@ module.exports = function inventory({
     const sizes = { 260: 10, 261: 5, 262: 2, 263: 6, 264: 0, 265: 0 };
     if (packet.length !== sizes[id]) throw Error('inventory packet length');
     if (id === 265) {
-      if (inv.pages >= MAX_PAGES) {
-        notice('Rương đã mở tối đa 300 ô.');
-        return true;
-      }
-      inv.pages++;
-      save();
-      send(ws, 248, (writer) => writer.u8(inv.pages));
-      snapshot(ws);
-      notice('Đã mở rộng rương: ' + inv.pages * 30 + ' ô (miễn phí trên server local).');
+      expandBag(ws, notice);
       return true;
     }
     const slot = id === 260 ? packet.readInt16BE(4) : packet.length ? packet.readInt16BE(0) : 0;
@@ -346,17 +364,18 @@ module.exports = function inventory({
         snapshot(ws);
         return true;
       }
-      if ([1013, 9249, 1018, 1019].includes(item.id)) {
+      if (item.id === RETIRED_PAGE_ITEM) {
+        notice('Bùa Mở Rương (local) đã ngừng sử dụng; hãy dùng Bùa Mở Rương.');
+        return true;
+      }
+      // Using a charm opens the next tab, at the table's cost (which may be the other charm).
+      if (PAGE_CHARMS.includes(item.id)) {
+        if (ws.ready && ws.entity && count === 1) expandBag(ws, notice);
+        return true;
+      }
+      if ([1018, 1019].includes(item.id)) {
         if (!ws.ready || !ws.entity || count !== 1) return true;
-        if (item.id === 1013 || item.id === 9249) {
-          const next = inv.pages + 1;
-          if ((item.id === 1013 && next > 5) || (item.id === 9249 && (next < 6 || next > 7))) {
-            notice('Bùa thường mở trang 2–5; bùa Cao mở trang 6–7.');
-            return true;
-          }
-          inv.pages++;
-          send(ws, 248, (writer) => writer.u8(inv.pages));
-        } else if (item.id === 1018) {
+        if (item.id === 1018) {
           const worn = slots.filter(
             (item) => item.slot < 100 && item.durMax > 0 && item.dur < item.durMax,
           );
