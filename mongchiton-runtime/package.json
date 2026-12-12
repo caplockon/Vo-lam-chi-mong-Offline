@@ -10,7 +10,8 @@
     "db:import": "node server/scripts/database/import-state.cjs",
     "client:readable": "node server/scripts/client/deobfuscate-client.cjs",
     "client:readable:check": "node server/scripts/client/deobfuscate-client.cjs --check",
-    "client:verify": "node server/scripts/client/verify-readable-client.cjs"
+    "client:verify": "node server/scripts/client/verify-readable-client.cjs",
+    "items:ids": "node server/scripts/items/generate-item-ids.cjs"
   },
   "keywords": [],
   "author": "",
