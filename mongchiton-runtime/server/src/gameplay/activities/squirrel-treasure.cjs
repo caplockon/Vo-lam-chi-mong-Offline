@@ -22,7 +22,7 @@
 // squirrel-prizes.cjs. LOCAL: the odds of the draw below and the refusal texts.
 const { defById } = require('../items/inventory/catalog.cjs');
 const { dayKey } = require('../rewards/welfare/calendar.cjs');
-const { isPrizeNut, nutPrizes } = require('./squirrel-prizes.cjs');
+const { isPrizeNut, nutPrizes } = require('../../catalog/squirrel-prizes.cjs');
 const {
   THONG_LAM,
   THONG_LUC,

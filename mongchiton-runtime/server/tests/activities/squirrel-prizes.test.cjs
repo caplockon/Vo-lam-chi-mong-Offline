@@ -1,11 +1,12 @@
 // Sóc Báu prizes (squirrel-prizes.cjs): every nut gives 16 shuffled prizes from its own set, and gear
-// is a purple piece with random rows at the best base tier the character's level and sect can wear.
+// is a piece (green or purple in Thông Lam / Lục, purple elsewhere) with random rows at the best base
+// tier the character's level and sect can wear.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const publisher = require('../../src/catalog/publisher.cjs');
 const { defById } = require('../../src/gameplay/items/inventory/catalog.cjs');
 const { fits } = require('../../src/gameplay/items/inventory/item-rules.cjs');
-const prizes = require('../../src/gameplay/activities/squirrel-prizes.cjs');
+const prizes = require('../../src/catalog/squirrel-prizes.cjs');
 const { ITEM } = require('../../src/catalog/item-ids.cjs');
 const { ROWS_BY_QUALITY, rowMax } = require('../../src/catalog/gear-options.cjs');
 
@@ -115,3 +116,38 @@ test('bí kíp are books the character sect can learn', options, () => {
     assert.ok(skill && (!skill.party || skill.party === role.party), `book ${id}`);
   }
 });
+
+test('Thông Lam / Lục hold at least 3 pieces and Thông Tím at least 4 books', options, () => {
+  // A random of 0 makes every pool pick its first entry (a tu vi đơn), so only the guarantee counts.
+  const firstEntries = () => 0;
+  const isPiece = (id) => id >= ITEM.MANH_DAN_DIEN_THO_NAP && id <= ITEM.MANH_PHUC_HI;
+  const isBook = (id) => id >= ITEM.TU_DI_SON_LUC && id <= ITEM.LONG_TUONG_BAT_NHA_CONG;
+  const count = (nut, check, random) =>
+    prizes.nutPrizes(role, nut, random).filter((prize) => check(prize.id)).length;
+  for (const nut of [ITEM.THONG_LAM, ITEM.THONG_LUC]) {
+    assert.equal(count(nut, isPiece, firstEntries), 3, `nut ${nut}`);
+    for (let round = 0; round < 50; round++) assert.ok(count(nut, isPiece) >= 3, `nut ${nut}`);
+  }
+  assert.equal(count(ITEM.THONG_TIM, isBook, firstEntries), 4);
+  for (let round = 0; round < 50; round++) assert.ok(count(ITEM.THONG_TIM, isBook) >= 4);
+});
+
+test(
+  'Thông Lam / Lục gear is green or purple at random, Thông Tím gear always purple',
+  options,
+  () => {
+    const GREEN = 3;
+    const PURPLE = 4;
+    const gearOf = (nut) =>
+      Array.from({ length: 30 }, () => prizes.nutPrizes(role, nut))
+        .flat()
+        .filter((prize) => prize.stars);
+    for (const nut of [ITEM.THONG_LAM, ITEM.THONG_LUC]) {
+      const gear = gearOf(nut);
+      const qualities = new Set(gear.map((prize) => prize.quality));
+      assert.deepEqual([...qualities].sort(), [GREEN, PURPLE], `nut ${nut}`);
+      for (const prize of gear) assert.equal(prize.opts.length, ROWS_BY_QUALITY[prize.quality]);
+    }
+    assert.ok(gearOf(ITEM.THONG_TIM).every((prize) => prize.quality === PURPLE));
+  },
+);
