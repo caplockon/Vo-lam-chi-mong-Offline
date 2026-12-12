@@ -5,7 +5,11 @@
 //
 // A shop is { shopType, items }. An item is an id, sold at its catalog buyPrice, or { id, price } to
 // sell it at `price` in this shop only. Each id is listed once: the buy packet carries only the id.
-const NPCS = Object.freeze([require('./gia-y-binh.cjs'), require('./nhiem-tu-vuc.cjs')]);
+const NPCS = Object.freeze([
+  require('./gia-y-binh.cjs'),
+  require('./ma-luc.cjs'),
+  require('./nhiem-tu-vuc.cjs'),
+]);
 
 const MAX_PRICE = 2 ** 31 - 1; // S246 sends the price as an i32
 
