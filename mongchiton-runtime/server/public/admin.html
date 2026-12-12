@@ -505,7 +505,9 @@ function itemsTab(r) {
   }
   function sync() {
     const d = pick.selected();
-    itemChoice = { ...itemChoice, id: d ? d.id : null };
+    const id = d ? d.id : null;
+    // A different item starts again at quantity 1; the same item after a re-render keeps its count.
+    if (id !== itemChoice.id) { itemChoice = { ...itemChoice, id, count: '1' }; count.value = '1'; }
     add.disabled = !d; wear.disabled = !d || !isCharGear(d);
     preview.replaceChildren(...(d ? [itemIcon(d), itemName(d)] : []));
   }
