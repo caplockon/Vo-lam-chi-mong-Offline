@@ -110,6 +110,7 @@ module.exports = function gameplay({
     amulet,
     feast,
     luckycard,
+    squirrel,
     equipUpgrade,
     equipSets,
   } = share(
@@ -171,6 +172,7 @@ module.exports = function gameplay({
     amulet,
     feast,
     luckycard,
+    squirrel,
     drops,
     economy,
     flying,
@@ -296,6 +298,7 @@ module.exports = function gameplay({
     amulet,
     feast,
     luckycard,
+    squirrel,
     economy,
     instances,
     activity,

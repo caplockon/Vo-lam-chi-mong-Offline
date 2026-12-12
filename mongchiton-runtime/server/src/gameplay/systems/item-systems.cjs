@@ -34,7 +34,8 @@ function createItemSystems({
       game.tuteng.use(ws, item) ||
       game.weapon.use(ws, item) ||
       game.dck.use(ws, item) ||
-      game.luckycard.use(ws, item),
+      game.luckycard.use(ws, item) ||
+      game.squirrel.use(ws, item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon: (ws, item) => game.weapon.use(ws, item),
     useBuff: (ws, item, def, desc, count, notice) =>

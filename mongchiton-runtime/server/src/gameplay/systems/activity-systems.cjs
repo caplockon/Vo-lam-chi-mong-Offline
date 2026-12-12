@@ -167,6 +167,12 @@ function createActivitySystems({
     inventory: game.inventory,
     onChange: (ws) => game.inventory.snapshot(ws),
   });
+  // Sóc Báu / Tầm bảo: Thông Lam/Lục/Tím open the panel (squirrel-treasure.cjs).
+  const squirrel = require('../activities/squirrel-treasure.cjs')({
+    send,
+    save,
+    inventory: game.inventory,
+  });
   // Rèn trang bị: cường hóa / khảm ngọc / tẩy luyện / thiên sinh / thăng cấp on an equipped item.
   // Mutates the instance record (stars/gems/opts/innate/ascend); bonuses() reaches combat via stats().
   const equipUpgrade = require('../equipment/equip-upgrade.cjs')({
@@ -190,6 +196,7 @@ function createActivitySystems({
     amulet,
     feast,
     luckycard,
+    squirrel,
     equipUpgrade,
     equipSets,
   };

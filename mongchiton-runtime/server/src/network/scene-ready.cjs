@@ -84,6 +84,7 @@ function createSceneReady({ world, gameplay, titles }) {
       system.login(ws);
     gameplay.inventory.qualities(ws); // S1442: item quality colours (docs/ITEM-ASSETS.md)
     gameplay.equipSets.sync(ws); // S1214: combination-set counts, only when any is non-zero
+    gameplay.squirrel.login(ws); // Sóc Báu: a prize given but not taken (S1306)
     gameplay.welfare.login(ws); // Phúc lợi: count the login day, push the Hint dots
   }
 

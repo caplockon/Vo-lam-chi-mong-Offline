@@ -59,6 +59,7 @@ const jingjieSizes = require('../gameplay/martial-arts/jingjie.cjs').packets.siz
 const flyingSizes = require('../gameplay/newer-build/flying-effects.cjs').packets.sizes;
 const feastSizes = require('../gameplay/social/feast.cjs').packets.sizes;
 const luckycardSizes = require('../gameplay/equipment/lucky-card.cjs').packets.sizes;
+const squirrelSizes = require('../gameplay/activities/squirrel-treasure.cjs').packets.sizes;
 const amuletOpSizes = require('../gameplay/equipment/amulet.cjs').packets.opSizes;
 const equipUpgradeSizes = require('../gameplay/equipment/equip-upgrade.cjs').packets.sizes;
 const pvpSizes = require('../combat/pvp.cjs').packets.sizes;
@@ -155,6 +156,7 @@ function validate(id, body) {
     951: 3, // Phó bản, Hoạt động
     ...feastSizes, // Yến tiệc C 1160/1161/1162/1166/1167
     ...luckycardSizes, // Thẻ may mắn C 1105
+    ...squirrelSizes, // Sóc Báu C 1108/1110/1112/1113/1114
     ...pvpSizes, // PK: Báo thù Avenge 0x79b (4), Reward 0x799 (1)
     ...doiPhaiSizes, // Đổi phái C 3021/3023/3025 (newer build)
     ...honHoanSizes, // Hồn Hoàn C 3160/3162-3166 (newer build)
