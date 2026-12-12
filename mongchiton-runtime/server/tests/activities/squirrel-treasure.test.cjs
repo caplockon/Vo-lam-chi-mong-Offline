@@ -6,8 +6,9 @@ const { Writer } = require('../../src/network/codec.cjs');
 const publisher = require('../../src/catalog/publisher.cjs');
 const createGameplay = require('../../src/gameplay/gameplay.cjs');
 const squirrel = require('../../src/gameplay/activities/squirrel-treasure.cjs');
+const { ITEM } = require('../../src/catalog/item-ids.cjs');
 
-const THONG_TIM = 3300;
+const { THONG_TIM, THONG_VANG_DAY_SAO } = ITEM;
 const options = { skip: !publisher.present };
 
 function setup(time, { level = 60 } = {}) {
@@ -113,9 +114,9 @@ test('friendship reports its points and pays the gold nuts once', options, (time
 
   handle(squirrel.packets.C_CLAIM);
 
-  assert.equal(count(3011), 1);
-  assert.equal(count(3012), 1);
-  assert.equal(count(3013), 0);
+  assert.equal(count(ITEM.THONG_VANG_KINH_NGHIEM), 1);
+  assert.equal(count(ITEM.THONG_VANG_CHAN_KHI), 1);
+  assert.equal(count(ITEM.THONG_VANG_BI_KIP), 0);
   const friend = last(squirrel.packets.S_FRIEND).b;
   assert.equal(friend.readInt32BE(0), 300);
   assert.deepEqual(
@@ -123,5 +124,32 @@ test('friendship reports its points and pays the gold nuts once', options, (time
     [0, 0, 0, 0, 0],
   );
   handle(squirrel.packets.C_CLAIM);
-  assert.equal(count(3011), 1);
+  assert.equal(count(ITEM.THONG_VANG_KINH_NGHIEM), 1);
+});
+
+test('a Thông Vàng opens its own panel and pays from its own 16 prizes', options, (time) => {
+  const { role, ws, handle, last, count } = setup(time);
+  role.inventory.slots = [{ slot: 100, id: THONG_VANG_DAY_SAO, count: 1 }];
+
+  handle(260, new Writer().i32(THONG_VANG_DAY_SAO).i16(100).i32(1).bytes());
+  assert.equal(last(squirrel.packets.S_OPEN_GOLD).b.readInt32BE(0), THONG_VANG_DAY_SAO);
+  assert.equal(count(THONG_VANG_DAY_SAO), 1, 'opening the panel spends nothing');
+
+  handle(squirrel.packets.C_SHOW, new Writer().i32(THONG_VANG_DAY_SAO).bytes());
+  const { awards, hit } = role.squirrel.round;
+  assert.equal(count(THONG_VANG_DAY_SAO), 0);
+  assert.equal(awards.length, 16);
+  assert.ok(awards.every((award) => award.quality === 4 && award.stars.length === 10));
+  assert.ok(awards.filter((award) => award.hot).length >= 4, 'four weapons');
+  assert.equal(role.squirrel.points, 0, 'a gold nut gives no friendship');
+  assert.ok(
+    awards.every((award) => ws.definedItems.has(award.id)),
+    'every prize is defined (S240) before the panel draws it',
+  );
+
+  const prize = awards.find((award) => award.pos === hit);
+  handle(squirrel.packets.C_RECEIVE, new Writer().i32(THONG_VANG_DAY_SAO).u8(0).bytes());
+  const got = role.inventory.slots.find((item) => item.id === prize.id && item.stars);
+  assert.equal(got.stars.length, 10);
+  assert.equal(last(squirrel.packets.S_NEXT).b.readInt32BE(0), THONG_VANG_DAY_SAO);
 });

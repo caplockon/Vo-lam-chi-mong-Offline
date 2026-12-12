@@ -3,7 +3,9 @@
 // Read out of the original client (client-readable activities/squirrel-treasure.js, the `twitchgift`
 // store in main/087-src.js, readers in activities/treasure-window-frame.js), all big-endian:
 //   S1308 i32 item           opens the panel ("Nhấp đôi để mở giao diện tầm bảo")
-//   C1108 i32 nut            "Hiện bảo vật": give the squirrel one nut, show the 16 prizes
+//   S1305 i32 gold nut       opens a Thông Vàng (3011-3015) panel: same rounds, its own 16 prizes
+//                            (squirrel-prizes.cjs), no friendship
+//   C1108 i32 nut           "Hiện bảo vật": give the squirrel one nut, show the 16 prizes
 //   S1300 u8 panel, u8 state (0 new, 1 unclaimed, 2 resume), u8 n, n x award, award hit, i32 box
 //         award = i32 id, i32 pos, u8 quality, i16 count, u8 hot, u8 stars, u8 n x (u8 type, i32 val), u8 bind
 //   C1110 i32 nut, u8 0      "Nhận bảo": take the prize the light stopped on
@@ -15,20 +17,22 @@
 // The client spins the light on its own; the server decides the prize when the nut is given (the hit
 // record of S1300), so closing the panel cannot reroll it.
 //
-// Sourced from the client: the three nuts and their star ranges (3-5 / 3-7 / 3-10 purple), friendship
-// +1/+2/+3 per nut, the five gold-nut thresholds 100/300/600/1000/1500, the daily reset of the
-// friendship, the panel texts. The gold nuts are the captured items 3011-3015 (Thông Vàng-*), in the
-// client's threshold order.
-// LOCAL: no captured S1300 exists, so the 16 prizes, their counts and the odds below are this server's
-// own, built only from real catalog items: purple pieces of the character's gear tier and the
-// consumables the nut descriptions name (tu vi đơn, chân khí đơn, mảnh bí kíp, mảnh trận pháp). The
-// Thần Ngưu / Thần Lang / Thần Hổ mounts the descriptions promise have no item in the catalog and are
-// left out. Refusal texts are LOCAL.
-const { defs, defById, qualityOf } = require('../items/inventory/catalog.cjs');
-const { fits } = require('../items/inventory/item-rules.cjs');
-const { TIERS, tierPieces, bySlot } = require('../../catalog/gear-tiers.cjs');
-const { qualityRows } = require('../../catalog/gear-options.cjs');
+// Sourced from the client: friendship +1/+2/+3 per Thông Lam/Lục/Tím, the five gold-nut thresholds
+// 100/300/600/1000/1500, the daily reset of the friendship, the panel texts. What each nut holds is
+// squirrel-prizes.cjs. LOCAL: the odds of the draw below and the refusal texts.
+const { defById } = require('../items/inventory/catalog.cjs');
 const { dayKey } = require('../rewards/welfare/calendar.cjs');
+const { isPrizeNut, nutPrizes } = require('./squirrel-prizes.cjs');
+const {
+  THONG_LAM,
+  THONG_LUC,
+  THONG_TIM,
+  THONG_VANG_KINH_NGHIEM,
+  THONG_VANG_CHAN_KHI,
+  THONG_VANG_BI_KIP,
+  THONG_VANG_DA_QUY,
+  THONG_VANG_DAY_SAO,
+} = require('../../catalog/item-ids.cjs').ITEM;
 
 const C_SHOW = 1108,
   C_RECEIVE = 1110,
@@ -39,128 +43,28 @@ const S_ITEMS = 1300,
   S_NEXT = 1303,
   S_FRIEND = 1304,
   S_LEAD = 1306,
+  S_OPEN_GOLD = 1305,
   S_OPEN = 1308,
   NOTICE = 112,
   GAIN = 244;
 
-const PURPLE = 4;
-const PRIZE_SLOTS = 16;
-// Gear pieces among the 16 prizes, and how much likelier one consumable prize is than one gear prize.
-const LOCAL_GEAR_PRIZES = 6;
+// How much likelier one non-gear prize is to be drawn than one gear prize (LOCAL).
 const LOCAL_CONSUMABLE_WEIGHT = 4;
-const SO_TU_DON = 2001,
-  TRUNG_TU_DON = 2002,
-  CAO_TU_DON = 2003,
-  CHAN_KHI_DON = 2010,
-  MANH_BI_KIP = 21059,
-  MANH_TRAN_PHAP = 21035;
 
-// Nut id -> its friendship value (client: "Mỗi viên tăng độ hảo hữu +1/+2/+3"), the star range of its
-// purple gear (client: "#3-5星紫装" ...), and its LOCAL consumable prizes [id, count].
-const NUTS = Object.freeze({
-  3100: {
-    friendship: 1,
-    stars: [3, 5],
-    consumables: [
-      [SO_TU_DON, 2],
-      [SO_TU_DON, 5],
-      [TRUNG_TU_DON, 1],
-      [TRUNG_TU_DON, 2],
-      [CHAN_KHI_DON, 2],
-      [CHAN_KHI_DON, 5],
-      [MANH_BI_KIP, 1],
-      [MANH_BI_KIP, 2],
-      [MANH_TRAN_PHAP, 1],
-      [MANH_TRAN_PHAP, 2],
-    ],
-  },
-  3200: {
-    friendship: 2,
-    stars: [3, 7],
-    consumables: [
-      [TRUNG_TU_DON, 2],
-      [TRUNG_TU_DON, 5],
-      [CAO_TU_DON, 1],
-      [CAO_TU_DON, 2],
-      [CHAN_KHI_DON, 5],
-      [CHAN_KHI_DON, 10],
-      [MANH_BI_KIP, 2],
-      [MANH_BI_KIP, 5],
-      [MANH_TRAN_PHAP, 2],
-      [MANH_TRAN_PHAP, 5],
-    ],
-  },
-  3300: {
-    friendship: 3,
-    stars: [3, 10],
-    consumables: [
-      [CAO_TU_DON, 2],
-      [CAO_TU_DON, 5],
-      [TRUNG_TU_DON, 5],
-      [TRUNG_TU_DON, 10],
-      [CHAN_KHI_DON, 10],
-      [CHAN_KHI_DON, 20],
-      [MANH_BI_KIP, 5],
-      [MANH_BI_KIP, 10],
-      [MANH_TRAN_PHAP, 5],
-      [MANH_TRAN_PHAP, 10],
-    ],
-  },
-});
+// The squirrel's nuts and their friendship (client: "Mỗi viên tăng độ hảo hữu +1/+2/+3").
+const FRIENDSHIP = Object.freeze({ [THONG_LAM]: 1, [THONG_LUC]: 2, [THONG_TIM]: 3 });
 // Gold nuts by threshold (client `ot`: 100 kinh nghiệm, 300 chân khí, 600 bí kíp, 1000 đá quý, 1500 đầy sao).
 const GOLD_NUTS = Object.freeze([
-  { points: 100, id: 3011 },
-  { points: 300, id: 3012 },
-  { points: 600, id: 3013 },
-  { points: 1000, id: 3014 },
-  { points: 1500, id: 3015 },
+  { points: 100, id: THONG_VANG_KINH_NGHIEM },
+  { points: 300, id: THONG_VANG_CHAN_KHI },
+  { points: 600, id: THONG_VANG_BI_KIP },
+  { points: 1000, id: THONG_VANG_DA_QUY },
+  { points: 1500, id: THONG_VANG_DAY_SAO },
 ]);
 const MAX_POINTS = 1500;
 
-const isNut = (id) => Object.hasOwn(NUTS, id);
-
-// The character's gear tier: the highest base tier at or below its level.
-function gearTier(role) {
-  const level = role.level || 1;
-  return [...TIERS].reverse().find((tier) => tier <= level) || TIERS[0];
-}
-
-function purplePiece(definition, starRange, random) {
-  const [low, high] = starRange,
-    stars = low + Math.floor(random() * (high - low + 1)),
-    durability = definition.durability || 0;
-  return {
-    id: definition.id,
-    count: 1,
-    quality: PURPLE,
-    stars: Array(stars).fill(1),
-    opts: qualityRows(definition, PURPLE),
-    dur: durability,
-    durMax: durability,
-    hot: stars === high,
-  };
-}
-
-// The 16 LOCAL prizes for one nut, each with its 1-based position.
-function prizes(role, nutId, random = Math.random) {
-  const nut = NUTS[nutId];
-  const pieces = bySlot(tierPieces(defs, gearTier(role)).filter((piece) => fits(piece, role)));
-  const chosen = pieces
-    .map((piece) => ({ piece, key: random() }))
-    .sort((left, right) => left.key - right.key)
-    .slice(0, LOCAL_GEAR_PRIZES)
-    .map(({ piece }) => purplePiece(piece, nut.stars, random));
-  const consumables = nut.consumables
-    .filter(([id]) => defById.has(id))
-    .map(([id, count]) => ({ id, count, quality: qualityOf({ id }), hot: false }));
-  const padding = Array.from(
-    { length: consumables.length ? PRIZE_SLOTS : 0 },
-    (_, i) => consumables[i % consumables.length],
-  );
-  return [...chosen, ...consumables, ...padding]
-    .slice(0, PRIZE_SLOTS)
-    .map((prize, i) => ({ ...prize, pos: i + 1 }));
-}
+const isNut = (id) => Object.hasOwn(FRIENDSHIP, id);
+const isGoldNut = (id) => GOLD_NUTS.some((gold) => gold.id === id);
 
 // One prize, a gear piece LOCAL_CONSUMABLE_WEIGHT times rarer than a consumable.
 function draw(list, random = Math.random) {
@@ -229,6 +133,11 @@ module.exports = function createSquirrelTreasure({
   }
 
   function sendRound(ws, round, status) {
+    // The panel draws an undefined id as a red "!" and never asks for it, so define the prizes first.
+    inventory.defineItems(
+      ws,
+      round.awards.map((award) => award.id),
+    );
     send(ws, S_ITEMS, (writer) => {
       writer.u8(0).u8(status).u8(round.awards.length);
       for (const award of round.awards) writeAward(writer, award);
@@ -248,7 +157,7 @@ module.exports = function createSquirrelTreasure({
 
   function show(ws, nutId) {
     const role = ws.role;
-    if (!isNut(nutId)) return;
+    if (!isPrizeNut(nutId)) return;
     const saved = state(role);
     if (saved.round) {
       sendRound(ws, saved.round, 2);
@@ -263,10 +172,10 @@ module.exports = function createSquirrelTreasure({
       notice(ws, `Không có ${definition?.name || 'Thông'} trong túi.`);
       return;
     }
-    const awards = prizes(role, nutId, random);
+    const awards = nutPrizes(role, nutId, random);
     if (!awards.length) return;
     takeOne(role, nutId);
-    saved.points = Math.min(MAX_POINTS, saved.points + NUTS[nutId].friendship);
+    if (isNut(nutId)) saved.points = Math.min(MAX_POINTS, saved.points + FRIENDSHIP[nutId]);
     saved.round = { box: nutId, awards, hit: draw(awards, random).pos };
     save();
     inventory.snapshot(ws);
@@ -334,10 +243,11 @@ module.exports = function createSquirrelTreasure({
 
   return {
     handle,
-    // Item use hook (inventory useMount chain): a nut opens the panel; C1108 spends it.
+    // Item use hook (inventory useMount chain): a nut opens its panel; C1108 spends it.
     use(ws, item) {
-      if (!isNut(item?.id)) return false;
-      send(ws, S_OPEN, (writer) => writer.i32(item.id));
+      const opener = isNut(item?.id) ? S_OPEN : isGoldNut(item?.id) ? S_OPEN_GOLD : 0;
+      if (!opener) return false;
+      send(ws, opener, (writer) => writer.i32(item.id));
       return true;
     },
     // scene-ready runs on every map change; remind once per session.
@@ -348,9 +258,8 @@ module.exports = function createSquirrelTreasure({
     },
   };
 };
-module.exports.NUTS = NUTS;
+module.exports.FRIENDSHIP = FRIENDSHIP;
 module.exports.GOLD_NUTS = GOLD_NUTS;
-module.exports.prizes = prizes;
 module.exports.packets = {
   C_SHOW,
   C_RECEIVE,
@@ -362,5 +271,6 @@ module.exports.packets = {
   S_FRIEND,
   S_LEAD,
   S_OPEN,
+  S_OPEN_GOLD,
   sizes: { [C_SHOW]: 4, [C_RECEIVE]: 5, [C_CHECK]: 0, [C_FRIEND]: 0, [C_CLAIM]: 0 },
 };
