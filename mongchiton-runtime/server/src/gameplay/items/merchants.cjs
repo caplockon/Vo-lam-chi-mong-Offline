@@ -41,12 +41,22 @@ const shopType = (npc) =>
 //      Khảm nạm & tháo gỡ, a help image only. Inlay itself runs from the equipment tooltip through
 //      C710/C711 (gems.cjs).
 //      Hòa Trác (1731, nickname Đá Quý).
+//   20 the "Bùa hộ thân" window (main/065-inlay-view.js): Hộ Thân Phù and Xá Lợi upgrade, Xá Lợi
+//      reset and inlay, and 21 the Thần Long refine window, both served by equipment/amulet.cjs on
+//      packet 1090. Thiên Trúc Tăng (1120, nickname Xá Lợi Phù).
 // The row names are LOCAL: the original S320 menus were not captured.
 const NPC_FUNCTIONS = Object.freeze([
-  { title: 'Thủ Khố', id: 8, name: 'Mở kho đồ' },
-  { title: 'Cường Hóa', id: 6, name: 'Cường hóa trang bị' },
-  { title: 'Ghép', id: 5, name: 'Ghép nguyên liệu & bí kíp' },
-  { title: 'Đá Quý', id: 19, name: 'Công nghệ bảo thạch' },
+  { title: 'Thủ Khố', rows: [{ id: 8, name: 'Mở kho đồ' }] },
+  { title: 'Cường Hóa', rows: [{ id: 6, name: 'Cường hóa trang bị' }] },
+  { title: 'Ghép', rows: [{ id: 5, name: 'Ghép nguyên liệu & bí kíp' }] },
+  { title: 'Đá Quý', rows: [{ id: 19, name: 'Công nghệ bảo thạch' }] },
+  {
+    title: 'Xá Lợi Phù',
+    rows: [
+      { id: 20, name: 'Chế tạo & thăng cấp bùa' },
+      { id: 21, name: 'Tinh luyện Thần Long' },
+    ],
+  },
 ]);
 const npcFunction = (npc) =>
   NPC_FUNCTIONS.find((entry) => npc.nickname === entry.title || npc.name === entry.title);
@@ -55,7 +65,11 @@ const npcFunction = (npc) =>
 // neither a shop nor a function window.
 function writeShopRows(writer, npc) {
   const entry = npcFunction(npc);
-  if (entry) return writer.u8(1).i32(entry.id).str(entry.name).u8(0);
+  if (entry) {
+    writer.u8(entry.rows.length);
+    for (const row of entry.rows) writer.i32(row.id).str(row.name).u8(0);
+    return writer;
+  }
   if (!shopType(npc)) return writer.u8(0);
   return writer.u8(1).i32(1).str('Mua bán vật phẩm').u8(1);
 }
