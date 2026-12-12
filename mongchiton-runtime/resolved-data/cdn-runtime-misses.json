@@ -1,6 +1,186 @@
 {
  "about": "CDN paths the running server did not find in the mirror (server/src/client-files/cdn-miss-log.cjs). kind \"miss\" = answered 404, \"fetched\" = fetched on demand. Download with fetch-assets.cjs --from-misses.",
  "paths": {
+  "art/res/data/mc/wabao.swf/0.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:21.970Z",
+   "last": "2026-12-11T19:17:21.970Z"
+  },
+  "art/res/data/mc/wabao.swf/0@10.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.074Z",
+   "last": "2026-12-11T19:17:22.074Z"
+  },
+  "art/res/data/mc/wabao.swf/0@11.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.095Z",
+   "last": "2026-12-11T19:17:22.095Z"
+  },
+  "art/res/data/mc/wabao.swf/0@12.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.133Z",
+   "last": "2026-12-11T19:17:22.133Z"
+  },
+  "art/res/data/mc/wabao.swf/0@13.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.179Z",
+   "last": "2026-12-11T19:17:22.179Z"
+  },
+  "art/res/data/mc/wabao.swf/0@14.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.189Z",
+   "last": "2026-12-11T19:17:22.189Z"
+  },
+  "art/res/data/mc/wabao.swf/0@15.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.235Z",
+   "last": "2026-12-11T19:17:22.235Z"
+  },
+  "art/res/data/mc/wabao.swf/0@16.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.269Z",
+   "last": "2026-12-11T19:17:22.269Z"
+  },
+  "art/res/data/mc/wabao.swf/0@17.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.309Z",
+   "last": "2026-12-11T19:17:22.309Z"
+  },
+  "art/res/data/mc/wabao.swf/0@18.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.344Z",
+   "last": "2026-12-11T19:17:22.344Z"
+  },
+  "art/res/data/mc/wabao.swf/0@19.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.363Z",
+   "last": "2026-12-11T19:17:22.363Z"
+  },
+  "art/res/data/mc/wabao.swf/0@2.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:21.965Z",
+   "last": "2026-12-11T19:17:21.965Z"
+  },
+  "art/res/data/mc/wabao.swf/0@20.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.406Z",
+   "last": "2026-12-11T19:17:22.406Z"
+  },
+  "art/res/data/mc/wabao.swf/0@21.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:26.396Z",
+   "last": "2026-12-11T19:17:26.396Z"
+  },
+  "art/res/data/mc/wabao.swf/0@22.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:26.433Z",
+   "last": "2026-12-11T19:17:26.433Z"
+  },
+  "art/res/data/mc/wabao.swf/0@23.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:26.469Z",
+   "last": "2026-12-11T19:17:26.469Z"
+  },
+  "art/res/data/mc/wabao.swf/0@24.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:26.492Z",
+   "last": "2026-12-11T19:17:26.492Z"
+  },
+  "art/res/data/mc/wabao.swf/0@25.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:26.580Z",
+   "last": "2026-12-11T19:17:26.580Z"
+  },
+  "art/res/data/mc/wabao.swf/0@26.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:26.561Z",
+   "last": "2026-12-11T19:17:26.561Z"
+  },
+  "art/res/data/mc/wabao.swf/0@27.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:30.716Z",
+   "last": "2026-12-11T19:17:30.716Z"
+  },
+  "art/res/data/mc/wabao.swf/0@28.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:30.737Z",
+   "last": "2026-12-11T19:17:30.737Z"
+  },
+  "art/res/data/mc/wabao.swf/0@29.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:30.780Z",
+   "last": "2026-12-11T19:17:30.780Z"
+  },
+  "art/res/data/mc/wabao.swf/0@3.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:21.975Z",
+   "last": "2026-12-11T19:17:21.975Z"
+  },
+  "art/res/data/mc/wabao.swf/0@30.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:30.805Z",
+   "last": "2026-12-11T19:17:30.805Z"
+  },
+  "art/res/data/mc/wabao.swf/0@4.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:21.976Z",
+   "last": "2026-12-11T19:17:21.976Z"
+  },
+  "art/res/data/mc/wabao.swf/0@5.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:21.973Z",
+   "last": "2026-12-11T19:17:21.973Z"
+  },
+  "art/res/data/mc/wabao.swf/0@6.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.003Z",
+   "last": "2026-12-11T19:17:22.003Z"
+  },
+  "art/res/data/mc/wabao.swf/0@7.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.029Z",
+   "last": "2026-12-11T19:17:22.029Z"
+  },
+  "art/res/data/mc/wabao.swf/0@8.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.060Z",
+   "last": "2026-12-11T19:17:22.060Z"
+  },
+  "art/res/data/mc/wabao.swf/0@9.png": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-11T19:17:22.075Z",
+   "last": "2026-12-11T19:17:22.075Z"
+  },
   "res/data/avatar/effect/eid1.tse": {
    "kind": "miss",
    "count": 3,
@@ -57,9 +237,9 @@
   },
   "res/data/ico_big/ico2150.png": {
    "kind": "miss",
-   "count": 2,
+   "count": 3,
    "first": "2026-12-11T14:34:45.951Z",
-   "last": "2026-12-11T14:36:34.178Z"
+   "last": "2026-12-12T02:25:37.353Z"
   },
   "res/data/ico_big/ico2151.png": {
    "kind": "miss",
@@ -111,9 +291,9 @@
   },
   "res/data/ico_big/ico2167.png": {
    "kind": "miss",
-   "count": 14,
+   "count": 16,
    "first": "2026-12-11T13:00:39.166Z",
-   "last": "2026-12-11T16:53:21.788Z"
+   "last": "2026-12-12T02:25:38.999Z"
   },
   "res/data/ico_big/ico2171.png": {
    "kind": "miss",
@@ -159,9 +339,15 @@
   },
   "res/data/ico_big/ico2850.png": {
    "kind": "miss",
-   "count": 1,
+   "count": 2,
    "first": "2026-12-11T14:07:05.063Z",
-   "last": "2026-12-11T14:07:05.063Z"
+   "last": "2026-12-12T02:25:34.056Z"
+  },
+  "res/data/ico_big/ico2856.png": {
+   "kind": "miss",
+   "count": 1,
+   "first": "2026-12-12T02:26:06.547Z",
+   "last": "2026-12-12T02:26:06.547Z"
   },
   "res/data/ico_big/ico3123.png": {
    "kind": "miss",
@@ -189,9 +375,9 @@
   },
   "res/data/ico_big/ico3520.png": {
    "kind": "miss",
-   "count": 3,
+   "count": 5,
    "first": "2026-12-11T14:06:47.702Z",
-   "last": "2026-12-11T17:02:36.140Z"
+   "last": "2026-12-12T02:30:23.464Z"
   },
   "res/data/ico_big/ico4000.png": {
    "kind": "miss",
@@ -201,15 +387,21 @@
   },
   "res/data/ico_big/ico4003.png": {
    "kind": "miss",
-   "count": 16,
+   "count": 19,
    "first": "2026-12-11T12:57:24.405Z",
-   "last": "2026-12-11T18:59:49.629Z"
+   "last": "2026-12-12T02:30:59.317Z"
   },
   "rese/1/38/0654c96dd78a34e9fc5c2ce82a7050.vres": {
    "kind": "fetched",
    "count": 1,
    "first": "2026-12-04T11:56:08.407Z",
    "last": "2026-12-04T11:56:08.407Z"
+  },
+  "rese/1/5a/62ec874126380ebd05d61e201b19fb.vres": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-12T02:31:45.887Z",
+   "last": "2026-12-12T02:31:45.887Z"
   },
   "rese/1/6a/6c5402e4a66a1660a1e66d0194841f.vres": {
    "kind": "fetched",
@@ -234,6 +426,12 @@
    "count": 1,
    "first": "2026-12-04T11:56:06.820Z",
    "last": "2026-12-04T11:56:06.820Z"
+  },
+  "rese/1/f9/5aa243258abfd810728075ab7efa49.vres": {
+   "kind": "fetched",
+   "count": 1,
+   "first": "2026-12-12T02:31:43.852Z",
+   "last": "2026-12-12T02:31:43.852Z"
   },
   "v/7c1bebf98598/img/brand/dh-ma-dau.webp": {
    "kind": "fetched",

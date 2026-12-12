@@ -13,3 +13,4 @@ mongchiton-runtime/**/item-def-capture-*.json
 # Older local sibling copy (contains a private token in its config); never tracked. The runtime is mongchiton-runtime/.
 mongchiton_UI/
 mongchiton_UI.rar
+mongchiton-runtime/client/cdn-mct.tepaylink.vn/h5/
