@@ -1,6 +1,7 @@
 // Tẩy luyện: rolling new attribute rows and asking the player to keep or drop them.
 const { cfg, S_CONFIRM, OP_REROLL } = require('./constants.cjs');
 const { inventoryModule, defsById, ROWS_BY_QUALITY, rowMax, wearable } = require('./bonuses.cjs');
+const { randomRows } = require('../../../catalog/gear-options.cjs');
 
 function createReroll({
   send,
@@ -18,21 +19,10 @@ function createReroll({
   // A coloured piece keeps the row count of its quality; one without a colour rolls rr.lines. Only stats
   // the piece can carry (its optMax) are drawn. A stat repeats only once every other one is used.
   function rollOpts(definition, quality) {
-    const reroll = cfg.reroll,
-      allowed = reroll.types.filter((type) => rowMax(definition, type) > 0),
-      out = [];
-    const value =
-      ROWS_BY_QUALITY[quality] ||
-      reroll.lines.min + Math.floor(random() * (reroll.lines.max - reroll.lines.min + 1));
-    let types = [];
-    while (out.length < value && allowed.length) {
-      if (!types.length) types = allowed.slice();
-      const type = types.splice(Math.floor(random() * types.length), 1)[0];
-      const [lo, hi] = reroll.valueByType[type],
-        max = rowMax(definition, type);
-      out.push({ type, val: Math.max(1, Math.round((max * (lo + random() * (hi - lo))) / hi)) });
-    }
-    return out;
+    const { lines } = cfg.reroll;
+    const count =
+      ROWS_BY_QUALITY[quality] || lines.min + Math.floor(random() * (lines.max - lines.min + 1));
+    return randomRows(definition, count, random);
   }
   function confirm(ws, slot, definition, oldOpts, newOpts) {
     const list = (writer, opts) => {

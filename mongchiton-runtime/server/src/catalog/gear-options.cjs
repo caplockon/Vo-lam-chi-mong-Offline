@@ -63,6 +63,24 @@ function qualityRows(definition, quality) {
   }));
 }
 
+// `count` random rows, as Tẩy luyện rolls them (LOCAL ranges, equip-upgrade.json reroll). Only stats the
+// piece can carry are drawn; a stat repeats only once every other one is used. Each value is a random
+// share of the row maximum, from the range's low end up to the maximum itself.
+function randomRows(definition, count, random = Math.random) {
+  const { types, valueByType } = cfg.reroll;
+  const allowed = types.filter((type) => rowMax(definition, type) > 0),
+    out = [];
+  let left = [];
+  while (out.length < count && allowed.length) {
+    if (!left.length) left = allowed.slice();
+    const type = left.splice(Math.floor(random() * left.length), 1)[0];
+    const [lo, hi] = valueByType[type],
+      max = rowMax(definition, type);
+    out.push({ type, val: Math.max(1, Math.round((max * (lo + random() * (hi - lo))) / hi)) });
+  }
+  return out;
+}
+
 // Saves made before the server used the client's codes hold 5 HP, 6 MP, 7 stamina. Rows equal to the
 // definition's presets came from the original data and were always right.
 const OLD_TYPES = Object.freeze({ 5: 7, 6: 8, 7: 9 });
@@ -86,5 +104,6 @@ module.exports = {
   fillLocalOptMax,
   rowMax,
   qualityRows,
+  randomRows,
   migrateAttributeTypes,
 };

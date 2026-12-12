@@ -1,5 +1,5 @@
 // Sóc Báu prizes (squirrel-prizes.cjs): every nut gives 16 shuffled prizes from its own set, and gear
-// is the best the character's level and sect can wear.
+// is a purple piece with random rows at the best base tier the character's level and sect can wear.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const publisher = require('../../src/catalog/publisher.cjs');
@@ -7,6 +7,7 @@ const { defById } = require('../../src/gameplay/items/inventory/catalog.cjs');
 const { fits } = require('../../src/gameplay/items/inventory/item-rules.cjs');
 const prizes = require('../../src/gameplay/activities/squirrel-prizes.cjs');
 const { ITEM } = require('../../src/catalog/item-ids.cjs');
+const { ROWS_BY_QUALITY, rowMax } = require('../../src/catalog/gear-options.cjs');
 
 const options = { skip: !publisher.present };
 const ALL_NUTS = [
@@ -68,27 +69,41 @@ test('the 16 are shuffled', options, () => {
   );
 });
 
-test('gear is the highest grade the character can wear, for its sect', options, () => {
-  for (const who of [role, { level: 95, party: 2, sex: 0 }, { level: 45, party: 3, sex: 1 }]) {
-    const wearable = prizes.wearableGear(who);
+test('gear is the highest base tier the character can wear, for its sect', options, () => {
+  const cases = [
+    [role, 60],
+    [{ level: 95, party: 2, sex: 0 }, 80],
+    [{ level: 45, party: 3, sex: 1 }, 40],
+    [{ level: 10, party: 3, sex: 0 }, 1],
+  ];
+  for (const [who, tier] of cases) {
+    assert.equal(prizes.prizeTier(who), tier, `level ${who.level}`);
     for (const prize of prizes.nutPrizes(who, ITEM.THONG_VANG_DAY_SAO)) {
       const definition = defById.get(prize.id);
       assert.ok(fits(definition, who), `${prize.id} fits ${JSON.stringify(who)}`);
-      const top = Math.max(
-        ...wearable
-          .filter((piece) => piece.position === definition.position)
-          .map((p) => p.limitGrade),
-      );
-      assert.equal(definition.limitGrade, top);
-      assert.ok(definition.limitGrade <= who.level);
+      assert.equal(definition.limitGrade, tier);
+      assert.ok(prize.id % 1000 !== 999, 'no VIP Chí Tôn pieces');
       assert.equal(prize.stars.length, 10);
       assert.equal(prize.quality, 4);
     }
   }
-  const low = prizes.wearableGear({ level: 10, party: 3, sex: 0 });
+});
+
+test('gear prizes carry random purple rows, not all at their maximum', options, () => {
+  let seed = 11;
+  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const gear = prizes
+    .nutPrizes(role, ITEM.THONG_VANG_DAY_SAO, random)
+    .map((prize) => ({ prize, definition: defById.get(prize.id) }));
+  for (const { prize, definition } of gear) {
+    assert.equal(prize.opts.length, ROWS_BY_QUALITY[4]);
+    for (const row of prize.opts)
+      assert.ok(row.val >= 1 && row.val <= rowMax(definition, row.type));
+  }
   assert.ok(
-    low.every((piece) => piece.id % 1000 !== 999),
-    'no VIP Chí Tôn pieces',
+    gear.some(({ prize, definition }) =>
+      prize.opts.some((row) => row.val < rowMax(definition, row.type)),
+    ),
   );
 });
 

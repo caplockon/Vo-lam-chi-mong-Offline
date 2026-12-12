@@ -13,12 +13,13 @@
 //   Thông Vàng Đá Quý       16 gems, every grade may appear
 //   Thông Vàng Đầy Sao      16 purple 10-star pieces, 4 of them weapons
 // LOCAL (no captured S1300): the counts, how many gear prizes a Thông Lam/Lục/Tím holds, which items
-// fill the pools, and that gear is the character's own best wearable grade. All ids are real catalog
+// fill the pools, that gear is the highest base tier the character's level reaches (its own sect), and
+// that its rows are random, as Tẩy luyện rolls them (gear-generator.cjs). All ids are real catalog
 // items. The Thần Ngưu / Lang / Hổ mounts the descriptions promise have no item and are left out.
 const skills = require('../../../data/combat/skills.json');
 const { defs, defById, qualityOf } = require('../items/inventory/catalog.cjs');
-const { fits } = require('../items/inventory/item-rules.cjs');
-const { qualityRows } = require('../../catalog/gear-options.cjs');
+const { TIERS } = require('../../catalog/gear-tiers.cjs');
+const { generateEquipment } = require('../equipment/gear-generator.cjs');
 const {
   THONG_LAM,
   THONG_LUC,
@@ -46,9 +47,7 @@ const {
 
 const PRIZE_SLOTS = 16;
 const PURPLE = 4;
-const EQUIPMENT = 2,
-  WEAPON = 1,
-  LAST_BASE_POSITION = 12;
+const WEAPON = 1;
 const GEM_KIND = 6;
 
 const item = (id, count = 1, hot = false) => ({ id, count, hot });
@@ -139,23 +138,8 @@ const NUT_PRIZES = Object.freeze({
   },
 });
 
-// The base gear the character can wear, at the highest limitGrade it can wear in each slot (sect and
-// gender through fits()). Base gear ids spell the slot: 1PPxxx; the xx999 rows are the VIP Chí Tôn set.
-function wearableGear(role) {
-  const best = new Map();
-  for (const definition of defs) {
-    const { position, id } = definition;
-    if (definition.kind !== EQUIPMENT || !(position >= 1 && position <= LAST_BASE_POSITION))
-      continue;
-    if (Math.floor(id / 1000) !== 100 + position || id % 1000 === 999 || !fits(definition, role))
-      continue;
-    const grade = definition.limitGrade || 0,
-      top = best.get(position);
-    if (!top || grade > top.grade) best.set(position, { grade, pieces: [definition] });
-    else if (grade === top.grade) top.pieces.push(definition);
-  }
-  return [...best.values()].flatMap((slot) => slot.pieces);
-}
+// The base gear tier a prize piece is made at: the highest one the character's level reaches.
+const prizeTier = (role) => TIERS.filter((tier) => tier <= (role.level || 1)).at(-1) ?? TIERS[0];
 
 const randomOf = (list, random) => list[Math.floor(random() * list.length)];
 function shuffle(list, random) {
@@ -165,30 +149,25 @@ function shuffle(list, random) {
     .map(({ entry }) => entry);
 }
 
-function purplePiece(definition, [low, high], random) {
-  const stars = low + Math.floor(random() * (high - low + 1)),
-    durability = definition.durability || 0;
-  return {
-    id: definition.id,
-    count: 1,
-    quality: PURPLE,
-    stars: Array(stars).fill(1),
-    opts: qualityRows(definition, PURPLE),
-    dur: durability,
-    durMax: durability,
-    hot: stars === high,
-  };
+// A purple piece with random rows (gear-generator.cjs), from the character's set at its prize tier; in
+// `position` when the entry asks for one. Hot when it rolled the top of its star range.
+function purplePiece(role, { stars: [low, high], position }, random) {
+  const star = low + Math.floor(random() * (high - low + 1));
+  const set = generateEquipment(
+    { role, quality: PURPLE, star, limitGrade: prizeTier(role), maximumRowAttribute: false },
+    { defs, random },
+  );
+  const pieces = position
+    ? set.filter((piece) => defById.get(piece.id).position === position)
+    : set;
+  return pieces.length ? { ...randomOf(pieces, random), hot: star === high } : null;
 }
 
 // An entry made into a prize, or null when the catalog or the character's gear has nothing for it.
-function makePrize(entry, wearable, random) {
-  if (!entry.gear) {
-    if (!defById.has(entry.id)) return null;
-    return { ...entry, quality: qualityOf({ id: entry.id }) };
-  }
-  const { stars, position } = entry.gear;
-  const pieces = position ? wearable.filter((piece) => piece.position === position) : wearable;
-  return pieces.length ? purplePiece(randomOf(pieces, random), stars, random) : null;
+function makePrize(entry, role, random) {
+  if (entry.gear) return purplePiece(role, entry.gear, random);
+  if (!defById.has(entry.id)) return null;
+  return { ...entry, quality: qualityOf({ id: entry.id }) };
 }
 
 // Picks `count` entries from the pool at random, repeats allowed.
@@ -200,14 +179,13 @@ const isPrizeNut = (id) => Object.hasOwn(NUT_PRIZES, id);
 // The 16 shuffled prizes of a nut, positioned 1-16; fewer only when the catalog lacks the items.
 function nutPrizes(role, nutId, random = Math.random) {
   const { guaranteed, pool } = NUT_PRIZES[nutId];
-  const wearable = wearableGear(role);
-  const usable = (entries) => entries.filter((entry) => makePrize(entry, wearable, () => 0));
+  const usable = (entries) => entries.filter((entry) => makePrize(entry, role, () => 0));
   const sure = usable(guaranteed).slice(0, PRIZE_SLOTS);
   const available = usable(typeof pool === 'function' ? pool(role) : pool);
   const picked = [...sure, ...pickFrom(available, PRIZE_SLOTS - sure.length, random)];
   return shuffle(picked, random)
-    .map((entry) => makePrize(entry, wearable, random))
+    .map((entry) => makePrize(entry, role, random))
     .map((prize, i) => ({ ...prize, pos: i + 1 }));
 }
 
-module.exports = { NUT_PRIZES, isPrizeNut, nutPrizes, wearableGear };
+module.exports = { NUT_PRIZES, isPrizeNut, nutPrizes, prizeTier };
