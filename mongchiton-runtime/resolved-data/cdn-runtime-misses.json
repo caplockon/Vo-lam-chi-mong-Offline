@@ -183,9 +183,9 @@
   },
   "res/data/avatar/effect/eid1.tse": {
    "kind": "miss",
-   "count": 33,
+   "count": 42,
    "first": "2026-12-04T11:55:19.210Z",
-   "last": "2026-12-12T05:59:52.744Z"
+   "last": "2026-12-12T14:54:29.437Z"
   },
   "res/data/ico_big/ico2125.png": {
    "kind": "miss",
@@ -195,9 +195,9 @@
   },
   "res/data/ico_big/ico2133.png": {
    "kind": "miss",
-   "count": 3,
+   "count": 10,
    "first": "2026-12-12T13:49:31.031Z",
-   "last": "2026-12-12T14:19:05.795Z"
+   "last": "2026-12-12T15:59:34.839Z"
   },
   "res/data/ico_big/ico2136.png": {
    "kind": "miss",
@@ -435,9 +435,9 @@
   },
   "rese/1/70/cd76d8402a9219b087f6040176d64b.vres": {
    "kind": "miss",
-   "count": 33,
+   "count": 42,
    "first": "2026-12-04T11:55:19.123Z",
-   "last": "2026-12-12T05:59:52.674Z"
+   "last": "2026-12-12T14:54:29.376Z"
   },
   "rese/1/7e/9224294c6a2bae12f905be8031f2ab.vres": {
    "kind": "fetched",
