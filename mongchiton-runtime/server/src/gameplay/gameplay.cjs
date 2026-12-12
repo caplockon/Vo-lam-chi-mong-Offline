@@ -112,6 +112,7 @@ module.exports = function gameplay({
     luckycard,
     squirrel,
     equipUpgrade,
+    fragmentMerge,
     equipSets,
   } = share(
     createActivitySystems({
@@ -164,6 +165,7 @@ module.exports = function gameplay({
     weapon,
     tuteng,
     equipUpgrade,
+    fragmentMerge,
     prestige,
     mentor,
     wedding,
@@ -317,6 +319,7 @@ module.exports = function gameplay({
     drops,
     unlocks,
     equipUpgrade,
+    fragmentMerge,
     equipSets,
     biguan,
     voice,

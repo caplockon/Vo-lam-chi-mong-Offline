@@ -1,0 +1,17 @@
+{
+  "_comment": "Ghép NL & bí kíp at Lôi Đại Thiết (NPC 1708, nickname Ghép, Tương Dương). Which fragments he takes and what each makes are original data, not listed here: every fragment whose publisher description names Lôi Đại Thiết (resolved-data/publisher/goods.json, kind 9, 77 of them) makes the item with its id minus 100 (52101 Mảnh Hấp Tinh Đại Pháp -> 52001 Hấp Tinh Đại Pháp). Everything below is LOCAL, the operator's rules: every recipe takes `pieces` fragments (the descriptions say 2, 3, 5, 7 or 8); a failure loses `failLoss` of them and keeps the rest; rate (a PERCENT, as the client shows it: rate + lucky x luckyBoost, capped at 100) and zhenqi (the chân khí one attempt spends, success or failure) depend on the result's group, keyed by its id / 1000. Tâm pháp books succeed less often than mount skill books. Đá May Mắn (1011) adds luckyBoost percent each, at most luckyMax (the client picker offers 1-9). waitMs is how long the client's combining progress bar (S721) runs before the result.",
+  "op": 6,
+  "pieces": 3,
+  "failLoss": 2,
+  "waitMs": 1500,
+  "luckyItem": 1011,
+  "luckyBoost": 3,
+  "luckyMax": 9,
+  "groups": {
+    "52": { "name": "Bí kíp võ công", "rate": 40, "zhenqi": 300 },
+    "53": { "name": "Tâm pháp", "rate": 30, "zhenqi": 400 },
+    "54": { "name": "Sách kỹ năng thú cưỡi", "rate": 50, "zhenqi": 200 },
+    "55": { "name": "Sách kỹ năng thú cưỡi", "rate": 50, "zhenqi": 200 },
+    "56": { "name": "Trận pháp", "rate": 35, "zhenqi": 400 }
+  }
+}

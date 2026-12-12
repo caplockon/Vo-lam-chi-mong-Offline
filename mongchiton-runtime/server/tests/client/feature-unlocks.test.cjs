@@ -121,10 +121,15 @@ function readableSite(original, site) {
 }
 
 const MAIN = 'v/7c1bebf98598/src/main.js';
-const READABLE_PATCH = PATCHES.find((patch) => patch.variant === 'readable');
+const DEPOT_PATCHES = PATCHES.filter((patch) => patch.id.startsWith('qianzhuang-depot'));
+const READABLE_PATCH = DEPOT_PATCHES.find((patch) => patch.variant === 'readable');
 
-test('the only patch links the Tiền Trang button to the storage, in both forms of main.js', () => {
-  const patcher = createPatcher({ enabled: true, warn: (message) => assert.fail(message) });
+test('a patch links the Tiền Trang button to the storage, in both forms of main.js', () => {
+  const patcher = createPatcher({
+    enabled: true,
+    patches: DEPOT_PATCHES,
+    warn: (message) => assert.fail(message),
+  });
   // The readable main.js is cut into parts: its patch names the part that holds the button list.
   assert.equal(READABLE_PATCH.file, readableSite(MAIN, READABLE_PATCH.find));
   assert.deepEqual(patcher.files.sort(), [MAIN, READABLE_PATCH.file].sort());
@@ -132,7 +137,7 @@ test('the only patch links the Tiền Trang button to the storage, in both forms
     ['readable', READABLE_PATCH.file, readable(READABLE_PATCH.file)],
     ['original', MAIN, mirror(MAIN)],
   ]) {
-    const patch = PATCHES.find((candidate) => candidate.variant === variant);
+    const patch = DEPOT_PATCHES.find((candidate) => candidate.variant === variant);
     const { text: out, applied } = patcher.apply(file, text, variant);
     assert.deepEqual(applied, [patch.id]);
     assert.equal(

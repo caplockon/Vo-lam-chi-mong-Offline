@@ -12,9 +12,11 @@
 // Give such a patch `variant: 'readable'` or `'original'`; a patch without one applies to both. The
 // key is always the mirror path. docs/CLIENT-CHUNKS.md.
 //
-// Today the list holds one link: the event-bar button "Tiền Trang Chi Mộng" has no panel in this build
-// (nothing handles its `hud:button`), so it opens the storage window instead. A LOCAL choice by the
-// user, not original behaviour. docs/PROTOCOL-KHO.md.
+// Today the list holds two features: the event-bar button "Tiền Trang Chi Mộng" has no panel in this
+// build (nothing handles its `hud:button`), so it opens the storage window instead
+// (docs/PROTOCOL-KHO.md); and the Ghép NL&bí kíp tab shows the pieces an attempt needs and runs
+// "Ghép SL lớn" until the first success (docs/PROTOCOL-GHEP.md). Both are LOCAL choices by the user,
+// not original behaviour.
 //
 // Earlier, the five patches that rewrote the quest-gate copy (Ám khí, Cung tên, the Ám khí
 // inspect text, the Đan điền tab tooltip and its guide step) were removed when those systems went back
@@ -38,6 +40,39 @@ const PATCHES = Object.freeze([
     variant: 'original',
     find: "'onClick':()=>ain(b(0x144b))",
     replace: "'onClick':()=>al2['emit']('depot:open')",
+  },
+  // Ghép NL&bí kíp: the material slot draws its piece with a fixed count of 1. Show the pieces one
+  // attempt needs instead (S2213 `failed` + 1, the count the start button already checks), as the
+  // operator asked. LOCAL. Readable only: the obfuscated chunk encodes these property names.
+  // docs/PROTOCOL-GHEP.md.
+  {
+    id: 'merge-piece-count',
+    file: BUILD + 'main/075-canvas-view.js',
+    variant: 'readable',
+    find: 'this.mainFace.set(\n      info ? al4 : undefined,\n      info && al4 ? { count: 1, quality: 1, bind: false } : null,\n    );',
+    replace:
+      'this.mainFace.set(\n      info ? al4 : undefined,\n      info && al4 ? { count: info.failed + 1, quality: 1, bind: false } : null,\n    );',
+  },
+  // "Ghép SL lớn" (batch) stopped at the first failure and went on after each success. The operator
+  // wants the reverse: keep combining after a failure, stop at the first success. The tab's result
+  // listener now passes the S722 slot on, and onResult stops on a success or on a refusal (slot -1,
+  // fragment-merge.cjs REFUSED_SLOT, so a refused attempt can never loop). After any roll it places
+  // the piece again, which asks for fresh info; during a batch that starts the next attempt, and the
+  // client's own checks (pieces, chân khí) end it when the bag runs out. LOCAL, readable only.
+  {
+    id: 'merge-batch-slot',
+    file: BUILD + 'main/075-canvas-view.js',
+    variant: 'readable',
+    find: 'this.onResult(al5.ok);',
+    replace: 'this.onResult(al5.ok, al5.slot);',
+  },
+  {
+    id: 'merge-batch-continue',
+    file: BUILD + 'main/075-canvas-view.js',
+    variant: 'readable',
+    find: '  onResult(al1) {\n    this.running = false;\n    if (!al1) {\n      this.auto = false;\n      this.render();\n      return;\n    }\n',
+    replace:
+      '  onResult(al1, slot2) {\n    this.running = false;\n    if (al1 || slot2 < 0) {\n      this.auto = false;\n    }\n    if (slot2 < 0) {\n      this.render();\n      return;\n    }\n',
   },
 ]);
 

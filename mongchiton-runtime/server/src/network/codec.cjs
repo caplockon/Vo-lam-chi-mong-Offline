@@ -62,6 +62,7 @@ const luckycardSizes = require('../gameplay/equipment/lucky-card.cjs').packets.s
 const squirrelSizes = require('../gameplay/activities/squirrel-treasure.cjs').packets.sizes;
 const amuletOpSizes = require('../gameplay/equipment/amulet.cjs').packets.opSizes;
 const equipUpgradeSizes = require('../gameplay/equipment/equip-upgrade.cjs').packets.sizes;
+const fragmentMergeSizes = require('../gameplay/items/fragment-merge.cjs').SIZES;
 const pvpSizes = require('../combat/pvp.cjs').packets.sizes;
 // Newer-build (29ee050459b0) ADD-SAFE modules; dormant for the mirrored build 7c1bebf98598.
 const doiPhaiSizes = require('../gameplay/newer-build/doi-phai.cjs').packets.sizes;
@@ -135,6 +136,7 @@ function validate(id, body) {
     707: 7,
     708: 4, // Đồ Đằng khắc thuộc tính (shared equip family)
     ...equipUpgradeSizes, // Rèn trang bị C 701/702/703/704/710/711/717
+    ...fragmentMergeSizes, // Ghép NL & bí kíp C 2202 MergeInfo / 2203 Merge
     2160: 6,
     2161: 6, // Danh vọng
     880: 4,

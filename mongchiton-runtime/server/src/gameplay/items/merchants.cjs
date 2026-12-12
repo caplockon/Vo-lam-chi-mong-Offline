@@ -34,10 +34,13 @@ const shopType = (npc) =>
 //   6  the forge window "eq-forge-one" (equipment-packets `Forge`): tabs Cường hóa, Tẩy luyện and
 //      Thiên sinh, served by equip-upgrade.cjs. Phạm Xảo Tượng (1709). Thăng cấp opens from the bag's
 //      item menu of a grade-100 piece, not from the NPC.
+//   5  the synthesis window "Vật phẩm ghép" (equipment-packets `Synth`), whose "Ghép NL&bí kíp" tab
+//      combines fragments, served by fragment-merge.cjs. Lôi Đại Thiết (1708, nickname Ghép).
 // The row names are LOCAL: the original S320 menus were not captured.
 const NPC_FUNCTIONS = Object.freeze([
   { title: 'Thủ Khố', id: 8, name: 'Mở kho đồ' },
   { title: 'Cường Hóa', id: 6, name: 'Cường hóa trang bị' },
+  { title: 'Ghép', id: 5, name: 'Ghép nguyên liệu & bí kíp' },
 ]);
 const npcFunction = (npc) =>
   NPC_FUNCTIONS.find((entry) => npc.nickname === entry.title || npc.name === entry.title);

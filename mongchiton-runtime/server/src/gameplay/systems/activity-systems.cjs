@@ -183,6 +183,13 @@ function createActivitySystems({
     sheet: game.sheet,
     resources: game.resources,
   });
+  // Ghép NL & bí kíp at Lôi Đại Thiết: fragments into manuals, mount skill books and formations.
+  const fragmentMerge = require('../items/fragment-merge.cjs')({
+    send,
+    save,
+    inventory: game.inventory,
+    onZhenqi: (ws) => game.meridian.qi(ws),
+  });
   // Trang bị tổ hợp: S1214 counts for the character panel's combination list; stats() applies the effects.
   const equipSets = require('../equipment/equip-sets.cjs')({ send });
 
@@ -198,6 +205,7 @@ function createActivitySystems({
     luckycard,
     squirrel,
     equipUpgrade,
+    fragmentMerge,
     equipSets,
   };
 }
