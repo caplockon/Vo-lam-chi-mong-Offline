@@ -113,9 +113,9 @@ function createShop({
       900020, 900021, 900022, 900023, 900024, 1007, 1008, 1009, 1011, 1227, 1230, 1218, 1224, 9120,
     ]);
     const pub = publisherScene(role.scene);
-    const own = merchants.ownItems(npc);
+    const own = merchants.ownGoods(npc, defById);
     const goods = own
-      ? own.map((itemId) => defById.get(itemId)).filter(Boolean)
+      ? own
       : pub
         ? publisherGoods(role.scene, npc.nickname)
         : type === 6
@@ -164,23 +164,20 @@ function createShop({
     const inv = role.inventory;
     let amount;
     if (id === 267) {
-      // Publisher scenes price from the definition's own buyPrice; the legacy type-6 pet shop keeps its
-      // local fixed prices for items that have no buyPrice.
-      const unit = pub
-        ? definition.buyPrice
-        : type === 6
-          ? definition.id === 900020
-            ? 100
-            : 1000
-          : definition.buyPrice;
-      if (!unit) return true;
-      amount = unit * count;
+      // The price is the one this shop listed in S246: the catalog buyPrice, a hand-set shop's own
+      // price (catalog/npc/) or the legacy type-6 pet shop's local fixed prices.
+      const row = goods.find((goodsRow) => goodsRow.id === itemId);
+      if (!row?.buyPrice) {
+        notice('Tiệm không bán vật phẩm này.');
+        return true;
+      }
+      amount = row.buyPrice * count;
       if (role.copper < amount) {
         notice('Không đủ đồng.');
         return true;
       }
-      if (!goods.some((goodsRow) => goodsRow.id === itemId) || !add(role, definition, count)) {
-        notice('Túi đồ không đủ chỗ hoặc tiệm không bán vật phẩm này.');
+      if (!add(role, definition, count)) {
+        notice('Túi đồ không đủ chỗ.');
         return true;
       }
       role.copper -= amount;
