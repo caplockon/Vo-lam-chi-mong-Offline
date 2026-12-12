@@ -54,6 +54,12 @@ const {
 } = require('./equip-upgrade/bonuses.cjs');
 const { createReroll, rerollRate } = require('./equip-upgrade/reroll.cjs');
 const { createGems } = require('./equip-upgrade/gems.cjs');
+const {
+  createGemMerge,
+  C_GEM_MERGE,
+  OP_GEM_MERGE,
+  OP_GEM_MERGE_ALL,
+} = require('./equip-upgrade/gem-merge.cjs');
 const { createProgressBar } = require('./progress-bar.cjs');
 
 module.exports = function createEquipUpgrade({
@@ -63,6 +69,7 @@ module.exports = function createEquipUpgrade({
   self,
   sheet,
   resources,
+  onZhenqi,
   random = Math.random,
   schedule,
 }) {
@@ -348,6 +355,17 @@ module.exports = function createEquipUpgrade({
     refresh,
     result,
   });
+  // Hợp thành bảo thạch shares the bar, so a forge start and a gem merge never overlap.
+  const gemMerge = createGemMerge({
+    send,
+    save,
+    inventory,
+    notice,
+    bar,
+    onZhenqi,
+    random,
+    refresh,
+  });
 
   // Cường hóa, Tái tạo cường hóa, Tái tạo thuộc tính and Thiên sinh play the progress bar first and
   // roll when it ends (progress-bar.cjs). An action that refuses then (the bag changed during the
@@ -370,6 +388,10 @@ module.exports = function createEquipUpgrade({
     if (id === C_INFO) {
       if (body.length !== 7) throw Error('equip info length');
       const op = body[0];
+      if (op === OP_GEM_MERGE || op === OP_GEM_MERGE_ALL) {
+        if (ws.ready) gemMerge.info(ws, op, body.readInt16BE(1), body.readInt32BE(3));
+        return true;
+      }
       if (![OP_STRENGTHEN, OP_RESTAR, OP_REROLL, OP_INNATE, OP_ASCEND, OP_GEM_INLAY].includes(op))
         return false;
       if (ws.ready) sendInfo(ws, body.readInt16BE(1), op);
@@ -389,6 +411,10 @@ module.exports = function createEquipUpgrade({
       return true;
     }
     const slot = body.readInt16BE(0);
+    if (id === C_GEM_MERGE) {
+      gemMerge.start(ws, slot, body.readInt32BE(2), body[6] !== 0);
+      return true;
+    }
     const barred = barredActions[id];
     if (barred) {
       startWithBar(ws, barred, slot, body[6]);

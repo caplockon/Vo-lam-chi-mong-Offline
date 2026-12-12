@@ -1,6 +1,7 @@
 // What forging gives: stars, innate, ascend, gems and attribute rows, as stat bonuses and as edits
 // on an item instance.
 const { cfg } = require('./constants.cjs');
+const { gemInfo } = require('./gem-catalog.cjs');
 
 const inventoryModule = require('../../items/inventory.cjs');
 const defsList = inventoryModule.itemDefinitions;
@@ -177,8 +178,8 @@ function setGems(item, gems) {
   const out = [];
   for (const gem of gems) {
     const id = clampInt(gem?.id ?? gem, 1, 2 ** 31 - 1);
-    const info = cfg.gems.catalog[id];
-    if (!info) return `Không phải đá quý khảm được (ví dụ 6101-6106).`;
+    const info = gemInfo(id);
+    if (!info) return `Không phải đá quý khảm được (ví dụ 6101-6106, đến loại 6: 6601-6606).`;
     out.push({ id, type: info.type, val: info.val });
   }
   if (out.length) item.gems = out;

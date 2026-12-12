@@ -182,6 +182,7 @@ function createActivitySystems({
     self: game.self,
     sheet: game.sheet,
     resources: game.resources,
+    onZhenqi: (ws) => game.meridian.qi(ws), // Hợp thành bảo thạch spends chân khí
   });
   // Ghép NL & bí kíp at Lôi Đại Thiết: fragments into manuals, mount skill books and formations.
   const fragmentMerge = require('../items/fragment-merge.cjs')({

@@ -117,7 +117,8 @@ its own system.
 | **Thiên sinh** (innate) | op 15, C704 | **implemented** | `innate` (byte: percent of the base stats, 0-100) |
 | **Thăng cấp** (ascend) | op 17, C717 | **implemented** | `ascend` (byte) |
 | **Tái tạo cường hóa** (restar) | op 2, C702 | **implemented** | `stars` (removes the highest empty star) |
-| Synth / GemMerge / GemAdvance | op 5/8/18, C709/712/713 | skipped | no local reward/stat tables were captured |
+| **Hợp thành bảo thạch** (GemMerge) | ops 8/16, C709 → S724 | **implemented** (LOCAL rules, `gemMerge`) | — (bag gems only) |
+| Synth / GemAdvance | op 5/18, C712/713 | skipped | no local reward/stat tables were captured |
 | Repair | C714/715 | skipped | durability is already a no-op here (every instance ships `dur 0`, `durMax 0`) |
 | Thần Binh (Hổ Dực 虎翼) wash | own packets 0x730-0x733 / 0x73a-0x73d (`m-than-binh`) | skipped | a separate packet family, not this one |
 | Thần Long Hộ Thân Phù reroll (`m-tay-luyen-than-long`) | — | skipped | that panel rerolls an amulet (护身符), part of the amulet system |
@@ -138,6 +139,13 @@ so none of this is dormant-for-the-mirror code.
 - Not offered: function 23 (`Refine`, window `eq-forge-two`: ops 12 Rows and 13 Values), because the
   server does not handle those ops. Function 19 (`Gem`) and 5 (`Synth`) belong
   to other NPCs.
+- **Gem window**: through the NPC **Hòa Trác** (1731, nickname "Đá Quý", Tương Dương 21,100). His S320
+  menu has one function row, id **19** (equipment-packets `Gem`), named "Công nghệ bảo thạch" (LOCAL).
+  The `npc:function` listener opens window `eq-gem` (`main/071-gem-view.js`, title "宝石工艺") with two
+  tabs. The first, "宝石合成" (gem merging), asks C700 info with op 8 (op 16 when "merge all" is
+  ticked) and starts with C709, answered by S724 (`equip-upgrade/gem-merge.cjs`, flow 6 below). The
+  second, "宝石镶嵌与摘除", only shows a help image. Inlay and removal run from the equipment tooltip
+  through C710/C711.
 
 ## Flows `equip-upgrade.cjs` implements
 
@@ -190,7 +198,25 @@ with the S722 that follows the player's answer. Thăng cấp, khảm ngọc and 
 5. **C710 GemInlay** `i16 slot · i32 equipId · i16 gemBagSlot · i32 gemId` → consume one gem from the bag, append
    `{id,type,val}` to `gems` (next free socket), **S722** `ok 1` (free, 100%, per the captured panel
    text "Khảm/ Tách đá quý không mất đồng và Chân khí"). **C711 GemRemove** `i16 slot · i32 equipId ·
-   u8 socket` → drop that socket, return the gem to the bag.
+   u8 socket` → drop that socket, return the gem to the bag. Any loại 1-6 gem (6N0x) inlays: it has
+   the type of its loại-1 gem in `gems.catalog` and that val × `gems.tierScale[N-1]` (LOCAL,
+   `equip-upgrade/gem-catalog.cjs`). Loại 7 (67xx) and Cấp 10 (68xx) gems are refused.
+6. **Hợp thành bảo thạch** (`equip-upgrade/gem-merge.cjs`), the gem window's merge tab:
+   - **C700** `u8 op · i16 slot · i32 itemId`, op 8 (op 16 with "merge all" ticked) → **S720** with
+     `op 8` always (the window drops any other op), `itemId` the gem, `rate` in percent, `cost` the
+     chân khí of every attempt this start makes, `count` the gems one attempt needs, `reward` the gem
+     one loại up (id + 100). A loại-6 gem or a non-gem gets a notice and no S720, so the start button
+     stays disabled.
+   - **C709** `i16 slot · i32 itemId · u8 all` → refused at once (notice + S724 `ok 0`, nothing spent,
+     no bar) without enough gems or chân khí, or for loại 6. Otherwise **S721** `op 8` plays
+     "#新宝石合成中" for `waitMs`, then each attempt rolls: a success turns `pieces` gems into one of
+     the next loại, a failure loses `failLoss` of them. A single merge makes one attempt from the
+     chosen stack; merge all makes `floor(all stacks / pieces)` attempts, the chosen stack first. The
+     chân khí is spent for every attempt; a full bag undoes the whole start.
+   - **S724** `u8 ok · i32 reward · i16 made · i32 itemId · i16 back · i16 remain · i16 slot`: `ok` is
+     at least one success, `back` the gems failed attempts returned, `remain` the source gems left in
+     the bag, `slot` the stack the window keeps (the chosen one if it still holds the gem, else
+     another stack of it, else the new gem's).
 
 The stat bonuses reach combat through `equip-upgrade.cjs bonuses(role)`, which `gameplay.cjs stats()`
 folds into the gear/passive sums the sheet (S380) and self-attr (S113) report, so the enhancement,
@@ -244,7 +270,18 @@ because the row count is the quality's (`ROWS_BY_QUALITY`). Values scale with th
 
 **Khảm ngọc**: free, 100%, up to 5 sockets. Gem → stat (LOCAL): 6101 Hồng Ngọc +30 atk, 6102 Mã Não
 +200 hp, 6103 Lam Thủy Tinh +100 mp, 6104 Phỉ Thúy +25 def, 6105 Trân Châu +18 dodge, 6106 Hắc Noãn
-+18 crit.
++18 crit. A loại-N gem multiplies that by `tierScale` = 1, 2, 4, 7, 11, 16 (loại 6 Hồng Ngọc +480 atk).
+
+**Hợp thành bảo thạch** (`gemMerge`): 3 gems of loại N → 1 of loại N+1, at most loại 6 (the window's
+"六品宝石为最高品级宝石"). A failure loses 1 of the 3 and returns 2. Keyed by the source loại:
+
+| source loại | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| success | 100% | 90% | 80% | 65% | 50% |
+| chân khí per attempt | 100 | 300 | 800 | 2 000 | 5 000 |
+
+Every instance is bound locally (`grant` has no bind flag), so "merge all" takes every stack of the
+gem; the window's bound/unbound label only says which stack the chosen one is.
 
 **Thiên sinh** (0-100%): `innate` is a percent of the base stats, as the client tooltip reads it
 (item-descriptions `$t`): each base stat > 0 gains `ceil(base × innate / 100)`, so 100% doubles the base

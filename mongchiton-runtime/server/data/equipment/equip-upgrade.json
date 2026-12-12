@@ -49,6 +49,8 @@
   "gems": {
     "_comment": "Khảm ngọc (gem socketing): inlay C710, remove C711. The captured panel text (m-da-quy) states socketing/removing costs no copper or Chân khí and is 100%. maxSockets is LOCAL (the client shows up to 6 socket cells; the achievement is at 5, so 5 sockets are offered here). Inlay consumes one gem from the bag and writes {id,type,val} into the next free socket (C710 `extra` picks a socket when empty, else the first free one). Remove (C711 `extra` = socket index) returns the gem to the bag. Gem -> stat is LOCAL. Gems 6101-6106 are real catalog ids.",
     "infoPacket": 700, "inlayPacket": 710, "removePacket": 711, "maxSockets": 5,
+    "_tierComment": "LOCAL. The catalog lists the loại-1 gems (61xx). A loại-N gem (6N0x, N = 1..6, the ids Hợp thành bảo thạch makes) has the type of its loại-1 gem and val = that val x tierScale[N-1]. Loại 7 (67xx) and Cấp 10 (68xx) gems stay out: the gem window names loại 6 the highest tier, and nothing here makes them.",
+    "tierScale": [1, 2, 4, 7, 11, 16],
     "catalog": {
       "6101": { "type": 1, "val": 30, "name": "Hồng Ngọc" },
       "6102": { "type": 7, "val": 200, "name": "Mã Não" },
@@ -56,6 +58,18 @@
       "6104": { "type": 2, "val": 25, "name": "Phỉ Thúy" },
       "6105": { "type": 4, "val": 18, "name": "Trân Châu" },
       "6106": { "type": 3, "val": 18, "name": "Hắc Noãn" }
+    }
+  },
+
+  "gemMerge": {
+    "_comment": "Hợp thành bảo thạch, the merge tab of the gem window (NPC Hòa Trác, function 19; main/071-gem-view.js). C700 info op 8 (op 16 with 'merge all' ticked; the window reads only op-8 replies), C709 start (i16 slot, i32 itemId, u8 all), S721 bar op 8, S724 result. Everything below is LOCAL, the operator's rules: `pieces` gems of loại N make one of loại N+1 (id + 100), up to maxTier (the window: 'Bảo thạch lục phẩm là cao nhất'). A single merge takes them from the chosen stack; merge all makes every attempt the bag's stacks of that gem allow and rolls each one. rate is a PERCENT, as the window shows it; zhenqi is the chân khí one attempt spends, success or failure. A failed attempt loses failLoss of its gems and returns the rest. Tiers are keyed by the source gem's loại.",
+    "op": 8, "opAll": 16, "pieces": 3, "failLoss": 1, "maxTier": 6,
+    "tiers": {
+      "1": { "rate": 100, "zhenqi": 100 },
+      "2": { "rate": 90,  "zhenqi": 300 },
+      "3": { "rate": 80,  "zhenqi": 800 },
+      "4": { "rate": 65,  "zhenqi": 2000 },
+      "5": { "rate": 50,  "zhenqi": 5000 }
     }
   },
 

@@ -36,11 +36,17 @@ const shopType = (npc) =>
 //      item menu of a grade-100 piece, not from the NPC.
 //   5  the synthesis window "Vật phẩm ghép" (equipment-packets `Synth`), whose "Ghép NL&bí kíp" tab
 //      combines fragments, served by fragment-merge.cjs. Lôi Đại Thiết (1708, nickname Ghép).
+//   19 the gem window "eq-gem" (equipment-packets `Gem`, main/071-gem-view.js): tabs Hợp thành bảo
+//      thạch (C700 info ops 8/16, C709 merge → S724), served by equip-upgrade/gem-merge.cjs, and
+//      Khảm nạm & tháo gỡ, a help image only. Inlay itself runs from the equipment tooltip through
+//      C710/C711 (gems.cjs).
+//      Hòa Trác (1731, nickname Đá Quý).
 // The row names are LOCAL: the original S320 menus were not captured.
 const NPC_FUNCTIONS = Object.freeze([
   { title: 'Thủ Khố', id: 8, name: 'Mở kho đồ' },
   { title: 'Cường Hóa', id: 6, name: 'Cường hóa trang bị' },
   { title: 'Ghép', id: 5, name: 'Ghép nguyên liệu & bí kíp' },
+  { title: 'Đá Quý', id: 19, name: 'Công nghệ bảo thạch' },
 ]);
 const npcFunction = (npc) =>
   NPC_FUNCTIONS.find((entry) => npc.nickname === entry.title || npc.name === entry.title);

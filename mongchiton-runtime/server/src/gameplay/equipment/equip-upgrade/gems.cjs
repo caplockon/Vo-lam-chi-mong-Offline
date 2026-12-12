@@ -1,6 +1,7 @@
 // Khảm ngọc: setting and removing gems.
 const { cfg, OP_GEM_INLAY } = require('./constants.cjs');
 const { wearable } = require('./bonuses.cjs');
+const { gemInfo } = require('./gem-catalog.cjs');
 
 function createGems({ save, inventory, notice, itemAt, spend, refresh, result }) {
   // ---- Khảm ngọc (gem inlay / remove) ----------------------------------------------------------
@@ -12,7 +13,7 @@ function createGems({ save, inventory, notice, itemAt, spend, refresh, result })
       result(ws, OP_GEM_INLAY, 0, slot);
       return;
     }
-    const info = cfg.gems.catalog[gemId];
+    const info = gemInfo(gemId);
     if (!info) {
       notice(ws, 'Vật phẩm này không phải đá quý khảm được.');
       result(ws, OP_GEM_INLAY, 0, slot);
