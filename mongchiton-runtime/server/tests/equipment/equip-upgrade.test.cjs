@@ -1197,3 +1197,27 @@ test('the reroll answer keeps answering at once', () => {
   assert.equal(fixture.waiting.length, 0);
   assert.equal(fixture.packets.filter((packet) => packet.id === 722).length, 1);
 });
+
+// Among Hộ Thân Phù, only Thần Long Phù (113601) and Truyền Thuyết - Thần Long Phù (113701) take gems:
+// the client's tooltip lists gems for those two ids alone (main/065-inlay-view.js NUMBERS24).
+test('a Thần Long Phù takes a gem; a lower Hộ Thân Phù does not', () => {
+  const THAN_LONG_PHU = 113601,
+    PHUC_HO_PHU = 113101;
+  for (const [amulet, ok] of [
+    [THAN_LONG_PHU, 1],
+    [PHUC_HO_PHU, 0],
+  ]) {
+    // Arrange: the amulet worn at slot 13, a Hồng Ngọc in the bag
+    const fixture = harness([
+      { slot: 13, id: amulet, count: 1 },
+      { slot: 100, id: 6101, count: 1 },
+    ]);
+
+    // Act
+    fixture.m.handle(fixture.ws, 710, inlayBody(13, amulet, 100, 6101));
+
+    // Assert
+    assert.equal(readResult(fixture.last(722).b).ok, ok, `amulet ${amulet}`);
+    assert.equal(fixture.count(6101), 1 - ok, `amulet ${amulet}: gem spent only on success`);
+  }
+});

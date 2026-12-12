@@ -121,37 +121,39 @@ function equipForge(role, input) {
   return `Đã rèn ${itemName(item.id)} (ô ${slot}): ${done.join(', ')}.`;
 }
 
-// Hộ Thân Phù: set the worn grade, the legendary refine and (optionally) fill it with top Xá Lợi.
+// Hộ Thân Phù: wear one of the given grade (6-8 are the Thần Long tier) and optionally fill it with
+// top Xá Lợi.
 function amulet(role, input) {
   const grade = int(input.grade, 0, amuletState.MAX_GRADE, 'Cấp Hộ Thân Phù');
-  const amulet = amuletState.init(role);
-  amulet.grade = grade;
-  if (grade < amuletState.MAX_GRADE) amulet.legend = false;
-  if (input.legend !== undefined) {
-    if (input.legend === true && grade < amuletState.MAX_GRADE)
-      throw new AdminError(`Thần Long truyền thuyết cần Hộ Thân Phù cấp ${amuletState.MAX_GRADE}.`);
-    amulet.legend = input.legend === true;
-  }
+  // The grade is the worn Hộ Thân Phù's, so set it by wearing one of that grade (0 takes it off).
+  const amulet = amuletState.wear(role, grade);
   if (input.relics !== undefined) {
     const relicCount = int(input.relics, 0, 5, 'Số Xá Lợi khảm');
     const skills = amuletState.SKILLS,
       relics = amuletState.RELICS;
     const top = relics[relics.length - 1];
-    amulet.relics = Array.from({ length: Math.min(relicCount, skills.length) }, (_, i) => ({
-      id: top.id,
-      skill: skills[i].id,
-      level: top.grade,
-    }));
+    const worn = (role.inventory?.slots || []).find((item) => item.slot === amuletState.WORN_SLOT);
+    if (!worn && relicCount > 0) throw new AdminError('Cần đeo Hộ Thân Phù để khảm Xá Lợi.');
+    if (worn && relicCount > amuletState.capacity(worn.id))
+      throw new AdminError(
+        `Hộ Thân Phù này chỉ khảm được ${amuletState.capacity(worn.id)} Xá Lợi (Thần Long Phù khảm đá quý).`,
+      );
+    if (worn)
+      worn.amuletRelics = Array.from({ length: Math.min(relicCount, skills.length) }, (_, i) => ({
+        id: top.id,
+        skill: skills[i].id,
+        level: top.grade,
+      }));
   }
-  return `Hộ Thân Phù → cấp ${amulet.grade}${amulet.legend ? ' (truyền thuyết)' : ''}, ${amulet.relics.length} Xá Lợi.`;
+  const embedded = amuletState.wornRelics(role).length;
+  return `Hộ Thân Phù → cấp ${amulet.grade}, ${embedded} Xá Lợi.`;
 }
 function amuletSummary(role) {
   const amulet = amuletState.init(role);
   return {
     grade: amulet.grade,
     max: amuletState.MAX_GRADE,
-    legend: amulet.legend === true,
-    relics: amulet.relics.length,
+    relics: amuletState.wornRelics(role).length,
   };
 }
 

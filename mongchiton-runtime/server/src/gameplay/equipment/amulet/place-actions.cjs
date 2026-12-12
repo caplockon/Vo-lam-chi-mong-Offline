@@ -3,15 +3,25 @@ const {
   rules,
   RELICS,
   SKILLS,
+  AMULET_IDS,
+  AMULET_BY_GRADE,
   RELIC_IDS,
   RELIC_BY_GRADE,
-  MAX_GRADE,
+  THAN_LONG_PHU,
   LUCK_PCT,
   LUCK_MAX,
   MAT,
   KIND,
 } = require('./tables.cjs');
-const { init, skillName, randomSkill } = require('./state.cjs');
+const {
+  amuletAt,
+  relicsOf,
+  init,
+  canGhep,
+  thanLongBlocker,
+  skillName,
+  randomSkill,
+} = require('./state.cjs');
 
 function createPlaceActions({
   inventory,
@@ -25,14 +35,17 @@ function createPlaceActions({
   changed,
   refuse,
 }) {
-  function advanceAmulet(ws) {
+  // Advances the Hộ Thân Phù item in the frame (worn or in the bag) in place: a success swaps its id
+  // for the next grade's, so a worn one stays worn and the stats follow through init().
+  function advanceAmulet(ws, id, slot) {
     const role = ws.role,
-      state = init(role);
-    if (state.grade < 1) return refuse(ws, KIND.AMULET, 'Hãy đeo Hộ Thân Phù trước khi thăng cấp.');
-    if (state.grade >= MAX_GRADE)
-      return refuse(ws, KIND.AMULET, 'Hộ Thân Phù đã đạt cấp cao nhất.');
-    const step = rules.amuletAdvance,
-      grade = state.grade;
+      state = init(role),
+      amulet = amuletAt(role, slot);
+    if (!amulet || amulet.id !== id) return refuse(ws, KIND.AMULET, 'Hãy bỏ Hộ Thân Phù vào.');
+    const grade = AMULET_IDS.get(id);
+    if (!canGhep(id))
+      return refuse(ws, KIND.AMULET, 'Thánh Long Phù là hộ phù cao nhất có thể ghép.');
+    const step = rules.amuletAdvance;
     const err = takeItems(role, [[MAT.tuLinhChau, step.need[grade] | 0]]);
     if (err) return refuse(ws, KIND.AMULET, err);
     if ((role.copper || 0) < (step.copper[grade] | 0))
@@ -40,13 +53,13 @@ function createPlaceActions({
     role.copper -= step.copper[grade] | 0;
     const rate = Math.min(100, (step.rate[grade] | 0) + state.luck);
     if (random() * 100 < rate) {
-      state.grade = grade + 1;
+      amulet.id = AMULET_BY_GRADE.get(grade + 1);
       state.luck = 0;
-      notice(ws, 'Hộ Thân Phù thăng cấp thành ' + state.grade + '.');
-      result(ws, KIND.AMULET, true);
+      notice(ws, 'Hộ Thân Phù thăng cấp thành ' + (grade + 1) + '.');
+      result(ws, KIND.AMULET, true, slot);
     } else {
       state.luck = Math.min(step.luckCap, state.luck + step.luckGain);
-      result(ws, KIND.AMULET, false);
+      result(ws, KIND.AMULET, false, slot);
     }
     changed(ws);
   }
@@ -108,19 +121,23 @@ function createPlaceActions({
     } else result(ws, KIND.RESET, false);
     changed(ws);
   }
-  function refineThanLong(ws) {
+  // Thần Long: the captured recipe turns the Thánh Long Phù in the frame (worn or in the bag) into a
+  // Thần Long Phù in place, so a worn one stays worn. Its five Xá Lợi are spent with it.
+  function refineThanLong(ws, id, slot) {
     const role = ws.role,
-      state = init(role);
-    if (state.grade < MAX_GRADE)
-      return refuse(ws, KIND.THANLONG, 'Chỉ Thần Long Phù (cấp cao nhất) mới luyện được.');
-    if (state.legend) return refuse(ws, KIND.THANLONG, 'Thần Long Phù đã luyện truyền thuyết.');
-    // "Thánh Long Phù khảm đủ 5 Xá Lợi (loại 10) mới có thể tạo ra hộ phù cấp cao nhất".
-    const top = state.relics.filter((x) => x.level >= RELICS.length).length;
-    if (top < 5)
-      return refuse(ws, KIND.THANLONG, 'Cần khảm đủ 5 Xá Lợi Tử cấp ' + RELICS.length + '.');
-    state.legend = true;
-    notice(ws, 'Thần Long Phù đã luyện thành truyền thuyết.');
-    result(ws, KIND.THANLONG, true);
+      amulet = amuletAt(role, slot),
+      recipe = rules.thanLong;
+    if (!amulet || amulet.id !== id) return refuse(ws, KIND.THANLONG, 'Hãy bỏ phù vào.');
+    const blocker = thanLongBlocker(amulet);
+    if (blocker) return refuse(ws, KIND.THANLONG, blocker);
+    if ((role.copper || 0) < recipe.copper) return refuse(ws, KIND.THANLONG, 'Không đủ đồng.');
+    const err = takeItems(role, [[MAT.tuLinhChau, recipe.need]]);
+    if (err) return refuse(ws, KIND.THANLONG, err);
+    role.copper -= recipe.copper;
+    amulet.id = THAN_LONG_PHU;
+    amulet.amuletRelics = []; // the five Xá Lợi are part of the recipe
+    notice(ws, 'Đúc thành công Thần Long Phù.');
+    result(ws, KIND.THANLONG, true, slot);
     changed(ws);
   }
 

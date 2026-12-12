@@ -18,6 +18,7 @@ const {
   AMULET_BY_GRADE,
   RELIC_BY_GRADE,
   MAX_GRADE,
+  THAN_LONG_PHU,
   C_REQ,
   S_INLAY,
   S_QUERY,
@@ -28,7 +29,20 @@ const {
   PROGRESS_MS,
   items,
 } = require('./amulet/tables.cjs');
-const { init, capacity, randomSkill, add, skillLevels } = require('./amulet/state.cjs');
+const {
+  WORN_SLOT,
+  amuletAt,
+  relicsOf,
+  wornRelics,
+  init,
+  canGhep,
+  thanLongBlocker,
+  wear,
+  capacity,
+  ensureRelicSkill,
+  add,
+  skillLevels,
+} = require('./amulet/state.cjs');
 const { createPlaceActions } = require('./amulet/place-actions.cjs');
 
 module.exports = function createAmulet({
@@ -65,16 +79,17 @@ module.exports = function createAmulet({
   // per-instance item attributes, so it keeps that one local field on the bag instance and assigns
   // it the first time the relic is handled. Flagged in docs/PROTOCOL-HO-PHU.md.
   function relicSkill(item) {
-    if (!item.amuletSkill || !SKILLS.some((skill) => skill.id === item.amuletSkill))
-      item.amuletSkill = randomSkill(random);
+    ensureRelicSkill(item, random);
     return item.amuletSkill;
   }
 
+  // The inlay of the Hộ Thân Phù at `slot` (worn or in the bag): its own capacity and Xá Lợi.
   function inlay(ws, slot = 0) {
-    const state = init(ws.role);
+    const amulet = amuletAt(ws.role, slot),
+      relics = relicsOf(amulet);
     send(ws, S_INLAY, (writer) => {
-      writer.i16(slot).u8(capacity(state.grade)).u8(state.relics.length);
-      for (const relic of state.relics)
+      writer.i16(slot).u8(capacity(amulet?.id)).u8(relics.length);
+      for (const relic of relics)
         writer.i32(relic.id).i32(relic.skill).u8(Math.min(255, relic.level));
     });
   }
@@ -106,23 +121,27 @@ module.exports = function createAmulet({
     onChange(ws);
   }
 
-  // Place-in-frame (op 4): previews the next operation and its cost/rate for the given kind.
+  // Place-in-frame (op 4): previews the next operation and its cost/rate for the given kind. Amulet
+  // kinds work on the Hộ Thân Phù the client put in the frame, worn (slot 13) or in the bag.
   function place(ws, kind, id, slot) {
     const role = ws.role,
       state = init(role);
     if (kind === KIND.AMULET || kind === KIND.THANLONG) {
-      if (!AMULET_IDS.has(id)) return query(ws, kind, false);
-      const grade = state.grade;
-      if (kind === KIND.THANLONG)
-        return query(ws, kind, grade >= MAX_GRADE && !state.legend, {
+      const amulet = amuletAt(role, slot);
+      if (!amulet || amulet.id !== id) return query(ws, kind, false);
+      const grade = AMULET_IDS.get(id);
+      if (kind === KIND.THANLONG) {
+        const recipe = rules.thanLong;
+        return query(ws, kind, !thanLongBlocker(amulet), {
           id,
-          cost: 0,
-          need: 0,
-          rate: 100,
-          next: id,
+          cost: recipe.copper,
+          need: recipe.need,
+          rate: recipe.rate,
+          next: THAN_LONG_PHU,
           slot,
         });
-      if (grade < 1 || grade >= MAX_GRADE) return query(ws, kind, false);
+      }
+      if (!canGhep(id)) return query(ws, kind, false);
       const step = rules.amuletAdvance;
       return query(ws, kind, true, {
         id,
@@ -178,28 +197,31 @@ module.exports = function createAmulet({
 
   function embed(ws, amuletId, amuletSlot, relicId, relicSlot) {
     const role = ws.role,
-      state = init(role);
-    if (state.grade <= 0) return notice(ws, 'Chưa có Hộ Thân Phù để khảm.');
-    if (state.relics.length >= capacity(state.grade))
-      return notice(ws, 'Hộ Thân Phù đã khảm đủ Xá Lợi Tử.');
+      amulet = amuletAt(role, amuletSlot);
+    if (!amulet || amulet.id !== amuletId) return notice(ws, 'Chưa có Hộ Thân Phù để khảm.');
+    const relics = relicsOf(amulet);
+    if (!capacity(amuletId)) return notice(ws, 'Thần Long Phù không khảm được Xá Lợi.');
+    if (relics.length >= capacity(amuletId)) return notice(ws, 'Hộ Thân Phù đã khảm đủ Xá Lợi Tử.');
     const item = slotOf(role, relicSlot);
     if (!item || item.id !== relicId || !RELIC_IDS.has(relicId))
       return notice(ws, 'Vật phẩm này không phải Xá Lợi.');
     const skill = relicSkill(item);
-    if (state.relics.some((x) => x.skill === skill))
+    if (relics.some((x) => x.skill === skill))
       return notice(ws, 'Chỉ khảm Xá Lợi tăng loại võ công khác nhau.');
     if (takeItems(role, [[relicId, 1]])) return notice(ws, 'Vật phẩm này không phải Xá Lợi.');
-    state.relics.push({ id: relicId, skill, level: RELIC_IDS.get(relicId) });
+    amulet.amuletRelics = [...relics, { id: relicId, skill, level: RELIC_IDS.get(relicId) }];
     changed(ws);
     inlay(ws, amuletSlot);
   }
   function remove(ws, amuletId, amuletSlot, index) {
     const role = ws.role,
-      state = init(role);
-    if (index < 0 || index >= state.relics.length) return;
-    const relic = state.relics[index];
+      amulet = amuletAt(role, amuletSlot);
+    if (!amulet || amulet.id !== amuletId) return;
+    const relics = relicsOf(amulet);
+    if (index < 0 || index >= relics.length) return;
+    const relic = relics[index];
     if (!inventory.grant(role, relic.id, 1)) return notice(ws, 'Túi đồ đã đầy.');
-    state.relics.splice(index, 1);
+    amulet.amuletRelics = relics.filter((_, at) => at !== index);
     changed(ws);
     inlay(ws, amuletSlot);
   }
@@ -234,10 +256,10 @@ module.exports = function createAmulet({
         itemId = body.readInt32BE(2),
         slot = body.readInt16BE(6),
         luck = body.readInt16BE(8);
-      if (kind === KIND.AMULET) advanceAmulet(ws);
+      if (kind === KIND.AMULET) advanceAmulet(ws, itemId, slot);
       else if (kind === KIND.RELIC) advanceRelic(ws, itemId, slot);
       else if (kind === KIND.RESET) resetRelic(ws, itemId, slot, luck);
-      else if (kind === KIND.THANLONG) refineThanLong(ws);
+      else if (kind === KIND.THANLONG) refineThanLong(ws, itemId, slot);
     }
     return true;
   }
@@ -248,34 +270,21 @@ module.exports = function createAmulet({
     skillLevels,
     handle,
     inlay,
-    // Using a Hộ Thân Phù item equips it: role.amulet.grade jumps to the item's grade if higher.
-    use(ws, item) {
-      if (!AMULET_IDS.has(item.id)) return false;
-      const state = init(ws.role),
-        grade = AMULET_IDS.get(item.id);
-      if (grade <= state.grade) {
-        notice(ws, 'Hộ Thân Phù hiện tại đã tốt hơn.');
-        return true;
-      }
-      item.count--;
-      state.grade = grade;
-      state.legend = false;
-      changed(ws);
-      notice(ws, 'Đã đeo Hộ Thân Phù cấp ' + grade + '.');
-      return true;
-    },
-    // Admin: set grade / legend / relics directly.
-    set(role, { grade, legend, relics } = {}) {
-      const state = init(role);
-      if (grade !== undefined) state.grade = Math.max(0, Math.min(MAX_GRADE, grade | 0));
-      if (legend !== undefined) state.legend = !!legend && state.grade >= MAX_GRADE;
-      if (Array.isArray(relics)) state.relics = relics;
+    // Admin: set grade / relics directly.
+    set(role, { grade, relics } = {}) {
+      const state = grade === undefined ? init(role) : wear(role, Math.max(0, grade | 0));
+      const worn = amuletAt(role, WORN_SLOT);
+      if (Array.isArray(relics) && worn) worn.amuletRelics = relics;
       return init(role);
     },
     login: () => {},
   };
 };
 module.exports.init = init;
+module.exports.wear = wear;
+module.exports.wornRelics = wornRelics;
+module.exports.WORN_SLOT = WORN_SLOT;
+module.exports.capacity = capacity;
 module.exports.add = add;
 module.exports.skillLevels = skillLevels;
 module.exports.items = items;

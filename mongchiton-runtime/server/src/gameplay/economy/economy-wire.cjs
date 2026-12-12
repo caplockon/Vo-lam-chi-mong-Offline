@@ -44,7 +44,7 @@ function writeRecord(writer, item, slot = item.slot) {
     .i32(item.id)
     .i32(item.count || 1)
     .u8(item.quality ?? assets.quality(item.id))
-    .u8(item.bind ? 1 : 0);
+    .u8(inv.itemFlags(item, !!item.bind));
   inv.writeInstanceTail(writer, item);
   return writer;
 }

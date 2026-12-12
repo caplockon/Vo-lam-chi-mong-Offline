@@ -1,12 +1,20 @@
 // Numeric increments are transcribed from the shipped skill descriptions.
-// A learned skill's level, plus the levels Dịch Cân Kinh (+N on Cách Không Độ Khí / Từ Hàng Phổ Độ)
-// and Giáng Long Thập Bát Chưởng ("Tầng võ học cộng thêm") add on top of it.
+// A learned skill's level, plus the levels Dịch Cân Kinh (+N on Cách Không Độ Khí / Từ Hàng Phổ Độ),
+// Giáng Long Thập Bát Chưởng ("Tầng võ học cộng thêm") and the worn Hộ Thân Phù (each embedded Xá
+// Lợi's level on its võ công, thanLongAppend on all of them) add on top of it.
 const kungfuBonus = (role, id) =>
   require('../gameplay/martial-arts/dich-can-kinh.cjs').skillBonus(role, id) +
-  require('../gameplay/martial-arts/giang-long.cjs').skillBonus(role, id);
-function level(role, id) {
+  require('../gameplay/martial-arts/giang-long.cjs').skillBonus(role, id) +
+  (require('../gameplay/equipment/amulet/state.cjs').skillLevels(role)[id] || 0);
+const learned = (role, id) => {
   const level = role.known?.[id]?.level;
-  return Number.isSafeInteger(level) && level > 0 ? level + kungfuBonus(role, id) : 0;
+  return Number.isSafeInteger(level) && level > 0 ? level : 0;
+};
+// The levels a learned skill gets on top of its own: what S1406 Append shows as "+N".
+const bonus = (role, id) => (learned(role, id) ? kungfuBonus(role, id) : 0);
+function level(role, id) {
+  const base = learned(role, id);
+  return base ? base + kungfuBonus(role, id) : 0;
 }
 function passiveStats(role) {
   return {
@@ -28,4 +36,4 @@ function drainAmount(role, victim, damage) {
 function roll(chance, random = Math.random) {
   return chance > 0 && random() < Math.min(1, chance);
 }
-module.exports = { level, passiveStats, drainAmount, roll };
+module.exports = { level, bonus, passiveStats, drainAmount, roll };

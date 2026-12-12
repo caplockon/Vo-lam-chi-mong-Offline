@@ -1,5 +1,6 @@
 // Outgoing packets about the player's own character: sheet, HUD, resources, skill catalog and look.
 const timing = require('../../combat/timing.cjs');
+const { bonus: skillBonus } = require('../../combat/skill-stats.cjs');
 const { definitions, byId, chuongMp } = require('./skill-catalog.cjs');
 const { requiredExp } = require('../character/progression.cjs');
 const appearance = require('../character/appearance.cjs');
@@ -42,6 +43,9 @@ function createPlayerPackets({ send, world, game }) {
     info(ws);
     // Every worn-gear change (equip, unequip, upgrade) ends in sheet(); S1214 goes out only on a change.
     game.equipSets.sync(ws);
+    // So does every Hộ Thân Phù change: resend S1406 when the skill bonuses moved. Before state() has
+    // sent the first one (login), it waits for state().
+    if (ws.skillAppend !== undefined) append(ws, { onlyIfChanged: true });
   }
   function info(ws) {
     let role = ws.role,
@@ -150,7 +154,24 @@ function createPlayerPackets({ send, world, game }) {
           .i32(0)
           .u8(key.level >= role.level ? 1 : 0);
     });
+    append(ws);
     showLook(ws);
+  }
+  // S1406 Append (character/skill-tree/1-track-view.js): u8 n · n × (i32 skill, u16 levels). The
+  // levels each learned skill gets on top of its own (worn Hộ Thân Phù, Dịch Cân Kinh, Giáng Long);
+  // the client shows them as "200+10". Sent with every state(), so an emptied list clears the old
+  // bonus; sheet() sends it only when it changed (ws.skillAppend holds the last one sent).
+  function append(ws, { onlyIfChanged = false } = {}) {
+    const bonuses = Object.keys(ws.role.known)
+      .map((id) => [+id, Math.min(0xffff, skillBonus(ws.role, +id))])
+      .filter(([, levels]) => levels > 0);
+    const sent = JSON.stringify(bonuses);
+    if (onlyIfChanged && sent === ws.skillAppend) return;
+    ws.skillAppend = sent;
+    send(ws, 1406, (writer) => {
+      writer.u8(bonuses.length);
+      for (const [id, levels] of bonuses) writer.i32(id).u16(levels);
+    });
   }
   // S116: how the character looks, to everyone who sees it.
   function showLook(ws) {

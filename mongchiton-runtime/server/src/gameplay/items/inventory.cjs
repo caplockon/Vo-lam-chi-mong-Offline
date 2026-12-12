@@ -21,7 +21,14 @@ const {
   defById,
   qualityOf,
 } = require('./inventory/catalog.cjs');
-const { presetTail, fits, bodyPosition, writeInstanceTail } = require('./inventory/item-rules.cjs');
+const {
+  presetTail,
+  fits,
+  bodyPosition,
+  itemFlags,
+  writeInstanceTail,
+} = require('./inventory/item-rules.cjs');
+const { ensureRelicSkill } = require('../equipment/amulet/state.cjs');
 
 module.exports = function inventory({
   send,
@@ -92,6 +99,9 @@ module.exports = function inventory({
   function snapshot(ws) {
     init(ws.role);
     const inv = ws.role.inventory;
+    // A Xá Lợi's record shows its võ công, so a relic that has none yet gets it before it is sent.
+    const picked = inv.slots.map((item) => ensureRelicSkill(item)).some(Boolean);
+    if (picked) save();
     defineItems(
       ws,
       inv.slots.filter((item) => item.slot >= 100).map((item) => item.id),
@@ -102,7 +112,7 @@ module.exports = function inventory({
         .u8(inv.pages)
         .u16(inv.slots.filter((item) => item.slot >= 100).length);
       for (const item of inv.slots.filter((item) => item.slot >= 100)) {
-        writer.i16(item.slot).i32(item.id).i32(item.count).u8(qualityOf(item)).u8(1);
+        writer.i16(item.slot).i32(item.id).i32(item.count).u8(qualityOf(item)).u8(itemFlags(item));
         writeInstanceTail(writer, item);
       }
     });
@@ -116,7 +126,7 @@ module.exports = function inventory({
     send(ws, 241, (writer) => {
       writer.u8(1).u8(1).u16(worn.length);
       for (const item of worn) {
-        writer.i16(item.slot).i32(item.id).i32(1).u8(qualityOf(item)).u8(1);
+        writer.i16(item.slot).i32(item.id).i32(1).u8(qualityOf(item)).u8(itemFlags(item));
         writeInstanceTail(writer, item);
       }
     });
@@ -432,7 +442,7 @@ module.exports = function inventory({
       .i32(item.id)
       .i32(item.count || 1)
       .u8(qualityOf(item))
-      .u8(1);
+      .u8(itemFlags(item));
     writeInstanceTail(writer, item);
   }
   function mountGear(ws, mount, slot, equip) {
@@ -552,6 +562,7 @@ module.exports.itemDefinitions = defs;
 module.exports.coreDefinitions = coreDefs;
 // Exported so equip-upgrade.cjs and its tests can read/emit the same variable-length instance record.
 module.exports.writeInstanceTail = writeInstanceTail;
+module.exports.itemFlags = itemFlags;
 // The catalog layering (captured > publisher > project), the client's wear rule and the preset forge
 // state of a fresh instance, shared with the admin panel and the tests.
 module.exports.layerCatalog = layerCatalog;

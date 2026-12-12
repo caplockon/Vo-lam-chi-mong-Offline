@@ -18,6 +18,18 @@ const LUCK_PCT = data.luckStonePercent || 3;
 const LUCK_MAX = Math.min(9, data.luckStoneMax || 9);
 const THANLONG_APPEND = data.thanLongAppend || 15;
 const THANLONG_LEGEND = data.thanLongLegendAppend || 20;
+// Ghép (refine kind 1) makes only the `amulets` grades; the client's frame (main/065-inlay-view.js
+// `ald`) accepts nothing else. Its top one, Thánh Long Phù, goes on only through Thần Long (kind 4),
+// which turns it into the first `special` grade, Thần Long Phù. The client tooltip adds
+// thanLongLegendAppend for Truyền Thuyết - Thần Long Phù alone, by this id.
+const GHEP_IDS = new Map((data.amulets || []).map((amulet) => [amulet.id, amulet.grade]));
+const THANH_LONG_PHU = [...GHEP_IDS].sort((left, right) => right[1] - left[1])[0]?.[0]; // 113501
+const THAN_LONG_IDS = new Set((data.special || []).map((amulet) => amulet.id));
+const THAN_LONG_PHU = (data.special || []).slice().sort((l, r) => l.grade - r.grade)[0]?.id; // 113601
+const LEGEND_THAN_LONG = 113701; // Truyền Thuyết - Thần Long Phù
+// The Hộ Thân Phù that take gems instead of Xá Lợi: the client's tooltip lists gems for these ids
+// alone (main/065-inlay-view.js NUMBERS24).
+const GEM_AMULETS = new Set([113601, 113701]);
 const MAT = rules.materials;
 
 // Client opcodes. C = client -> server, S = server -> client.
@@ -80,6 +92,12 @@ module.exports = {
   LUCK_MAX,
   THANLONG_APPEND,
   THANLONG_LEGEND,
+  GHEP_IDS,
+  THANH_LONG_PHU,
+  THAN_LONG_IDS,
+  THAN_LONG_PHU,
+  LEGEND_THAN_LONG,
+  GEM_AMULETS,
   MAT,
   C_REQ,
   S_INLAY,
