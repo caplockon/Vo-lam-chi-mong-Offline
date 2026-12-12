@@ -1,6 +1,9 @@
 {
   "_comment": "LOCAL balance for the equipment-upgrade systems (Cường hóa / Khảm ngọc / Tẩy luyện / Thiên sinh / Thăng cấp). The original server-side formulas were NOT captured (the client carries only the panel text and the opcode tables; see docs/PROTOCOL-REN-TRANG-BI.md). Every curve below is this server's own, flagged LOCAL exactly like the EXP, respawn and Đồ Đằng engrave rules. Design intent (from the task): difficulty rises with level (more materials, more copper, lower success at higher levels) and the stat gain per level rises too (higher levels give larger bonuses). Success rates are per ten-thousand, the unit the captured weapon.json upgrade rows use. Material and gem item ids are REAL catalog ids; where the exact captured id is absent from the local catalog a substitute is used and named in materialNote.",
 
+  "_waitComment": "LOCAL: Cường hóa, Tái tạo cường hóa, Tái tạo thuộc tính and Thiên sinh first play the client's progress bar (S721, progress-bar.cjs) for waitMs; the roll happens when it ends.",
+  "waitMs": 1500,
+
   "optTypes": {
     "_comment": "opts / gems carry a 1-byte attribute type, numbered by the client (chunk-QG56HPWB; 5 is attack speed, not modelled). The code reads them from src/catalog/gear-options.cjs.",
     "1": "atk", "2": "def", "3": "crit", "4": "dodge", "7": "hp", "8": "mp", "9": "pp"

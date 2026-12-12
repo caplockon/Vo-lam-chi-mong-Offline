@@ -141,6 +141,17 @@ so none of this is dormant-for-the-mirror code.
 
 ## Flows `equip-upgrade.cjs` implements
 
+**Loading bar (LOCAL).** C701 Cường hóa, C702 Tái tạo cường hóa, C703 Tái tạo thuộc tính and C704 Thiên
+sinh first send
+**S721 Bar** `op · waitMs` (1500 ms, `equip-upgrade.json` `waitMs`). The forge tab whose op it is
+shows its own wait bar ("EquipStrengthen#装备强化中", "ResetStrengthenLevel#强化等级重置中",
+"#附加属性重置中", "#天生属性强化中") and stays covered until S722. The flows below run only when the bar ends
+(`progress-bar.cjs`, shared with Lôi Đại Thiết's fragment combining). Nothing is decided or spent
+before that, leaving mid-bar costs nothing, and another start during the bar is ignored. If the bag
+can no longer pay when the bar ends, the refusal notice goes out with an S722 `ok 0` to clear the
+cover. A successful Tái tạo thuộc tính answers with its S723 confirm dialog, and the cover clears
+with the S722 that follows the player's answer. Thăng cấp, khảm ngọc and the C708 answer have no bar.
+
 1. **C700 Info** `u8 op · i16 slot · i32 extra` → **S720** with the op's `rate`, copper `cost`,
    `material`, `count`, `reward 0` and `extra` = the item's current level. Ops 1/2/3/15/17 and the gem
    op 11 are answered; op 14 belongs to `tuteng.cjs` (which runs first), every other op falls through.

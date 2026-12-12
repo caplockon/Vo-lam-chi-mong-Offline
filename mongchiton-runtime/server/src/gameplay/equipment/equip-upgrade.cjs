@@ -54,6 +54,7 @@ const {
 } = require('./equip-upgrade/bonuses.cjs');
 const { createReroll, rerollRate } = require('./equip-upgrade/reroll.cjs');
 const { createGems } = require('./equip-upgrade/gems.cjs');
+const { createProgressBar } = require('./progress-bar.cjs');
 
 module.exports = function createEquipUpgrade({
   send,
@@ -63,7 +64,9 @@ module.exports = function createEquipUpgrade({
   sheet,
   resources,
   random = Math.random,
+  schedule,
 }) {
+  const bar = createProgressBar({ send, schedule });
   const notice = (ws, sum) => send(ws, 112, (writer) => writer.u8(1).str(sum));
   const bag = (role) => role.inventory?.slots || [];
   const itemAt = (role, slot) => bag(role).find((item) => item.slot === slot);
@@ -346,6 +349,23 @@ module.exports = function createEquipUpgrade({
     result,
   });
 
+  // Cường hóa, Tái tạo cường hóa, Tái tạo thuộc tính and Thiên sinh play the progress bar first and
+  // roll when it ends (progress-bar.cjs). An action that refuses then (the bag changed during the
+  // bar) has sent its notice; strengthen, restar and innate send no result on refusal, so it is sent
+  // here to clear the client's cover. A successful reroll answers with its confirm dialog instead of
+  // a result. C704 has no lucky byte; innate() ignores the argument.
+  const barredActions = {
+    [C_STRENGTHEN]: { op: OP_STRENGTHEN, action: strengthen },
+    [C_RESTAR]: { op: OP_RESTAR, action: restar },
+    [C_REROLL]: { op: OP_REROLL, action: reroll },
+    [C_INNATE]: { op: OP_INNATE, action: innate },
+  };
+  function startWithBar(ws, { op, action }, slot, luckyCount) {
+    bar.play(ws, op, cfg.waitMs, () => {
+      if (action(ws, slot, luckyCount) === false) result(ws, op, false, slot);
+    });
+  }
+
   function handle(ws, id, body) {
     if (id === C_INFO) {
       if (body.length !== 7) throw Error('equip info length');
@@ -369,11 +389,12 @@ module.exports = function createEquipUpgrade({
       return true;
     }
     const slot = body.readInt16BE(0);
-    if (id === C_STRENGTHEN) strengthen(ws, slot, body[6]);
-    else if (id === C_RESTAR) restar(ws, slot, body[6]);
-    else if (id === C_INNATE) innate(ws, slot);
-    else if (id === C_REROLL) reroll(ws, slot, body[6]);
-    else if (id === C_GEM_INLAY) gemInlay(ws, slot, body.readInt32BE(8), body.readInt16BE(6));
+    const barred = barredActions[id];
+    if (barred) {
+      startWithBar(ws, barred, slot, body[6]);
+      return true;
+    }
+    if (id === C_GEM_INLAY) gemInlay(ws, slot, body.readInt32BE(8), body.readInt16BE(6));
     else if (id === C_GEM_REMOVE) gemRemove(ws, slot, body[6]);
     return true;
   }

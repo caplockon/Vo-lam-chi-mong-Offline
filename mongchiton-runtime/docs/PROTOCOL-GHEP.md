@@ -37,7 +37,8 @@ advance, the experience-box tab) are not served yet.
   `waitMs` (LOCAL, 1500 ms). The client shows its "Đang ghép nguyên liệu…" bar filling for that long,
   and treats the window as busy until the result, or until `ms` + 3 s. The server rolls and sends
   S 722 only when the bar ends. Nothing is decided or spent before then: leaving mid-bar costs
-  nothing, the bag is checked again at the end, and another C 2203 during the bar is ignored.
+  nothing, the bag is checked again at the end, and another C 2203 during the bar is ignored. The
+  bar logic is `gameplay/equipment/progress-bar.cjs`, shared with the forge (PROTOCOL-REN-TRANG-BI).
 - The server answers every C 2203 with S 722. A refused attempt (nothing rolled, nothing spent) gets
   `ok = 0` and `slot = -1` at once, without the bar. A failed roll gets `ok = 0` and the real slot.
   The unpatched client ignores the slot; the batch patch below reads it.

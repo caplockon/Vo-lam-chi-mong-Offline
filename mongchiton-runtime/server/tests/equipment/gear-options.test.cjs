@@ -86,7 +86,12 @@ test('a successful reroll without the extra row keeps the row count, and no row 
         },
       };
       const ws = { ready: true, role };
-      const message = equip({ send: () => {}, save: () => {}, random });
+      const message = equip({
+        send: () => {},
+        save: () => {},
+        random,
+        schedule: (callback) => callback(),
+      });
       const body = Buffer.alloc(7);
       body.writeInt16BE(1, 0);
       body.writeInt32BE(equip.cfg.reroll.material, 2);

@@ -53,6 +53,7 @@ function harness(slots, opts = {}) {
     self: () => {},
     sheet: () => {},
     resources: () => {},
+    schedule: (callback) => callback(), // the progress bar ends at once unless a test queues it
     ...opts,
   });
   return {
@@ -991,7 +992,7 @@ test(
     };
     const delay = (ms) => new Promise((role) => setTimeout(role, ms));
     const until = async (callback) => {
-      for (let i = 0; i < 200; i++) {
+      for (let i = 0; i < 400; i++) {
         if (callback()) return;
         await delay(10);
       }
@@ -1087,3 +1088,112 @@ test(
     }
   },
 );
+
+// ---- the progress bar (S721) before Cường hóa, Tái tạo cường hóa and Tái tạo thuộc tính ----------
+const S_BAR = 721;
+const readBar = (body) => ({ op: body[0], ms: body.readInt32BE(1) });
+function queued(slots, opts = {}) {
+  const waiting = [];
+  const fixture = harness(slots, {
+    schedule: (callback, ms) => waiting.push({ callback, ms }),
+    ...opts,
+  });
+  return {
+    ...fixture,
+    waiting,
+    finish: () => waiting.splice(0).forEach(({ callback }) => callback()),
+  };
+}
+const forgeSlots = () => [
+  { slot: 1, id: WEAPON, count: 1, stars: [1, 0], opts: [{ type: 1, val: 5 }], quality: BLUE },
+  { slot: 100, id: STONE, count: 100 },
+  { slot: 101, id: RESTAR_STONE, count: 100 },
+  { slot: 102, id: WASH, count: 100 },
+  { slot: 103, id: INNATE, count: 100 },
+];
+
+for (const [name, packet, op, body] of [
+  ['Cường hóa', 701, cfg.strengthen.op, startBody(1, 0, 0)],
+  ['Tái tạo cường hóa', 702, cfg.restar.op, startBody(1, 0, 0)],
+  ['Tái tạo thuộc tính', 703, cfg.reroll.op, startBody(1, 0, 0)],
+  ['Thiên sinh', 704, cfg.innate.op, innateBody(1, WEAPON)],
+]) {
+  test(`${name} plays the progress bar and rolls only when it ends`, () => {
+    // Arrange
+    const fixture = queued(forgeSlots(), { random: () => 0 });
+    const before = JSON.stringify(fixture.role);
+
+    // Act: the start packet only starts the bar
+    fixture.m.handle(fixture.ws, packet, body);
+
+    // Assert
+    assert.deepEqual(readBar(fixture.last(S_BAR).b), { op, ms: cfg.waitMs });
+    assert.equal(fixture.waiting.length, 1);
+    assert.equal(fixture.waiting[0].ms, cfg.waitMs);
+    assert.equal(JSON.stringify(fixture.role), before, 'nothing changes while the bar runs');
+    assert.equal(fixture.last(722), undefined);
+    assert.equal(fixture.last(723), undefined);
+
+    // Act: the bar ends
+    fixture.finish();
+
+    // Assert: the roll happened (a result, or the reroll's confirm dialog)
+    assert.notEqual(JSON.stringify(fixture.role), before);
+    assert.ok(fixture.last(722) || fixture.last(723));
+  });
+}
+
+test('a second forge start while the bar runs is ignored', () => {
+  const fixture = queued(forgeSlots(), { random: () => 0 });
+
+  fixture.m.handle(fixture.ws, 701, startBody(1, STONE, 0));
+  fixture.m.handle(fixture.ws, 701, startBody(1, STONE, 0));
+  fixture.finish();
+
+  assert.equal(fixture.packets.filter((packet) => packet.id === S_BAR).length, 1);
+  assert.equal(fixture.item(1).stars.length, 3, 'one star added');
+});
+
+test('a forge start the bag cannot pay for after the bar answers a failed result', () => {
+  const fixture = queued(forgeSlots());
+  fixture.m.handle(fixture.ws, 701, startBody(1, STONE, 0));
+
+  fixture.role.inventory.slots = fixture.role.inventory.slots.filter((item) => item.id !== STONE);
+  fixture.finish();
+
+  assert.deepEqual(readResult(fixture.last(722).b), { op: cfg.strengthen.op, ok: 0, slot: 1 });
+  assert.deepEqual(fixture.item(1).stars, [1, 0]);
+});
+
+test('leaving during the forge bar spends nothing', () => {
+  const fixture = queued(forgeSlots(), { random: () => 0 });
+  fixture.m.handle(fixture.ws, 701, startBody(1, STONE, 0));
+  const before = JSON.stringify(fixture.role);
+
+  fixture.ws.readyState = 3; // CLOSED
+  fixture.finish();
+
+  assert.equal(JSON.stringify(fixture.role), before);
+  assert.equal(fixture.last(722), undefined);
+});
+
+test('a Thiên sinh the bag cannot pay for after the bar answers a failed result', () => {
+  const fixture = queued(forgeSlots());
+  fixture.m.handle(fixture.ws, 704, innateBody(1, WEAPON));
+
+  fixture.role.inventory.slots = fixture.role.inventory.slots.filter((item) => item.id !== INNATE);
+  fixture.finish();
+
+  assert.deepEqual(readResult(fixture.last(722).b), { op: cfg.innate.op, ok: 0, slot: 1 });
+  assert.equal(fixture.item(1).innate, undefined);
+});
+
+test('the reroll answer keeps answering at once', () => {
+  const fixture = queued([{ slot: 1, id: WEAPON, count: 1 }]);
+
+  fixture.m.handle(fixture.ws, 708, agreeBody(cfg.reroll.op, 1, 1));
+
+  assert.equal(fixture.last(S_BAR), undefined);
+  assert.equal(fixture.waiting.length, 0);
+  assert.equal(fixture.packets.filter((packet) => packet.id === 722).length, 1);
+});

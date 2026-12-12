@@ -21,11 +21,11 @@
 // patch (merge-piece-count) shows the 3 in the material slot.
 const cfg = require('../../../data/items/fragment-merge.json');
 const { itemDefinitions } = require('./inventory.cjs');
+const { createProgressBar, S_BAR } = require('../equipment/progress-bar.cjs');
 
 const C_MERGE_INFO = 2202;
 const C_MERGE = 2203;
 const S_MERGE_INFO = 2213;
-const S_BAR = 721;
 const S_RESULT = 722;
 const S_NOTICE = 112;
 const SYNTH_FUNCTION = 5;
@@ -35,14 +35,9 @@ const RESULT_ID_OFFSET = 100;
 const NPC_NAME = 'Lôi Đại Thiết';
 const GROUP_SIZE = 1000; // a result's group is its id / 1000: 52 bí kíp, 53 tâm pháp, …
 const NOT_MATERIAL = 'Vật phẩm này không phải nguyên liệu ghép';
-const SOCKET_OPEN = 1;
 // S722 slot of a refused attempt (nothing rolled, nothing spent). A failed roll keeps the real slot,
 // which the patched "Ghép SL lớn" reads: it goes on after a failure and stops on a refusal.
 const REFUSED_SLOT = -1;
-const defaultSchedule = (callback, ms) => setTimeout(callback, ms).unref();
-// A test socket has no readyState; a real one must still be open when the bar ends.
-const connected = (ws) =>
-  ws.ready && (ws.readyState === undefined || ws.readyState === SOCKET_OPEN);
 
 // fragment id → { result, group }, read once from the catalog. group is its fragment-merge.json row.
 function buildRecipes(definitions) {
@@ -86,9 +81,9 @@ module.exports = function createFragmentMerge({
   inventory,
   onZhenqi,
   random = Math.random,
-  schedule = defaultSchedule,
+  schedule,
 }) {
-  const busy = new WeakSet(); // sockets whose progress bar is running
+  const bar = createProgressBar({ send, schedule });
   const notice = (ws, text) => send(ws, S_NOTICE, (writer) => writer.u8(1).str(text));
   const result = (ws, ok, slot) =>
     send(ws, S_RESULT, (writer) =>
@@ -132,19 +127,13 @@ module.exports = function createFragmentMerge({
     result(ws, false, REFUSED_SLOT);
   }
 
-  // Starts the progress bar, or refuses at once. The bar is cosmetic: nothing is decided or spent
-  // until it ends, so leaving mid-bar costs nothing. Another start while it runs is ignored (the
-  // client blocks it too, until the result or ms + 3 s).
+  // Starts the progress bar (progress-bar.cjs), or refuses at once. Nothing is decided or spent
+  // until the bar ends; another start while it runs is ignored.
   function start(ws, slot, itemId, askedLucky) {
-    if (busy.has(ws)) return;
+    if (bar.busy(ws)) return;
     const reason = refusal(ws.role, recipeAt(ws.role, slot, itemId), itemId);
     if (reason) return refuse(ws, reason);
-    busy.add(ws);
-    send(ws, S_BAR, (writer) => writer.u8(cfg.op).i32(cfg.waitMs));
-    schedule(() => {
-      busy.delete(ws);
-      if (connected(ws)) merge(ws, slot, itemId, askedLucky);
-    }, cfg.waitMs);
+    bar.play(ws, cfg.op, cfg.waitMs, () => merge(ws, slot, itemId, askedLucky));
   }
 
   // Success spends every piece and gives the result; failure loses failLoss pieces. The chân khí and
