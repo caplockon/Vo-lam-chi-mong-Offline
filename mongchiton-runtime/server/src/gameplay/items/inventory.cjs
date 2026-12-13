@@ -423,7 +423,7 @@ module.exports = function inventory({
       }
       const useItem = itemUse.handlerOf(definition);
       if (!useItem) {
-        notice('Vật phẩm này chưa hỗ trợ sủ dụng.');
+        notice('Vật phẩm này chưa hỗ trợ sử dụng.');
         return true;
       }
       if (!useItem(ws, item, definition, count, { notice, receive })) return true;
