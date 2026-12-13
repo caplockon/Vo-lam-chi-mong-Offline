@@ -746,7 +746,7 @@ module.exports = ({
     if (id === CLIENT_PACKET.capture || id === CLIENT_PACKET.charm) {
       packetReader.u32();
       send(ws, SERVER_PACKET.captureResult, (writer) =>
-        writer.u8(0).str('Chiến trường chiếm cờ liên server chưa có trên server local.'),
+        writer.u8(0).str('Chiến trường chiếm cờ liên server chưa có.'),
       );
       return true;
     }

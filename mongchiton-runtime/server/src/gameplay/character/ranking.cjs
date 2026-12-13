@@ -94,7 +94,7 @@ module.exports = ({ send, roles, clients, writeItem, power = () => 0 }) => {
       });
     }
     if (id === 505) send(ws, 515, (writer) => writer.u32(1).u8(0).u16(0).u8(0));
-    if (id === 504 || id === 506) notice('Chức năng này chưa có trên server local.');
+    if (id === 504 || id === 506) notice('Chức năng này chưa có.');
     return true;
   };
 };

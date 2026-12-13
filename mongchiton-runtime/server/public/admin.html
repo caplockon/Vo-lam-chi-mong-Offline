@@ -567,7 +567,7 @@ function skillsTab(r) {
         type: 'button', text: `${g.name[0].toUpperCase() + g.name.slice(1)} (${g.rows.length})`, disabled: !g.rows.length,
         onclick: () => act('skills', { group: g.key, level: level() }),
       }))),
-      h('p', { class: 'muted', text: `"Học tất cả" gồm kỹ năng phái, Giang Hồ và khác của ${partyName(r.party)}. Phu thê (Thủ Hộ, Hợp Bích) phải trao riêng: chúng cần phối ngẫu nên vẫn chưa thi triển được trên server local.` })),
+      h('p', { class: 'muted', text: `"Học tất cả" gồm kỹ năng phái, Giang Hồ và khác của ${partyName(r.party)}. Phu thê (Thủ Hộ, Hợp Bích) phải trao riêng: chúng cần phối ngẫu nên vẫn chưa thi triển.` })),
     h('div', { class: 'card' }, h('h2', { text: 'Từng kỹ năng' }),
       h('div', { class: 'row' }, h('span', { text: 'Nhóm' }), filter),
       h('div', { class: 'tbl-wrap' }, h('table', {},

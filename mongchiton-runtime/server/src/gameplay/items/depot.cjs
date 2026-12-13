@@ -302,7 +302,7 @@ module.exports = function depot({
         send(ws, SERVER_PACKET.Mounts, (writer) => writer.u8(0).u8(0));
         break;
       default:
-        notice(ws, 'Kho thú cưỡi chưa được hỗ trợ trên server local.');
+        notice(ws, 'Kho thú cưỡi chưa được hỗ trợ.');
     }
     return true;
   }

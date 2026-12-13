@@ -79,7 +79,7 @@ function buffs(role, input) {
   }
   const id = int(input.itemId, 1, 2 ** 31 - 1, 'Mã vật phẩm');
   const rule = itemBuffRules.rules[id];
-  if (!rule) throw new AdminError('Vật phẩm này không có hiệu ứng buff trên server local.');
+  if (!rule) throw new AdminError('Vật phẩm này không có hiệu ứng buff.');
   const item = itemById.get(id);
   if (input.on === false) {
     delete state[id];

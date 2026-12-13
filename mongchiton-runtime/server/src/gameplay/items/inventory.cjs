@@ -417,13 +417,13 @@ module.exports = function inventory({
       }
       if (originalIds.has(item.id)) {
         notice(
-          'Vật phẩm gốc đã có trong túi; hiệu ứng sử dụng này chưa được triển khai trên server local.',
+          'Vật phẩm gốc đã có trong túi; hiệu ứng sử dụng này chưa được triển khai.',
         );
         return true;
       }
       const useItem = itemUse.handlerOf(definition);
       if (!useItem) {
-        notice('Vật phẩm này chưa dùng được từ túi trên server local.');
+        notice('Vật phẩm này chưa hỗ trợ sủ dụng.');
         return true;
       }
       if (!useItem(ws, item, definition, count, { notice, receive })) return true;
