@@ -3,6 +3,8 @@ const { growth, models, init, addMount, model, ridden } = require('./mounts/reco
 // A mount soul "(Hồn)" item is kind 12 and shares its id with the mount it turns into
 // (item 12131 Hắc Mã Hiếm (Hồn) -> mount 12131 Hắc Mã (Hiếm)); its desc says clicking it gives the mount.
 const MOUNT_SOUL_KIND = 12;
+// Only Long Lân at Thần quality can evolve to Truyền Thuyết (1343).
+const LONG_LAN_THAN = 12642;
 const { createMountPackets } = require('./mounts/packets.cjs');
 const { createMountCapture } = require('./mounts/capture.cjs');
 const { createMountGrowth } = require('./mounts/growth-actions.cjs');
@@ -150,7 +152,7 @@ module.exports = function ({
       return true;
     }
     if (id === 1343) {
-      if (mount.god || mount.horseId !== 12612 || mount.quality < 3) {
+      if (mount.god || mount.horseId !== LONG_LAN_THAN) {
         notice(ws, 'Cần Long Lân phẩm Thần để tiến hóa Truyền Thuyết.');
         return true;
       }

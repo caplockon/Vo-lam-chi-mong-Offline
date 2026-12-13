@@ -69,15 +69,17 @@ test('growth uses materials once, caps stats, saves EXP and switches riding/figh
     body((writer) => writer.i32(1).u8(3)),
   );
   const action = body((writer) => writer.i32(1).u8(3).i16(0));
+  ws.role.inventory.slots[0].count = 7; // Tư Chất Đơn: one attempt costs 5
+  const raised = Math.min(horse.potMax[0], horse.statBase.pots[0] + 5); // roll 0: smallest gain
   message.handle(ws, 1342, action);
-  assert.equal(horse.pots[0], Math.min(horse.potMax[0], horse.statBase.pots[0] + 10));
+  assert.equal(horse.pots[0], raised);
   assert.equal(ws.role.copper, 9000);
   message.handle(ws, 1342, action);
-  assert.equal(horse.pots[0], Math.min(horse.potMax[0], horse.statBase.pots[0] + 10));
+  assert.equal(horse.pots[0], raised);
   next();
   ws.role.copper = 0;
   message.handle(ws, 1342, action);
-  assert.equal(horse.pots[0], Math.min(horse.potMax[0], horse.statBase.pots[0] + 10));
+  assert.equal(horse.pots[0], raised);
   assert.equal(ws.role.inventory.slots[0].count, 2);
   message.handle(
     ws,
@@ -202,7 +204,7 @@ test('spirit crafting is capped and cannot charge or lose items on failed grant'
   assert.equal(ws.role.copper, 100000);
   assert.equal(hash.craftAt, undefined);
   next();
-  hash.quality = 3;
+  hash.horseId = 12642; // Long Lân (Thần) is the one that evolves
   ws.role.inventory.slots.push({ id: 1227, slot: 106, count: 1 });
   message.handle(
     ws,
@@ -241,8 +243,8 @@ test('original panel materials match charges: aptitude for all attributes, bone 
     1342,
     body((writer) => writer.i32(1).u8(2).i16(0)),
   );
-  assert.equal(hash.savvy, hash.statBase.savvy + 1);
-  assert.equal(count(1007), 9);
+  assert.equal(hash.savvy, hash.statBase.savvy + 1, 'a success adds at least 1');
+  assert.equal(count(1007), 7, 'ngộ tính costs 3 Tư Chất Đơn');
   assert.equal(count(1008), 3);
   next();
   message.handle(
@@ -265,7 +267,7 @@ test('original panel materials match charges: aptitude for all attributes, bone 
   assert.equal(hash.horseId, 12211);
   assert.equal(count(1008), 2);
   assert.equal(count(1009), 2);
-  assert.equal(count(1007), 9, 'advance never consumes aptitude');
+  assert.equal(count(1007), 7, 'advance never consumes aptitude');
   next();
   ws.role.inventory.slots.push({ id: 1011, slot: 110, count: 2 });
   message.handle(
@@ -274,8 +276,8 @@ test('original panel materials match charges: aptitude for all attributes, bone 
     body((writer) => writer.i32(1).u8(3).i16(2)),
   );
   assert.equal(count(1011), 0);
-  assert.equal(count(1007), 8);
-  assert.equal(hash.pots[0], Math.min(hash.potMax[0], hash.statBase.pots[0] + 10));
+  assert.equal(count(1007), 2, 'Tăng công kích costs 5 Tư Chất Đơn');
+  assert.equal(hash.pots[0], Math.min(hash.potMax[0], hash.statBase.pots[0] + 5));
 });
 test('captured original base and dream bonuses match samples, remain individual and survive serialization', () => {
   for (const horseId of [12101, 12111]) {
@@ -738,4 +740,266 @@ test('Tiến Cấp Phù: one per attempt; with it a success keeps everything, wi
   upgrade(lucky, 0);
   assert.equal(lucky.mount.horseId, 12231);
   assert.deepEqual([lucky.mount.grade, lucky.mount.savvy, lucky.mount.skills.length], [40, 77, 3]);
+});
+
+test('Tăng cấp thú cưỡi raises the quality tier at its rate, up to Thần', () => {
+  assert.deepEqual(growth.qualityUpgradeOf(12611), { next: 12621, tier: 2, rate: 2000, pills: 3 });
+  assert.deepEqual(growth.qualityUpgradeOf(12321), { next: 12331, tier: 3, rate: 1000, pills: 5 });
+  assert.deepEqual(growth.qualityUpgradeOf(12632), { next: 12642, tier: 4, rate: 500, pills: 8 });
+  for (const top of [12141, 12642, 12651, 12662, 12101, 20001])
+    assert.equal(growth.qualityUpgradeOf(top), undefined, `${top} cannot be raised`);
+
+  const { m: message, ws, packets, next, setRoll } = setup(),
+    mount = ws.role.mounts.list[0];
+  mount.horseId = 12631; // Kỳ Lân (Hiếm)
+  ws.role.inventory.slots.find((i) => i.id === 1007).count = 20;
+  ws.role.copper = 100000;
+  const panel = () => packets.filter((packet) => packet.id === 1351).at(-1).b;
+  const open = () =>
+    message.handle(
+      ws,
+      1341,
+      body((writer) => writer.i32(1).u8(1)),
+    );
+  const attempt = (lucky = 0) => {
+    next();
+    message.handle(
+      ws,
+      1342,
+      body((writer) => writer.i32(1).u8(1).i16(lucky)),
+    );
+  };
+  const lastResult = () => packets.filter((packet) => packet.id === 1352).at(-1).b;
+  const aptitude = () =>
+    ws.role.inventory.slots.filter((i) => i.id === 1007).reduce((total, i) => total + i.count, 0);
+
+  open();
+  assert.equal(panel()[5], 1);
+  assert.equal(panel().readInt16BE(10), 8, 'panel shows the 8 Tư Chất Đơn needed');
+  assert.equal(panel()[12], 4, 'panel offers Thần next');
+  assert.equal(panel().readInt16BE(panel().length - 2), 500, 'panel shows 5%');
+
+  const before = growth.baseValues(mount);
+  setRoll(0.06); // misses 5%
+  attempt();
+  assert.equal(mount.horseId, 12631);
+  assert.equal(lastResult()[5], 0);
+  assert.equal(aptitude(), 12, 'a failure spends all 8 Tư Chất Đơn');
+
+  ws.role.inventory.slots.push({ id: 1011, count: 1, slot: 120 });
+  attempt(1); // one Đá May Mắn: 5% + 3% = 8% beats the 0.06 roll
+  assert.equal(mount.horseId, 12641, 'Kỳ Lân (Thần)');
+  assert.equal(aptitude(), 4, 'the success spent 8 more');
+  assert.equal(lastResult()[5], 1);
+  const after = growth.baseValues(mount);
+  assert.ok(after[0] > before[0] && after[3] > before[3], 'attributes follow the new quality');
+  const listed = packets.filter((packet) => packet.id === 360).at(-1).b;
+  assert.equal(listed[2 + 8 + 2 + listed.readUInt16BE(10) + 8], 4, 'list shows Thần');
+
+  open();
+  assert.equal(panel()[5], 0, 'Thần cannot be raised');
+
+  // Too few pills: Tốt -> Hiếm needs 5, with 4 nothing happens and nothing is spent.
+  mount.horseId = 12621;
+  next();
+  message.handle(
+    ws,
+    1342,
+    body((writer) => writer.i32(1).u8(1).i16(0)),
+  );
+  assert.equal(mount.horseId, 12621);
+  assert.equal(aptitude(), 4);
+});
+
+test('Tăng ngộ tính: 3 Tư Chất Đơn, Fibonacci-falling rate, +1 to +5, and above 60 a 5% chance of a new skill', () => {
+  const { rates, bandSize } = growth.rules.savvyUpgrade;
+  const fibonacci = [1, 1, 2, 3, 5, 8, 13, 21, 34];
+  rates
+    .slice(1)
+    .forEach((rate, i) =>
+      assert.equal(rates[i] - rate, fibonacci[i] * 100, `band ${i + 1} drops by ${fibonacci[i]}%`),
+    );
+  assert.equal(growth.savvyUpgradeRate(32), 9600);
+  assert.equal(growth.savvyUpgradeRate(95), 1200);
+  assert.equal(growth.savvyUpgradeRate(95, 2), 1800, 'two Đá May Mắn add 6%');
+  assert.equal(bandSize, 10);
+  // The skill chance shrinks with each learned skill: 5% with all 8 slots empty, none when full.
+  assert.equal(growth.skillLearnChance(0), 500);
+  assert.equal(growth.skillLearnChance(1), 437.5);
+  assert.equal(growth.skillLearnChance(4), 250);
+  assert.equal(growth.skillLearnChance(7), 62.5);
+  assert.equal(growth.skillLearnChance(8), 0);
+  for (let learned = 1; learned <= 8; learned++)
+    assert.ok(growth.skillLearnChance(learned) < growth.skillLearnChance(learned - 1));
+
+  const { m: message, ws, packets, next, setRollFn } = setup(),
+    mount = ws.role.mounts.list[0];
+  Object.assign(mount, { savvy: 32, skills: [55002] });
+  ws.role.inventory.slots.find((i) => i.id === 1007).count = 30;
+  ws.role.copper = 100000;
+  const aptitude = () =>
+    ws.role.inventory.slots.filter((i) => i.id === 1007).reduce((total, i) => total + i.count, 0);
+  const panel = () => packets.filter((packet) => packet.id === 1351).at(-1).b;
+  const result = () => {
+    const b = packets.filter((packet) => packet.id === 1352).at(-1).b;
+    return { ok: b[5], text: b.subarray(8, 8 + b.readUInt16BE(6)).toString() };
+  };
+  let rolls = [];
+  setRollFn(() => rolls.shift() ?? 0);
+  const attempt = (...values) => {
+    rolls = values;
+    next();
+    message.handle(
+      ws,
+      1342,
+      body((writer) => writer.i32(1).u8(2).i16(0)),
+    );
+  };
+
+  message.handle(
+    ws,
+    1341,
+    body((writer) => writer.i32(1).u8(2)),
+  );
+  assert.equal(panel().readInt16BE(10), 3, 'panel shows 3 Tư Chất Đơn');
+  assert.equal(panel().readInt16BE(panel().length - 2), 9600, 'panel shows 96% at ngộ tính 32');
+
+  attempt(0.97); // misses 96%
+  assert.deepEqual(result(), { ok: 0, text: 'Tăng ngộ tính thất bại.' });
+  assert.equal(mount.savvy, 32);
+  assert.equal(aptitude(), 27, 'a failure spends 3 Tư Chất Đơn');
+
+  attempt(0, 0); // success, smallest gain
+  assert.deepEqual(result(), { ok: 1, text: 'Tăng ngộ tính thành công: +1 (33).' });
+  assert.equal(aptitude(), 24);
+  attempt(0, 0.99); // success, largest gain
+  assert.deepEqual(result(), { ok: 1, text: 'Tăng ngộ tính thành công: +5 (38).' });
+
+  mount.savvy = 60; // a success lands above 60
+  attempt(0, 0, 0.04, 0); // success, +1, a 4% roll under the 4.375% chance with 1 skill, first skill
+  assert.equal(mount.savvy, 61);
+  assert.equal(mount.skills.length, 2, 'learned a new skill');
+  assert.match(result().text, /^Tăng ngộ tính thành công: \+1 \(61\)\. Lãnh ngộ kỹ năng mới: .+!$/);
+
+  attempt(0, 0, 0.04); // with 2 skills the chance is 3.75%, so the same 4% roll misses
+  assert.equal(mount.savvy, 62);
+  assert.equal(mount.skills.length, 2);
+
+  mount.savvy = 59; // lands on 60: not above 60, no skill even with a perfect roll
+  attempt(0, 0, 0, 0);
+  assert.equal(mount.savvy, 60);
+  assert.equal(mount.skills.length, 2);
+
+  mount.savvy = 98;
+  attempt(0, 0.99, 0.99); // +5 would pass 100
+  assert.equal(mount.savvy, 100, 'a gain stops at 100');
+  assert.match(result().text, /^Tăng ngộ tính thành công: \+2 \(100\)\./);
+
+  next();
+  message.handle(
+    ws,
+    1342,
+    body((writer) => writer.i32(1).u8(2).i16(0)),
+  );
+  assert.equal(mount.savvy, 100, 'capped at 100');
+  assert.equal(result().ok, 0);
+});
+
+test('Tăng công kích / phòng thủ / thân pháp / sức khỏe: 5 Tư Chất Đơn, 15% plus Đá May Mắn, +5 to +10', () => {
+  assert.equal(growth.potUpgradeRate(), 1500);
+  assert.equal(growth.potUpgradeRate(3), 2400, 'three Đá May Mắn add 9%');
+
+  const { m: message, ws, packets, next, setRollFn } = setup(),
+    mount = ws.role.mounts.list[0];
+  Object.assign(mount, { pots: [90, 100, 102, 96], potMax: [112, 112, 112, 112] });
+  ws.role.inventory.slots.find((i) => i.id === 1007).count = 40;
+  ws.role.inventory.slots.push({ id: 1011, count: 5, slot: 120 });
+  ws.role.copper = 100000;
+  const count = (id) =>
+    ws.role.inventory.slots.filter((i) => i.id === id).reduce((total, i) => total + i.count, 0);
+  const panel = () => packets.filter((packet) => packet.id === 1351).at(-1).b;
+  const result = () => {
+    const b = packets.filter((packet) => packet.id === 1352).at(-1).b;
+    return { ok: b[5], text: b.subarray(8, 8 + b.readUInt16BE(6)).toString() };
+  };
+  let rolls = [];
+  setRollFn(() => rolls.shift() ?? 0);
+  const attempt = (tab, lucky, ...values) => {
+    rolls = values;
+    next();
+    message.handle(
+      ws,
+      1342,
+      body((writer) => writer.i32(1).u8(tab).i16(lucky)),
+    );
+  };
+
+  for (let tab = 3; tab <= 6; tab++) {
+    message.handle(
+      ws,
+      1341,
+      body((writer) => writer.i32(1).u8(tab)),
+    );
+    assert.equal(panel().readInt16BE(10), 5, `tab ${tab} shows 5 Tư Chất Đơn`);
+    assert.equal(panel().readInt16BE(panel().length - 2), 1500, `tab ${tab} shows 15%`);
+  }
+
+  attempt(5, 0, 0.16); // Thân pháp, misses 15%
+  assert.deepEqual(result(), { ok: 0, text: 'Tăng thân pháp thất bại.' });
+  assert.equal(mount.pots[2], 102);
+  assert.equal(count(1007), 35, 'a failure spends 5 Tư Chất Đơn');
+
+  attempt(5, 1, 0.16, 0.99); // one stone: 18% beats 0.16, then the largest gain
+  assert.deepEqual(result(), { ok: 1, text: 'Tăng thân pháp thành công: +10 (112/112).' });
+  assert.equal(count(1011), 4, 'the stone is spent');
+  assert.equal(count(1007), 30);
+
+  attempt(3, 0, 0, 0); // Công kích, smallest gain
+  assert.deepEqual(result(), { ok: 1, text: 'Tăng công kích thành công: +5 (95/112).' });
+  attempt(4, 0, 0, 0.5);
+  assert.deepEqual(result(), { ok: 1, text: 'Tăng phòng thủ thành công: +8 (108/112).' });
+  mount.pots[3] = 110;
+  attempt(6, 0, 0, 0.99); // +10 would pass the maximum
+  assert.deepEqual(result(), { ok: 1, text: 'Tăng sức khỏe thành công: +2 (112/112).' });
+
+  attempt(6, 0, 0, 0.99);
+  assert.equal(result().ok, 0, 'a full potential cannot be raised');
+  assert.equal(mount.pots[3], 112);
+});
+test('attribute caps rise with the Luyện cốt tier, from the sample maximum to maxPot at Long Lân', () => {
+  const capsOf = (horseId) => {
+    const mount = growth.prepare({ id: 1, horseId: 12111 });
+    mount.horseId = horseId;
+    return growth.potCaps(mount);
+  };
+  assert.deepEqual(capsOf(12111), [112, 112, 112, 112], 'Hắc Mã keeps the captured maximum');
+  assert.deepEqual(capsOf(12141), capsOf(12111), 'quality does not change the cap');
+  assert.deepEqual(capsOf(12612), Array(4).fill(growth.rules.maxPot), 'Long Lân reaches maxPot');
+  const chain = [12111, 12211, 12311, 12312, 12411, 12412, 12511, 12512, 12611, 12612];
+  for (let i = 1; i < chain.length; i++)
+    assert.ok(capsOf(chain[i])[0] > capsOf(chain[i - 1])[0], `${chain[i]} has a higher cap`);
+
+  // Raising Thân pháp on a Thánh Hổ goes past the old 112 up to its own cap.
+  const { m: message, ws, packets, next } = setup(),
+    mount = ws.role.mounts.list[0];
+  mount.horseId = 12422; // Thánh Hổ (Tốt)
+  mount.pots[2] = 112;
+  ws.role.inventory.slots.find((i) => i.id === 1007).count = 10;
+  ws.role.copper = 100000;
+  next();
+  message.handle(
+    ws,
+    1342,
+    body((writer) => writer.i32(1).u8(5).i16(0)),
+  );
+  assert.equal(mount.pots[2], 117, 'no longer stuck at 112');
+  const detail = packets.filter((packet) => packet.id === 1350).at(-1).b;
+  const nameEnd = 8 + 2 + detail.readUInt16BE(8);
+  const potsAt = nameEnd + 4 + 4 + 1 + 1 + 2 + 4 + 4 + 8 + 8 + 4 + 4;
+  assert.equal(
+    detail.readInt32BE(potsAt + 2 * 12 + 4),
+    growth.potCaps(mount)[2],
+    'panel bar shows the new cap',
+  );
+  assert.equal(growth.potCaps(mount)[2], 605);
 });

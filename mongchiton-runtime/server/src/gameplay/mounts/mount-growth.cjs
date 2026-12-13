@@ -199,6 +199,49 @@ function advanceRate(advance, bless = 0) {
   const share = Math.min(1, bless / advance.blessMax);
   return Math.round(advance.rate + (FULL_RATE - advance.rate) * share);
 }
+// Tăng cấp thú cưỡi from horseId: { next, tier, rate, pills } (next is the same mount one quality
+// tier up, rate out of 10000, pills the Tư Chất Đơn one attempt costs), or undefined at Thần and
+// above or when that mount does not exist.
+function qualityUpgradeOf(horseId) {
+  const tier = qualityTier(horseId),
+    step = rules.qualityUpgrade.steps[tier],
+    next = horseId + 10;
+  if (!step || Math.floor((horseId % 100) / 10) !== tier || !models[next]) return undefined;
+  return { next, tier: tier + 1, rate: step.rate, pills: step.pills };
+}
+// The real chance of a quality upgrade with lucky Đá May Mắn stones, as the client adds it up.
+function qualityUpgradeRate(upgrade, lucky = 0) {
+  return Math.min(FULL_RATE, upgrade.rate + lucky * rules.qualityUpgrade.luckyRateStep);
+}
+// The real chance (out of 10000) of raising ngộ tính from savvy: its band's rate, plus lucky stones.
+function savvyUpgradeRate(savvy = 0, lucky = 0) {
+  const { bandSize, rates } = rules.savvyUpgrade,
+    band = Math.min(rates.length - 1, Math.max(0, Math.floor(savvy / bandSize)));
+  return Math.min(FULL_RATE, rates[band] + lucky * rules.qualityUpgrade.luckyRateStep);
+}
+// The chance (out of 10000) that a ngộ tính success above skillFrom teaches a skill: the full
+// skillChance with every slot empty, shrinking with each skill learned, 0 when all are full.
+function skillLearnChance(learned = 0) {
+  const { skillChance, maxSkills } = rules.savvyUpgrade;
+  return (skillChance * Math.max(0, maxSkills - learned)) / maxSkills;
+}
+// The real chance (out of 10000) of raising a potential (tabs 3-6), with lucky Đá May Mắn stones.
+function potUpgradeRate(lucky = 0) {
+  return Math.min(FULL_RATE, rules.potUpgrade.rate + lucky * rules.qualityUpgrade.luckyRateStep);
+}
+const TOP_RANK = Math.max(...chainRank.values());
+// The maximum of each potential for this mount: the captured sample's maximum (mount.potMax),
+// raised evenly with each Luyện cốt rank above the sample's up to maxPot at Long Lân.
+function potCaps(mount) {
+  const from = speciesRank(mount.statBase.horseId),
+    steps = Math.max(0, speciesRank(mount.horseId) - from),
+    span = TOP_RANK - from;
+  return mount.potMax.map((max) =>
+    max >= rules.maxPot || span <= 0
+      ? max
+      : Math.round(max + ((rules.maxPot - max) * Math.min(steps, span)) / span),
+  );
+}
 // Whether one Luyện cốt attempt succeeds. From Sát Lang up a step has a hidden blessFloor: until
 // the blessing reaches it every attempt fails. The client only ever sees the rate above.
 function advanceSucceeds(advance, bless = 0, random = Math.random) {
@@ -226,6 +269,12 @@ module.exports = {
   qualityTier,
   advanceRate,
   advanceSucceeds,
+  qualityUpgradeOf,
+  qualityUpgradeRate,
+  savvyUpgradeRate,
+  potUpgradeRate,
+  potCaps,
+  skillLearnChance,
   blessAfterFailure,
   FULL_RATE,
   rules,

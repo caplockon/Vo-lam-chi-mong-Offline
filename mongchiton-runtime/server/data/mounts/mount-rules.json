@@ -35,8 +35,30 @@
     "12611": { "next": 12612, "pills": 8, "rate": 500, "blessMax": 2000, "blessFloor": 1600 }
   },
   "advanceBlessPerFailure": [1, 6],
+  "qualityUpgradeNote": "LOCAL (operator rule): Tăng cấp thú cưỡi raises the quality tier in the mount id (Thường 1 -> Tốt 2 -> Hiếm 3 -> Thần 4) for copper and, per attempt, the step's pills of Tư Chất Đơn. Each step's rate is its success chance out of 10000; Thần and above cannot be raised. Each Đá May Mắn adds luckyRateStep, matching the +3% the client shows per stone.",
+  "qualityUpgrade": {
+    "steps": {
+      "1": { "rate": 2000, "pills": 3 },
+      "2": { "rate": 1000, "pills": 5 },
+      "3": { "rate": 500, "pills": 8 }
+    },
+    "luckyRateStep": 300
+  },
+  "savvyUpgradeNote": "LOCAL (operator rule): Tăng ngộ tính costs pills of Tư Chất Đơn and copper per attempt and on success raises ngộ tính by a random amount in gain (min, max), capped at maxSavvy. rates gives the success chance (out of 10000) for each band of bandSize ngộ tính; from band to band it drops by the Fibonacci numbers 1, 1, 2, 3, 5, 8, 13, 21, 34. Each Đá May Mắn adds qualityUpgrade.luckyRateStep, as the client shows. When ngộ tính after a success is above skillFrom, there is a chance to learn a new mount skill: skillChance (out of 10000) times the share of the maxSkills slots still empty, so the more skills a mount has, the lower it gets, and none when all are full.",
+  "savvyUpgrade": {
+    "pills": 3,
+    "gain": [1, 5],
+    "bandSize": 10,
+    "rates": [10000, 9900, 9800, 9600, 9300, 8800, 8000, 6700, 4600, 1200],
+    "skillFrom": 60,
+    "skillChance": 500,
+    "maxSkills": 8
+  },
+  "potUpgradeNote": "LOCAL (operator rule): Tăng công kích / phòng thủ / thân pháp / sức khỏe (tabs 3-6) cost pills of Tư Chất Đơn and copper per attempt, succeed at rate (out of 10000) plus qualityUpgrade.luckyRateStep per Đá May Mắn, and on success raise the chosen potential by a random amount in gain (min, max), capped at its maximum.",
+  "potUpgrade": { "pills": 5, "rate": 1500, "gain": [5, 10] },
+  "potCapNote": "LOCAL: the maximum of each potential (Công kích, Phòng thủ, Thân pháp, Sức khỏe) rises evenly with the Luyện cốt species rank, from the captured sample's own maximum at the sample's rank up to maxPot at Long Lân (the last rank). Quality does not change it.",
   "advanceRiskNote": "LOCAL: a successful Luyện cốt without Tiến Cấp Phù (advanceCharm) rolls each risk on its own: levelReset sends the mount back to level 1, qualityDrop gives the new mount a random lower quality, skillLoss is the chance to lose each learned skill, savvyReroll rerolls ngộ tính between 1 and maxSavvy. With the charm none of them happen. The client's own warning names the same losses.",
-  "advanceRisk": { "levelReset": 0.5, "qualityDrop": 0.3, "skillLoss": 0.3, "savvyReroll": 0.5 },
+  "advanceRisk": { "levelReset": 0.8, "qualityDrop": 0.6, "skillLoss": 0.6, "savvyReroll": 0.8 },
   "advanceStatNote": "LOCAL: each step along the Luyện cốt chain (species rank, Hoàng Mã 0 to Long Lân 10) multiplies the mount's attributes (not movement) by 1 + advanceStatBonus, compounding, measured against the rank of the captured sample its stats come from.",
   "advanceStatBonus": 0.2,
   "tierStatNote": "LOCAL: each quality tier above Thường (Tốt, Hiếm, Thần, Truyền thuyết: the tens digit of a 12xxx mount id) adds tierStatBonus to the attributes (not movement), on top of the species bonus and measured against the captured sample's own tier.",

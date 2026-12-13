@@ -53,7 +53,7 @@ function createMountPackets({ send, speed, inventory, now }) {
         .i32(100)
         .i32(100);
       for (let i = 0; i < 4; i++)
-        writer.i32(mount.pots[i]).i32(mount.potMax[i]).i32(mount.extra[i]);
+        writer.i32(mount.pots[i]).i32(growth.potCaps(mount)[i]).i32(mount.extra[i]);
       writer.u8(mount.skills.length);
       for (const id of mount.skills) writer.i32(id);
       const adds = growth

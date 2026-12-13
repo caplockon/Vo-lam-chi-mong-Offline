@@ -3,13 +3,38 @@ const { growth, models, init, tier, model } = require('./records.cjs');
 
 const QUALITY_NAMES = ['', 'Thường', 'Tốt', 'Hiếm', 'Thần', 'Truyền thuyết'];
 
+// Tabs 3-6 raise the four potentials: Công kích, Phòng thủ, Thân pháp, Sức khỏe.
+const POT_NAMES = ['công kích', 'phòng thủ', 'thân pháp', 'sức khỏe'];
+const isPotTab = (tab) => tab >= 3 && tab <= 6;
+// Pills one attempt of a tab costs: the Luyện cốt step's (7), the quality step's (1), else one.
+function pillsFor(tab, advance, upgrade) {
+  if (tab === 7) return advance.pills;
+  if (tab === 2) return growth.rules.savvyUpgrade.pills;
+  if (isPotTab(tab)) return growth.rules.potUpgrade.pills;
+  return tab === 1 ? upgrade.pills : 1;
+}
+// Rate the panel shows: the step's base rate (blessing and lucky stones are added by the roll and,
+// for stones, by the client itself).
+function shownRate(tab, mount, advance, upgrade) {
+  if (tab === 7) return advance.rate;
+  if (tab === 1) return upgrade.rate;
+  if (isPotTab(tab)) return growth.potUpgradeRate();
+  return tab === 2 ? growth.savvyUpgradeRate(mount.savvy) : growth.FULL_RATE;
+}
+
 function createMountGrowth({ send, inventory, now, notice, info, changed, random = Math.random }) {
   function practice(ws, mount, tab) {
     const rules = growth.rules,
       advance = growth.advanceOf(mount.horseId),
       next = advance?.next,
+      upgrade = growth.qualityUpgradeOf(mount.horseId),
       item = rules.materials[tab];
-    if (!item || (tab === 7 && !next) || (tab === 9 && ![12612, 12662].includes(mount.horseId))) {
+    if (
+      !item ||
+      (tab === 7 && !next) ||
+      (tab === 1 && !upgrade) ||
+      (tab === 9 && ![12612, 12662].includes(mount.horseId))
+    ) {
       send(ws, 1351, (writer) =>
         writer.i32(mount.id).u8(tab).u8(0).str('Thú chưa đủ điều kiện nâng cấp mục này.'),
       );
@@ -27,7 +52,7 @@ function createMountGrowth({ send, inventory, now, notice, info, changed, random
           .u8(mount.spirit === 100 && now() >= (mount.craftAt || 0) ? 1 : 0);
         return;
       }
-      writer.i32(item).i16(tab === 7 ? advance.pills : 1);
+      writer.i32(item).i16(pillsFor(tab, advance, upgrade));
       if (tab === 7)
         writer
           .i32(next)
@@ -37,20 +62,17 @@ function createMountGrowth({ send, inventory, now, notice, info, changed, random
           .i16(mount.lucky || 0)
           .i16(advance.blessMax);
       else if (tab === 1) {
-        writer.u8(Math.min(3, mount.quality + 1));
-        for (let i = 0; i < 4; i++) writer.i32(mount.pots[i]).i32(mount.potMax[i]);
+        writer.u8(upgrade.tier);
+        for (let i = 0; i < 4; i++) writer.i32(mount.pots[i]).i32(growth.potCaps(mount)[i]);
       } else if (tab === 2) writer.i32(rules.maxSavvy);
-      else if (tab === 3 || tab === 4) writer.f64(Math.max(...mount.potMax));
+      else if (tab === 3 || tab === 4) writer.f64(Math.max(...growth.potCaps(mount)));
       else if (tab === 5) writer.f64(0).f64(rules.maxPot);
       else if (tab === 6)
         writer
-          .f64(Math.max(...mount.potMax))
+          .f64(Math.max(...growth.potCaps(mount)))
           .f64(rules.maxPot)
           .f64(0);
-      writer
-        .i32(rules.practiceCopper)
-        // The panel always shows the step's base rate; blessing raises the real chance unseen.
-        .i16(tab === 7 ? advance.rate : growth.FULL_RATE);
+      writer.i32(rules.practiceCopper).i16(shownRate(tab, mount, advance, upgrade));
     });
   }
   function growthAction(ws, mount, tab, extra) {
@@ -64,12 +86,13 @@ function createMountGrowth({ send, inventory, now, notice, info, changed, random
     )
       return 'Tham số nâng cấp không hợp lệ.';
     const advance = growth.advanceOf(mount.horseId),
-      next = advance?.next;
+      next = advance?.next,
+      upgrade = growth.qualityUpgradeOf(mount.horseId);
     if (
       (tab === 7 && !next) ||
-      (tab === 1 && mount.quality >= 3) ||
+      (tab === 1 && !upgrade) ||
       (tab === 2 && mount.savvy >= rules.maxSavvy) ||
-      (tab >= 3 && tab <= 6 && mount.pots[tab - 3] >= mount.potMax[tab - 3])
+      (isPotTab(tab) && mount.pots[tab - 3] >= growth.potCaps(mount)[tab - 3])
     )
       return 'Thuộc tính đã đạt giới hạn.';
     if (
@@ -88,7 +111,7 @@ function createMountGrowth({ send, inventory, now, notice, info, changed, random
       return;
     }
     const err = growth.pay(ws.role, rules.practiceCopper, [
-      [rules.materials[tab], tab === 7 ? advance.pills : 1],
+      [rules.materials[tab], pillsFor(tab, advance, upgrade)],
       ...(tab === 7 && extra ? [[rules.advanceCharm, 1]] : []),
       ...(tab >= 1 && tab <= 6 && extra ? [[rules.luckyItem, extra]] : []),
     ]);
@@ -98,10 +121,14 @@ function createMountGrowth({ send, inventory, now, notice, info, changed, random
       mount.lucky = growth.blessAfterFailure(advance, before, random);
       return { failed: `Thăng cấp thất bại, điểm chúc phúc +${mount.lucky - before}` };
     }
-    if (tab === 1) mount.quality++;
-    else if (tab === 2) mount.savvy++;
-    else if (tab >= 3 && tab <= 6)
-      mount.pots[tab - 3] = Math.min(mount.potMax[tab - 3], mount.pots[tab - 3] + 10);
+    if (tab === 1) {
+      if (random() * growth.FULL_RATE >= growth.qualityUpgradeRate(upgrade, extra))
+        return { failed: 'Tăng phẩm chất thất bại.' };
+      mount.horseId = upgrade.next;
+      init(ws.role).skins = { ...init(ws.role).skins, [upgrade.next]: true };
+      return { ok: true, text: `Tăng phẩm chất thành công: ${model(mount).name}.` };
+    } else if (tab === 2) return raiseSavvy(mount, extra);
+    else if (isPotTab(tab)) return raisePot(mount, tab - 3, extra);
     else if (tab === 7) {
       const state = init(ws.role);
       state.skins ||= {};
@@ -112,6 +139,48 @@ function createMountGrowth({ send, inventory, now, notice, info, changed, random
       state.skins[mount.horseId] = true;
       return { ok: true, text: advanceMessage(mount, losses) };
     } else if (tab === 9) mount.spirit = Math.min(100, mount.spirit + rules.spiritStep);
+  }
+
+  // Tăng công kích / phòng thủ / thân pháp / sức khỏe: roll the rate; a success adds a random
+  // amount in potUpgrade.gain to that potential, up to its maximum.
+  function raisePot(mount, i, lucky) {
+    const name = POT_NAMES[i];
+    if (random() * growth.FULL_RATE >= growth.potUpgradeRate(lucky))
+      return { failed: `Tăng ${name} thất bại.` };
+    const [min, max] = growth.rules.potUpgrade.gain,
+      cap = growth.potCaps(mount)[i],
+      before = mount.pots[i];
+    mount.pots[i] = Math.min(cap, before + min + Math.floor(random() * (max - min + 1)));
+    return {
+      ok: true,
+      text: `Tăng ${name} thành công: +${mount.pots[i] - before} (${mount.pots[i]}/${cap}).`,
+    };
+  }
+
+  // Tăng ngộ tính: roll the band's rate; a success adds a random amount in rules.gain (up to
+  // maxSavvy) and, above skillFrom, may teach a skill.
+  function raiseSavvy(mount, lucky) {
+    const rules = growth.rules.savvyUpgrade;
+    if (random() * growth.FULL_RATE >= growth.savvyUpgradeRate(mount.savvy, lucky))
+      return { failed: 'Tăng ngộ tính thất bại.' };
+    const [min, max] = rules.gain,
+      before = mount.savvy;
+    mount.savvy = Math.min(
+      growth.rules.maxSavvy,
+      before + min + Math.floor(random() * (max - min + 1)),
+    );
+    const done = `Tăng ngộ tính thành công: +${mount.savvy - before} (${mount.savvy}).`;
+    const learnable = [...supportedSkills].filter((id) => !mount.skills.includes(id));
+    if (
+      mount.savvy <= rules.skillFrom ||
+      !learnable.length ||
+      random() * growth.FULL_RATE >= growth.skillLearnChance(mount.skills.length)
+    )
+      return { ok: true, text: done };
+    const skill = learnable[Math.floor(random() * learnable.length)];
+    mount.skills = [...mount.skills, skill];
+    const name = skillDefs.get(skill)?.name || skill;
+    return { ok: true, text: `${done} Lãnh ngộ kỹ năng mới: ${name}!` };
   }
 
   // A success without Tiến Cấp Phù: each risk in rules.advanceRisk is rolled on its own and the
@@ -183,7 +252,7 @@ function createMountGrowth({ send, inventory, now, notice, info, changed, random
         for (const id of mount.skills) writer.i32(id);
       } else if (kind === 2) {
         for (let i = 0; i < 4; i++)
-          writer.i32(mount.pots[i]).i32(0).i32(mount.potMax[i]).i32(mount.extra[i]).i32(5);
+          writer.i32(mount.pots[i]).i32(0).i32(growth.potCaps(mount)[i]).i32(mount.extra[i]).i32(5);
       } else if (kind === 3) {
         const vals = growth.values(mount);
         for (const value of vals) writer.i32(value);
