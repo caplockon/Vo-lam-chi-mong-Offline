@@ -1,10 +1,13 @@
 // Raising a mount: practice, apt, savvy, pills, dreams and skins.
-const { growth, models, init, model } = require('./records.cjs');
+const { growth, models, init, tier, model } = require('./records.cjs');
 
-function createMountGrowth({ send, inventory, now, notice, info, changed }) {
+const QUALITY_NAMES = ['', 'Thường', 'Tốt', 'Hiếm', 'Thần', 'Truyền thuyết'];
+
+function createMountGrowth({ send, inventory, now, notice, info, changed, random = Math.random }) {
   function practice(ws, mount, tab) {
     const rules = growth.rules,
-      next = rules.advances[rules.advances.indexOf(mount.horseId) + 1],
+      advance = growth.advanceOf(mount.horseId),
+      next = advance?.next,
       item = rules.materials[tab];
     if (!item || (tab === 7 && !next) || (tab === 9 && ![12612, 12662].includes(mount.horseId))) {
       send(ws, 1351, (writer) =>
@@ -24,7 +27,7 @@ function createMountGrowth({ send, inventory, now, notice, info, changed }) {
           .u8(mount.spirit === 100 && now() >= (mount.craftAt || 0) ? 1 : 0);
         return;
       }
-      writer.i32(item).i16(1);
+      writer.i32(item).i16(tab === 7 ? advance.pills : 1);
       if (tab === 7)
         writer
           .i32(next)
@@ -32,7 +35,7 @@ function createMountGrowth({ send, inventory, now, notice, info, changed }) {
           .i32(models[next][1])
           .u16(1)
           .i16(mount.lucky || 0)
-          .i16(10);
+          .i16(advance.blessMax);
       else if (tab === 1) {
         writer.u8(Math.min(3, mount.quality + 1));
         for (let i = 0; i < 4; i++) writer.i32(mount.pots[i]).i32(mount.potMax[i]);
@@ -44,7 +47,10 @@ function createMountGrowth({ send, inventory, now, notice, info, changed }) {
           .f64(Math.max(...mount.potMax))
           .f64(rules.maxPot)
           .f64(0);
-      writer.i32(rules.practiceCopper).i16(10000);
+      writer
+        .i32(rules.practiceCopper)
+        // The panel always shows the step's base rate; blessing raises the real chance unseen.
+        .i16(tab === 7 ? advance.rate : growth.FULL_RATE);
     });
   }
   function growthAction(ws, mount, tab, extra) {
@@ -57,7 +63,8 @@ function createMountGrowth({ send, inventory, now, notice, info, changed }) {
       (tab === 7 && extra > 1)
     )
       return 'Tham số nâng cấp không hợp lệ.';
-    const next = rules.advances[rules.advances.indexOf(mount.horseId) + 1];
+    const advance = growth.advanceOf(mount.horseId),
+      next = advance?.next;
     if (
       (tab === 7 && !next) ||
       (tab === 1 && mount.quality >= 3) ||
@@ -81,11 +88,16 @@ function createMountGrowth({ send, inventory, now, notice, info, changed }) {
       return;
     }
     const err = growth.pay(ws.role, rules.practiceCopper, [
-      [rules.materials[tab], 1],
+      [rules.materials[tab], tab === 7 ? advance.pills : 1],
       ...(tab === 7 && extra ? [[rules.advanceCharm, 1]] : []),
       ...(tab >= 1 && tab <= 6 && extra ? [[rules.luckyItem, extra]] : []),
     ]);
     if (err) return err;
+    if (tab === 7 && !growth.advanceSucceeds(advance, mount.lucky, random)) {
+      const before = mount.lucky || 0;
+      mount.lucky = growth.blessAfterFailure(advance, before, random);
+      return { failed: `Thăng cấp thất bại, điểm chúc phúc +${mount.lucky - before}` };
+    }
     if (tab === 1) mount.quality++;
     else if (tab === 2) mount.savvy++;
     else if (tab >= 3 && tab <= 6)
@@ -95,9 +107,47 @@ function createMountGrowth({ send, inventory, now, notice, info, changed }) {
       state.skins ||= {};
       state.skins[mount.horseId] = true;
       mount.horseId = next;
-      state.skins[next] = true;
       mount.lucky = 0;
+      const losses = extra ? [] : unprotectedAdvance(mount);
+      state.skins[mount.horseId] = true;
+      return { ok: true, text: advanceMessage(mount, losses) };
     } else if (tab === 9) mount.spirit = Math.min(100, mount.spirit + rules.spiritStep);
+  }
+
+  // A success without Tiến Cấp Phù: each risk in rules.advanceRisk is rolled on its own and the
+  // mount (already the next species) loses what it rolled. Returns what was lost, for the message.
+  function unprotectedAdvance(mount) {
+    const risk = growth.rules.advanceRisk,
+      losses = [];
+    if (mount.grade > 1 && random() < risk.levelReset) {
+      mount.grade = 1;
+      mount.exp = 0;
+      losses.push('cấp về 1');
+    }
+    const tier = growth.qualityTier(mount.horseId);
+    if (tier > 1 && random() < risk.qualityDrop) {
+      const lower = 1 + Math.floor(random() * (tier - 1)),
+        dropped = mount.horseId - (tier - lower) * 10;
+      if (models[dropped]) {
+        mount.horseId = dropped;
+        losses.push(`phẩm chất giảm còn ${QUALITY_NAMES[lower]}`);
+      }
+    }
+    const kept = mount.skills.filter(() => random() >= risk.skillLoss);
+    if (kept.length < mount.skills.length) {
+      losses.push(`mất ${mount.skills.length - kept.length} kỹ năng`);
+      mount.skills = kept;
+    }
+    if (random() < risk.savvyReroll) {
+      const before = mount.savvy;
+      mount.savvy = 1 + Math.floor(random() * growth.rules.maxSavvy);
+      if (mount.savvy !== before) losses.push(`ngộ tính ${before} → ${mount.savvy}`);
+    }
+    return losses;
+  }
+  function advanceMessage(mount, losses) {
+    const done = `Thăng cấp thành công: ${model(mount).name}.`;
+    return losses.length ? `${done} Không dùng Tiến Cấp Phù: ${losses.join(', ')}.` : done;
   }
 
   const skillDefs = new Map(
@@ -120,7 +170,7 @@ function createMountGrowth({ send, inventory, now, notice, info, changed }) {
         .str(definition.name)
         .i32(mount.icon || definition.avatar)
         .u8(init(ws.role).rideId === mount.id ? 1 : init(ws.role).fightId === mount.id ? 2 : 0)
-        .u8(mount.quality)
+        .u8(tier(mount))
         .u16(mount.grade)
         .i32(mount.dream)
         .i32(mount.dreamSavvy || 0)

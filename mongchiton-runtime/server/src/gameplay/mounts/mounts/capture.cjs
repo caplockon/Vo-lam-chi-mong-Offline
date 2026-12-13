@@ -1,5 +1,5 @@
 // Wild mounts on the map and catching them.
-const { models, init } = require('./records.cjs');
+const { models, init, addMount } = require('./records.cjs');
 
 function createMountCapture({ send, save, canRide, world, wildDefinitions, now, notice, list }) {
   const wild = new Map();
@@ -87,10 +87,8 @@ function createMountCapture({ send, save, canRide, world, wildDefinitions, now, 
       return true;
     }
     if (now() < mountCapture.finishAt) return true;
-    const wildMount = wild.get(mountCapture.entityId),
-      state = init(ws.role);
-    state.nextId = Math.max(state.nextId || 1, ...state.list.map((mount) => mount.id + 1));
-    state.list.push({ id: state.nextId++, horseId: wildMount.horseId, grade: 1 });
+    const wildMount = wild.get(mountCapture.entityId);
+    addMount(ws.role, wildMount.horseId);
     respawnAt.set(wildMount.entityId, now() + 30000);
     wild.delete(wildMount.entityId);
     world.remove(wildMount.entity);

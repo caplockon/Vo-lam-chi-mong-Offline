@@ -1,5 +1,8 @@
 // Wire layout from chunk-GUVND3HU (gt/Tt/tt), build 7c1bebf98598.
-const { growth, init, model, ridden } = require('./mounts/records.cjs');
+const { growth, models, init, addMount, model, ridden } = require('./mounts/records.cjs');
+// A mount soul "(Hồn)" item is kind 12 and shares its id with the mount it turns into
+// (item 12131 Hắc Mã Hiếm (Hồn) -> mount 12131 Hắc Mã (Hiếm)); its desc says clicking it gives the mount.
+const MOUNT_SOUL_KIND = 12;
 const { createMountPackets } = require('./mounts/packets.cjs');
 const { createMountCapture } = require('./mounts/capture.cjs');
 const { createMountGrowth } = require('./mounts/growth-actions.cjs');
@@ -15,6 +18,7 @@ module.exports = function ({
   combat,
   wildDefinitions = [],
   now = Date.now,
+  random = Math.random,
 }) {
   const notice = (ws, text) => send(ws, 112, (writer) => writer.u8(1).str(text));
   const { list, state, info, fightState } = createMountPackets({ send, speed, inventory, now });
@@ -25,6 +29,7 @@ module.exports = function ({
     notice,
     info,
     changed,
+    random,
   });
 
   function changed(ws) {
@@ -197,7 +202,10 @@ module.exports = function ({
       state.nextActionAt = now() + growth.rules.actionDelayMs;
       const tab = body[4],
         err = growthAction(ws, mount, tab, body.readInt16BE(5));
-      if (!err) {
+      // A string is a refusal (nothing spent); { failed } spent the materials on a failed roll;
+      // { ok, text } is a success with its own message.
+      const ok = !err || err.ok === true;
+      if (ok || err.failed) {
         changed(ws);
         info(ws, mount);
       }
@@ -205,8 +213,8 @@ module.exports = function ({
         writer
           .i32(mount.id)
           .u8(tab)
-          .u8(err ? 0 : 1)
-          .str(err || 'Nâng cấp thú cưỡi thành công.'),
+          .u8(ok ? 1 : 0)
+          .str(err?.text || err?.failed || err || 'Nâng cấp thú cưỡi thành công.'),
       );
       practice(ws, mount, tab);
       return true;
@@ -223,6 +231,23 @@ module.exports = function ({
     notice(ws, 'Tính năng thú này chưa có đủ dữ liệu.');
     return true;
   }
+  function isMountSoul(itemId) {
+    return Boolean(models[itemId]) && itemDefinition(itemId)?.kind === MOUNT_SOUL_KIND;
+  }
+  // Refusal texts are LOCAL.
+  function useMountSoul(ws, item) {
+    const role = ws.role,
+      need = itemDefinition(item.id).limitGrade || 0,
+      state = init(role);
+    if ((role.level || 1) < need) return notice(ws, `Cấp ${need} mới có thể dùng vật phẩm này.`);
+    if (state.list.length >= state.maxSlot)
+      return notice(ws, 'Chuồng thú đã đầy, hãy mở thêm ô hoặc thả bớt thú.');
+    const mount = addMount(role, item.id);
+    item.count--;
+    changed(ws);
+    notice(ws, `Đã nhận được thú cưỡi ${model(mount).name}.`);
+  }
+
   return {
     init,
     handle,
@@ -232,6 +257,10 @@ module.exports = function ({
     use(ws, item) {
       if ([1218, 1224, 9120].includes(item.id)) {
         send(ws, 1770, (writer) => writer.i32(item.id));
+        return true;
+      }
+      if (isMountSoul(item.id)) {
+        useMountSoul(ws, item);
         return true;
       }
       if (item.id === 900020) {
@@ -283,6 +312,11 @@ module.exports = function ({
     },
   };
 };
+function itemDefinition(id) {
+  return require('../items/inventory.cjs').itemDefinitions.find(
+    (definition) => definition.id === id,
+  );
+}
 module.exports.init = init;
 module.exports.ridden = ridden;
 module.exports.model = model;

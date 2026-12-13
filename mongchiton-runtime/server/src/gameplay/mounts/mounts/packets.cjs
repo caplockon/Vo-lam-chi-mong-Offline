@@ -1,5 +1,5 @@
 // Outgoing mount packets: list, details, gear and the fighting mount.
-const { growth, init, model } = require('./records.cjs');
+const { growth, init, tier, model } = require('./records.cjs');
 
 function createMountPackets({ send, speed, inventory, now }) {
   function list(ws) {
@@ -14,7 +14,7 @@ function createMountPackets({ send, speed, inventory, now }) {
           .str(definition.name)
           .i32(definition.avatar)
           .i32(mount.icon || definition.avatar)
-          .u8(mount.quality)
+          .u8(tier(mount))
           .u16(mount.grade)
           .u16(mount.statBase.useLevel)
           .i16(growth.values(mount)[8])
@@ -44,7 +44,7 @@ function createMountPackets({ send, speed, inventory, now }) {
         .i32(definition.avatar)
         .i32(mount.icon || definition.avatar)
         .u8(init(ws.role).rideId === mount.id ? 1 : init(ws.role).fightId === mount.id ? 2 : 0)
-        .u8(mount.quality)
+        .u8(tier(mount))
         .u16(mount.grade)
         .i32(mount.savvy)
         .i32(mount.statBase.cost)

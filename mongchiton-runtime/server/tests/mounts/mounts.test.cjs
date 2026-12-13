@@ -139,3 +139,67 @@ test('all reference horse packs are capturable entities, never combat actors', (
     game.jump.close();
   }
 });
+test('using a mount soul item (Hồn) adds that mount to the stable', () => {
+  const notices = [],
+    ws = { ready: true, role: { level: 1 } };
+  const fixture = create({
+    send: (ws, id, callback) => {
+      const writer = new Writer();
+      callback(writer);
+      if (id === 112) notices.push(writer.bytes().subarray(3).toString());
+    },
+    save: () => {},
+    speed: () => 150,
+    onChange: () => {},
+  });
+  fixture.login(ws);
+  const soul = { id: 12131, count: 1 };
+  assert.equal(fixture.use(ws, soul), true);
+  assert.equal(soul.count, 1);
+  assert.match(notices.pop(), /Cấp 10/);
+  ws.role.level = 10;
+  assert.equal(fixture.use(ws, soul), true);
+  assert.equal(soul.count, 0);
+  assert.deepEqual(
+    ws.role.mounts.list.map((mount) => [mount.id, mount.horseId, mount.grade]),
+    [[1, 12131, 1]],
+  );
+  ws.role.mounts.maxSlot = 1;
+  const second = { id: 12111, count: 1 };
+  assert.equal(fixture.use(ws, second), true);
+  assert.equal(second.count, 1);
+  assert.match(notices.pop(), /đầy/);
+  assert.equal(fixture.use(ws, { id: 12101, count: 1 }), false);
+});
+test('mount list quality byte is the tier in the mount id, not the upgrade stage', () => {
+  let listed;
+  const ws = { ready: true, role: { level: 1 } };
+  const fixture = create({
+    send: (ws, id, callback) => {
+      const writer = new Writer();
+      callback(writer);
+      if (id === 360) listed = writer.bytes();
+    },
+    save: () => {},
+    speed: () => 150,
+    onChange: () => {},
+  });
+  fixture.init(ws.role);
+  ws.role.mounts.maxSlot = 10;
+  const ids = [12111, 12121, 12131, 12141, 12652, 12662];
+  ids.forEach((horseId, i) =>
+    ws.role.mounts.list.push({ id: i + 1, horseId, grade: 1, quality: 3 }),
+  );
+  fixture.list(ws);
+  // Each row: i32 id, i32 horseId, str name, i32 avatar, i32 icon, u8 quality, then the rest.
+  const ROW_TAIL = 2 + 2 + 2 + 5 * 4 + 1 + 8 + 8;
+  const qualities = [];
+  let at = 2;
+  for (let i = listed[1]; i > 0; i--) {
+    at += 8;
+    at += 2 + listed.readUInt16BE(at) + 8;
+    qualities.push(listed[at]);
+    at += 1 + ROW_TAIL;
+  }
+  assert.deepEqual(qualities, [1, 2, 3, 4, 5, 5]);
+});

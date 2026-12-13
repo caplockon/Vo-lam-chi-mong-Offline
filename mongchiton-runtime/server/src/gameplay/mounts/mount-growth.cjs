@@ -99,10 +99,14 @@ function baseValues(mount) {
     (1 + Math.max(0, mount.quality - base.quality) * 0.25) *
     (1 + Math.max(0, mount.savvy - base.savvy) / 100) *
     (mount.spirit === 100 ? 1.1 : 1);
+  // Species and tier round up, so even a level-1 mount with tiny values shows each step.
+  const typeFactor = advanceFactor(mount);
   // Movement comes from the current breed, never the captured fallback sample.
   // Quality/aptitude multipliers do not replace the breed's movement entry.
   return base.adds.map((add, i) =>
-    i === 8 ? (models[mount.horseId]?.[2] ?? add) : Math.floor((add + delta[i]) * factor),
+    i === 8
+      ? (models[mount.horseId]?.[2] ?? add)
+      : Math.ceil(Math.floor((add + delta[i]) * factor) * typeFactor),
   );
 }
 function dreamValues(mount) {
@@ -152,4 +156,77 @@ function pay(role, coins, items) {
   if (role.inventory) role.inventory.slots = bag.filter((i) => i.count > 0);
   return null;
 }
-module.exports = { prepare, baseValues, dreamValues, values, gain, expMax, pay, rules };
+// The Luyện cốt step from horseId: { next, pills } (pills = Luyện Cốt Đơn spent), or undefined at the
+// end of the chain. The chain is keyed by Thường ids; a higher tier (tens digit) moves along it
+// unchanged: 12131 Hắc Mã (Hiếm) -> 12231 Xích Thố (Hiếm).
+// How far a mount id sits above its Thường id: 12131 Hắc Mã (Hiếm) -> 20.
+function tierOffset(horseId) {
+  return Math.max(0, Math.floor((horseId % 100) / 10) - 1) * 10;
+}
+function advanceOf(horseId) {
+  const offset = tierOffset(horseId);
+  const step = rules.advances[horseId - offset];
+  const next = step && step.next + offset;
+  return models[next] ? { ...step, next } : undefined;
+}
+// Place of each Thường id along the chain: Hoàng Mã 0, Hắc Mã 1, ... Long Lân 10.
+const chainRank = new Map();
+for (let id = 12101, rank = 0; id && !chainRank.has(id); id = rules.advances[id]?.next)
+  chainRank.set(id, rank++);
+// A mount's species rank, at any tier; 0 for ids off the chain (Thánh thú).
+function speciesRank(horseId) {
+  return chainRank.get(horseId - tierOffset(horseId)) ?? 0;
+}
+const LEGEND_TIER = 5;
+// A mount's quality tier: 1 Thường, 2 Tốt, 3 Hiếm, 4 Thần, 5 Truyền thuyết (tens digit of a 12xxx
+// id, 12662 counted as 5); 1 for ids outside that pattern and for Hoàng Mã (12101).
+function qualityTier(horseId) {
+  const digit = Math.floor((horseId % 100) / 10);
+  return Math.floor(horseId / 1000) === 12 ? Math.min(LEGEND_TIER, Math.max(1, digit)) : 1;
+}
+// The attribute multiplier from the mount's species (Luyện cốt) and quality tier, relative to the
+// captured sample its stats come from, so that sample keeps its observed values.
+function advanceFactor(mount) {
+  const species = (id) => (1 + rules.advanceStatBonus) ** speciesRank(id),
+    tier = (id) => 1 + rules.tierStatBonus * (qualityTier(id) - 1),
+    sample = mount.statBase.horseId;
+  return (species(mount.horseId) * tier(mount.horseId)) / (species(sample) * tier(sample));
+}
+const FULL_RATE = 10000;
+// The chance (out of 10000) of the next Luyện cốt attempt: the step's base rate, raised in
+// proportion to the mount's blessing until blessMax makes it certain.
+function advanceRate(advance, bless = 0) {
+  const share = Math.min(1, bless / advance.blessMax);
+  return Math.round(advance.rate + (FULL_RATE - advance.rate) * share);
+}
+// Whether one Luyện cốt attempt succeeds. From Sát Lang up a step has a hidden blessFloor: until
+// the blessing reaches it every attempt fails. The client only ever sees the rate above.
+function advanceSucceeds(advance, bless = 0, random = Math.random) {
+  if (bless < (advance.blessFloor || 0)) return false;
+  return random() * FULL_RATE < advanceRate(advance, bless);
+}
+// Blessing gained by one failed attempt: a random whole amount in advanceBlessPerFailure, whatever
+// the step costs, capped at blessMax.
+function blessAfterFailure(advance, bless = 0, random = Math.random) {
+  const [min, max] = rules.advanceBlessPerFailure;
+  const gain = min + Math.floor(random() * (max - min + 1));
+  return Math.min(advance.blessMax, bless + gain);
+}
+
+module.exports = {
+  prepare,
+  baseValues,
+  dreamValues,
+  values,
+  gain,
+  expMax,
+  pay,
+  advanceOf,
+  speciesRank,
+  qualityTier,
+  advanceRate,
+  advanceSucceeds,
+  blessAfterFailure,
+  FULL_RATE,
+  rules,
+};
